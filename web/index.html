@@ -267,7 +267,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.11.30b", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.11.30c", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -280,7 +280,7 @@ window.APP_CONFIG = {
   const cfg = window.APP_CONFIG || {};
   const $id = id => document.getElementById(id);
   const ready = cfg.supabaseUrl && cfg.supabaseAnonKey && !/DIEN_|YOUR_/.test(cfg.supabaseUrl + cfg.supabaseAnonKey);
-  const APP_SCRIPTS = ["01-config", "02-demo", "03-calc", "04-data", "05-pages", "06-kpi", "07-actions", "08-import", "09-staff", "11-backup", "12-web", "13-research", "14-attendance", "15-shell", "16-dropsheet", "17-podlark", "18-autolink", "19-thuchi", "20-overview", "21-podorders", "22-alerts", "23-media", "24-hub", "25-ffpod", "26-ffdrop", "27-perms", "10-boot"];
+  const APP_SCRIPTS = ["01-config", "02-demo", "03-calc", "04-data", "05-pages", "06-kpi", "07-actions", "08-import", "09-staff", "11-backup", "12-web", "13-research", "14-attendance", "15-shell", "16-dropsheet", "17-podlark", "18-autolink", "19-thuchi", "20-overview", "21-podorders", "22-alerts", "23-media", "24-hub", "25-ffpod", "26-ffdrop", "27-perms", "28-cotikshops", "10-boot"];
 
   /* ---------- Kho dữ liệu ---------- */
   function makeDb(sb) {
@@ -778,7 +778,7 @@ function openForm({title,sub,fields,data={},onSave,onDelete}){
     const del=m.querySelector("#mDel");if(del){let armed=false;del.onclick=async()=>{if(!armed){armed=true;del.textContent="Bấm lần nữa để xóa";return}del.disabled=true;if(await onDelete())closeModal()}}
     m.querySelector("#mf").addEventListener("submit",async e=>{e.preventDefault();const o={};for(const f of fields){if(f.type==="multi"){o[f.k]=[...m.querySelectorAll(`#f_${f.k} input:checked`)].map(i=>i.value);continue}let v=m.querySelector("#f_"+f.k).value;if(f.type==="number")v=v===""?(f.nullable?null:0):+v;else v=v.trim?v.trim():v;o[f.k]=v}
       const b=m.querySelector("#mSave");b.disabled=true;if(await onSave(o)!==false)closeModal();else b.disabled=false})})}
-const shopOpts=(withCommon)=>[...(withCommon?[["","Chung công ty"]]:[]),...V().shops.map(s=>[s.id,s.name])];
+const shopOpts=(withCommon)=>[...(withCommon?[["","Chung công ty"]]:[]),...V().shops.map(s=>[s.id,s.name+(s.line||s.whoNote||s.type?` · ${[s.type,s.line,s.whoNote].filter(Boolean).join(" · ")}`:"")])];
 
 </script>
 <script type="text/plain" id="src-05-pages">
@@ -1294,6 +1294,7 @@ function pgSettings(){const st=ST(),D=V();
   <div class="panel"><div class="sec-h"><h3>Danh sách shop</h3><button class="btn sm" data-act="shopAdd">+ Thêm shop</button></div>
     <div class="pl">${D.shops.map(s=>`<div class="row"><span>${esc(s.name)}${s.note?`<span class="sub muted small"> · ${esc(s.note)}</span>`:""}</span>${canAct()?`<button class="btn sm ghost" data-act="shopEdit" data-id="${esc(s.id)}">Sửa</button>`:""}</div>`).join("")||'<p class="hint">Chưa có shop. Thêm shop trước khi nhập file đơn hàng.</p>'}</div>
     <p class="hint">Dữ liệu lưu chung cho cả nhóm. Gửi link web cho nhân viên, họ tự tạo tài khoản bằng email để cùng nhập số liệu.</p></div></div>
+  ${typeof ctsPanel==="function"?ctsPanel():""}
   ${backupPanel()}
   <div class="panel"><h3>Tự động hóa</h3>
     <div class="tbl"><table><thead><tr><th>Việc</th><th>Khi nào</th><th>Tình trạng</th></tr></thead><tbody>
@@ -3763,6 +3764,37 @@ function ffForStaff(s,prev){if(!permOf(s,"don"))return undefined;let pod=null,dr
   return{...out,at:Date.now()}}
 /* Web giám đốc đang mở: 5 phút gửi lại danh sách Đi đơn cho nhân viên nếu có số mới (bảng Drop/xưởng/Cotik tải xong sau lúc mở web) */
 setInterval(()=>{if(!S.staff&&S.db&&!S.demo&&(V().staff||[]).some(s=>s.uid&&permOf(s,"don")))schedulePublish()},5*60*1000);
+
+</script>
+<script type="text/plain" id="src-28-cotikshops">
+/* 28-cotikshops.js · Danh sách shop lấy từ Cotik (settings/cotikShops do Claude đọc qua Chrome của giám đốc: tên shop, mã, số đơn, số SP, ghi chú nội bộ, tiền hold, đơn gần nhất).
+   Nút "Lấy shop từ Cotik" tạo/cập nhật bản ghi shop của web: tên nội bộ lấy từ ghi chú Cotik ("shop 53 cổ hiếu tumbler" → "Shop 53"), kèm tên Cotik, ngành, người phụ trách theo ghi chú.
+   Shop Drop (tài khoản Cotik thứ 2) chưa đọc được thì lấy tên từ bảng Drop. Không lưu thông tin ngân hàng. */
+S.ctsDoc=null;S.ctsSub=0;
+function ctsNeed(){if(S.staff||!S.db||S.ctsSub)return;S.ctsSub=1;S.db.doc("settings/cotikShops").onSnapshot(s=>{S.ctsDoc=s.exists?s.data():null;if(["caidat","kpi"].includes(S.tab))render()},()=>{})}
+const ctsAlias=note=>{const m=String(note||"").match(/shop\s*(cổ|co)?\s*[-_ ]?\s*(\d+)/i);return m?`Shop ${m[1]?"cổ ":""}${m[2]}`:""};
+const ctsLine=note=>{const n=String(note||"").toLowerCase();return/tumbler|cốc|\bcoc\b|cup/.test(n)?"Cốc":/dép|\bdep\b|clog/.test(n)?"Dép":/áo|\bao\b|shirt/.test(n)?"Áo":/thảm|tham|rug|mat/.test(n)?"Thảm":""};
+const ctsWho=note=>String(note||"").replace(/shop\s*(cổ|co)?\s*[-_ ]?\s*\d+/i,"").replace(/tumbler|cốc|\(cốc\)|\bcoc\b|dép|đồ áo|áo|pod|thảm/gi," ").split(/[-_,()\s]+/).filter(w=>w.length>=3).map(w=>w[0].toUpperCase()+w.slice(1).toLowerCase()).join(", ");
+const ctsKey=s=>String(s||"").toLowerCase().replace(/\s+/g," ").trim();
+function ctsRows(){ctsNeed();const L=(S.ctsDoc?.shops||[]).map(c=>({...c,alias:ctsAlias(c.note)||c.name,line:ctsLine(c.note),who:ctsWho(c.note),type:"POD"}));
+  const cnt={};L.forEach(r=>{const k=ctsKey(r.alias);cnt[k]=(cnt[k]||0)+1});
+  return L.map(r=>cnt[ctsKey(r.alias)]>1?{...r,alias:`${r.alias} (${r.who||r.name})`}:r)}
+function ctsPanel(){if(S.staff)return"";ctsNeed();const R=ctsRows(),D=V().shops||[],have=new Set(D.map(s=>ctsKey(s.name)));
+  const dropNames=(typeof DROP_SHOPS!=="undefined"?DROP_SHOPS:[]).filter(n=>!R.some(r=>ctsKey(r.alias)===ctsKey(n)));
+  const miss=R.filter(r=>!have.has(ctsKey(r.alias))).length+dropNames.filter(n=>!have.has(ctsKey(n))).length;
+  const at=S.ctsDoc?.at?new Date(S.ctsDoc.at).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"}):"";
+  return`<div class="panel"><div class="sec-h"><div><h3 style="margin:0">Shop trên Cotik</h3><p class="small muted" style="margin:2px 0 0">${R.length?`${R.length} shop POD · đọc lúc ${at} (${esc(S.ctsDoc?.src||"")})`:"Chưa đọc danh sách shop từ Cotik."}${dropNames.length?` · ${dropNames.length} shop Drop lấy tên từ bảng Drop`:""}</p></div>
+    ${R.length||dropNames.length?`<button class="btn sm pri" data-act="ctsImport">${miss?`Lấy ${miss} shop vào web`:"Cập nhật thông tin shop"}</button>`:""}</div>
+    ${R.length?`<div class="tbl"><table><thead><tr><th>Tên nội bộ</th><th>Tên trên TikTok</th><th>Ngành</th><th>Người phụ trách (theo ghi chú)</th><th class="n">Đơn</th><th class="n">SP</th><th class="n">Hold $</th><th>Đơn gần nhất</th><th></th></tr></thead><tbody>
+      ${R.sort((a,b)=>b.orders-a.orders).map(r=>`<tr><td><b>${esc(r.alias)}</b></td><td class="small">${esc(r.name)}<div class="muted">${esc(r.code)}</div></td><td>${esc(r.line||"–")}</td><td class="small">${esc(r.who||"–")}</td><td class="n">${int(r.orders)}</td><td class="n">${int(r.products)}</td><td class="n">${r.hold?usd(r.hold,0):"–"}</td><td class="small">${esc(String(r.last||"").slice(0,10))}</td><td>${have.has(ctsKey(r.alias))?'<span class="pill p-good">Đã có</span>':'<span class="pill p-warn">Chưa có</span>'}</td></tr>`).join("")}</tbody></table></div>`:""}
+    <p class="hint">Tên nội bộ lấy từ cột Note trên Cotik (vd “shop 53 cổ hiếu tumbler” → Shop 53). Ghi chú Cotik nên viết theo mẫu “Shop số – Người phụ trách – Ngành” để web tách đúng. Tài khoản Cotik Drop là tài khoản riêng – cần đăng nhập tài khoản đó trên Chrome rồi bảo Claude đọc thêm.</p></div>`}
+Object.assign(ACT,{ctsImport:async()=>{if(!guardWrite())return;const R=ctsRows(),D=V().shops||[];let add=0,upd=0;
+  const byKey=new Map(D.map(s=>[ctsKey(s.name),s]));
+  for(const r of R){const cur=byKey.get(ctsKey(r.alias));const rec={...(cur?cleanDoc(cur):{}),name:r.alias,cotikName:r.name,code:r.code,type:"POD",line:r.line,whoNote:r.who,cotikNote:r.note,orders:r.orders,products:r.products,hold:r.hold,lastOrder:r.last,
+      note:cur?.note||[r.line,r.who&&("phụ trách "+r.who),r.name].filter(Boolean).join(" · ")};
+    if(await save("shops",cur?.id||null,rec)){cur?upd++:add++}}
+  for(const n of(typeof DROP_SHOPS!=="undefined"?DROP_SHOPS:[])){if(byKey.has(ctsKey(n))||R.some(r=>ctsKey(r.alias)===ctsKey(n)))continue;if(await save("shops",null,{name:n,type:"Drop",note:"Shop Drop (tên từ bảng Drop)"}))add++}
+  toast(`Đã thêm ${add} shop, cập nhật ${upd} shop. Giờ có thể gán shop cho seller ở Nhân sự & KPI.`)}});
 
 </script>
 <script type="text/plain" id="src-10-boot">
