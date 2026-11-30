@@ -268,7 +268,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.11.30g", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.11.30h", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -1970,7 +1970,8 @@ function rdCard(x,tracked){const tt=String(x.name).replace(/^\[Hot đa sàn\]\s*
   return`<div class="rd-card">${pic}<div class="rd-b"><div class="rd-t">${nm}</div><div class="rd-m">${m}</div>
     ${note?(note.length>170?`<details><summary class="rd-n">${esc(short)} <b>Xem thêm</b></summary><div class="rd-n" style="margin-top:4px">${esc(note)}</div></details>`:`<div class="rd-n">${esc(note)}</div>`):""}
     <div class="rd-a">${x.category!=="Tin hot"?(tracked?`<span class="pill p-good">✓ Đang theo dõi</span>`:canResearch()?`<button class="btn sm" data-act="rdTrack" data-id="${esc(x._i)}">+ Theo dõi</button>`:""):""}
-      ${x.category!=="Tin hot"&&canMedia()?`<button class="btn sm ghost" data-act="mdFrom" data-id="${esc(x._i)}">🎬 Làm video</button>`:""}<a class="btn sm ghost" href="https://www.tiktok.com/search?q=${q}" target="_blank" rel="noopener">Tìm trên TikTok</a>${x.category!=="Tin hot"?`<a class="btn sm ghost" href="https://www.etsy.com/search?q=${q}" target="_blank" rel="noopener">Etsy</a>`:""}</div></div></div>`}
+      ${x.category!=="Tin hot"&&canMedia()?`<button class="btn sm ghost" data-act="mdFrom" data-id="${esc(x._i)}">🎬 Làm video</button>`:""}${x.category!=="Tin hot"&&rsUrl(x.link)?`<a class="btn sm" href="${esc(x.link)}" target="_blank" rel="noopener" title="${/tiktok\.com/.test(x.link)?"Link TikTok Shop Mỹ: nếu không mở được từ Việt Nam, bật VPN Mỹ":"Mở trang sản phẩm"}">🛒 Mở sản phẩm (${esc(rdHost(x.link))})</a>`:""}<a class="btn sm ghost" href="https://www.tiktok.com/search?q=${q}" target="_blank" rel="noopener">Tìm trên TikTok</a>${x.category!=="Tin hot"?`<a class="btn sm ghost" href="https://www.etsy.com/search?q=${q}" target="_blank" rel="noopener">Etsy</a><a class="btn sm ghost" href="https://www.amazon.com/s?k=${q}" target="_blank" rel="noopener">Amazon</a>`:""}</div></div></div>`}
+function rdHost(u){const h=String(u).replace(/^https?:\/\/(www\.)?/,"").split("/")[0];return /tiktok/.test(h)?"TikTok":/etsy/.test(h)?"Etsy":/walmart/.test(h)?"Walmart":/amazon/.test(h)?"Amazon":h}
 function rsDayView(){if(!S.staff&&!S.rsSub&&S.db){S.rsSub=1;S.db.doc("settings/research").onSnapshot(s=>{S.rsCfgDoc=s.exists?s.data():null;render()},()=>{})}
   rdLoad(false);const F=S.rdFeed,items=(F?.items||[]).map((x,i)=>({...x,_i:String(i),day:String(x.day||F.date||"").slice(0,10)}));
   const days=[...new Set(items.map(x=>x.day).filter(Boolean))].sort().reverse(),R=S.rd;if(!days.includes(R.day))R.day=days[0]||"";
