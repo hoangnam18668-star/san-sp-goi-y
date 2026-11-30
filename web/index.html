@@ -268,7 +268,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.11.30i", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.11.30j", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -3147,7 +3147,7 @@ function pgPodOrders(){if(S.staff)return"";const all=poRowsAll(),P=poPeriod(all)
       <select class="inp" id="poSel" style="width:auto"><option value="">Tất cả seller</option>${sellers.map(s=>`<option ${S.poSel===s?"selected":""}>${esc(s)}</option>`).join("")}<option value="_none" ${S.poSel==="_none"?"selected":""}>(chưa rõ seller)</option></select>
       <select class="inp" id="poShop" style="width:auto"><option value="">Tất cả shop (${shops.length})</option>${shops.map(s=>`<option ${s===S.poShop?"selected":""}>${esc(s)}</option>`).join("")}</select>
       <span class="small muted"><b>${esc(P.label)}</b> · ${at?`Cập nhật lúc ${pad(at.getHours())}:${pad(at.getMinutes())} · ${all.length} đơn`:"Đang đọc…"}</span></div>
-    <div class="kpis">${K(IC.inbox,"var(--accent-soft)","var(--accent)","Số đơn",A.orders.toLocaleString("vi-VN"),`${A.bad} huỷ (${pct(A.orders?A.bad/A.orders:NaN)})`)}
+    <div class="kpis">${K(IC.inbox,"var(--accent-soft)","var(--accent)",S.poFull?"Số đơn đủ số liệu":"Số đơn",A.orders.toLocaleString("vi-VN"),`${A.bad} huỷ (${pct(A.orders?A.bad/A.orders:NaN)})${S.poFull?` · Cotik có <b>${base0.filter(r=>!r.norev).length}</b> đơn, ${base0.filter(r=>!r.norev&&r.nocost&&!r.bad).length} đơn chờ giá vốn`:""}`)}
       ${K(IC.money,"var(--good-soft)","var(--good)","Doanh thu TikTok",usd(A.rev),vnd(A.revV)+` · ${cnt(r=>r.norev)} đơn chưa có giá bán`)}
       ${K(IC.money,"var(--sunk)","var(--muted)","Vốn xưởng + ship",usd(A.cost),vnd(A.costV)+` · ${cnt(r=>r.nocost&&!r.bad)} đơn chưa có giá vốn`)}
       ${K(IC.leaf,A.profit>=0?"var(--good-soft)":"var(--bad-soft)",A.profit>=0?"var(--good)":"var(--bad)","Lợi nhuận gộp",vnd(A.profit),`Lãi / doanh thu: ${pct(A.revV?A.profit/A.revV:NaN)} – ${A.revV?(A.profit/A.revV>=KPI_MARGIN?"đạt":"chưa đạt"):""} KPI 40%${A.pend?` · trong đó ${vnd(A.pendProfit)} là lãi tạm của ${A.pend} đơn chưa có giá vốn`:""}`,A.profit<0?"dn":"")}
