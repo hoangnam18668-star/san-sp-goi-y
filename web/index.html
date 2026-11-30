@@ -268,7 +268,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.11.30j", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.11.30k", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -3866,7 +3866,7 @@ setInterval(()=>{if(S.pwForce&&!document.getElementById("pw1"))pwForm(true)},150
 /* 30-dropfind.js · Săn hàng DROP (tách riêng với gợi ý POD): sản phẩm bán chạy, ≥4.5★ trên SHEIN US (Temu khi đọc được).
    Nguồn: drop_feed.json cùng kho với feed.json (Claude cập nhật mỗi sáng). Web tự tính GIÁ BÁN TIKTOK TỐI THIỂU để lãi ≥40%:
    giá vốn = giá nhập × (1 + thuế) + ship nhập/đơn;  giá bán tối thiểu = giá vốn / (1 − phí sàn% − lãi mục tiêu%). */
-S.dp={cat:"",q:"",data:null,at:0,busy:false,err:"",ship:null,tax:null,target:null};
+S.dp={cat:"",sub:"",q:"",data:null,at:0,busy:false,err:"",ship:null,tax:null,target:null};
 const DP_CATS=["Dép, giày, đồ ngủ","Thời trang nữ / phụ kiện","Gia dụng / bếp","Đồ Noel / quà tặng"];
 const dpUrl=()=>String(S.rsCfgDoc?.feedUrl||window.APP_CONFIG?.feedUrl||"").trim().replace(/feed\.json(\?.*)?$/,"drop_feed.json");
 async function dpLoad(force){const u=dpUrl();if(!rsUrl(u)||S.dp.busy)return;if(!force&&S.dp.data&&Date.now()-S.dp.at<20*60e3)return;
@@ -3882,13 +3882,13 @@ function dpCard(x,p){const mn=dpMin(x,p),cost=dpCost(x,p),q=encodeURIComponent(S
   const pic=rsUrl(x.img)?`<a href="${esc(x.link)}" target="_blank" rel="noopener" class="rs-pic"><img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('rs-nopic');this.remove()"></a>`:`<span class="rs-pic rs-nopic"></span>`;
   return`<div class="rd-card">${pic}<div class="rd-b"><div class="rd-t"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)} ↗</a></div>
     <div class="small muted" style="margin:-2px 0 4px">${esc(x.nameEn||"")}</div>
-    <div class="rd-m"><span class="pill p-mute">${esc(x.src||"SHEIN")}</span><span class="pill p-acc">nhập $${(+x.buy).toFixed(2)}</span>${x.sold?`<span class="pill p-good">đã bán ${esc(x.sold)}</span>`:""}${x.rating?`<span class="pill" style="color:#d97706">★ ${esc(x.rating)}${x.reviews?` (${esc(x.reviews)} đánh giá)`:""}</span>`:""}</div>
+    <div class="rd-m"><span class="pill p-mute">${esc(x.src||"SHEIN")}</span>${x.sub?`<span class="pill p-mute">${esc(x.sub)}</span>`:""}<span class="pill p-acc">nhập $${(+x.buy).toFixed(2)}</span>${x.sold?`<span class="pill p-good">đã bán ${esc(x.sold)}</span>`:""}${x.rating?`<span class="pill" style="color:#d97706">★ ${esc(x.rating)}${x.reviews?` (${esc(x.reviews)} đánh giá)`:""}</span>`:""}</div>
     ${x.best?`<div class="small" style="margin:4px 0">🏆 ${esc(x.best)}</div>`:""}
     <div class="rd-n">Giá vốn ≈ <b>$${cost.toFixed(2)}</b>/đơn (gồm thuế + ship nhập). Giá bán TikTok tối thiểu để lãi ${Math.round(p.target*100)}%: <b style="color:#15803d">${mn?"$"+mn.toFixed(2):"—"}</b></div>
     <div class="rd-n" style="margin-top:4px">Giá đối thủ TikTok: $<input class="dp-in" type="number" step="0.01" min="0" data-cost="${cost.toFixed(4)}" data-fee="${p.fee}" style="width:72px" placeholder="nhập"> <span class="dp-out muted">→ % lãi</span></div>
     <div class="rd-a"><a class="btn sm" href="${esc(x.link)}" target="_blank" rel="noopener">🛒 Mở trên ${esc(x.src||"SHEIN")}</a><a class="btn sm ghost" href="https://www.tiktok.com/search?q=${q}" target="_blank" rel="noopener">Tìm trên TikTok</a><a class="btn sm ghost" href="https://www.temu.com/search_result.html?search_key=${q}" target="_blank" rel="noopener">Temu</a></div></div></div>`}
 function dropView(){dpLoad(false);const D=S.dp.data,p=dpParams(),F=S.dp,q=F.q.trim().toLowerCase();
-  const all=(D?.items||[]).filter(x=>x&&x.name),list=all.filter(x=>(!F.cat||x.category===F.cat)&&(!q||[x.name,x.nameEn].some(v=>String(v||"").toLowerCase().includes(q))));
+  const all=(D?.items||[]).filter(x=>x&&x.name),subs=[...new Set(all.filter(x=>x.category===F.cat&&x.sub).map(x=>x.sub))],list=all.filter(x=>(!F.cat||x.category===F.cat)&&(!F.sub||x.sub===F.sub)&&(!q||[x.name,x.nameEn].some(v=>String(v||"").toLowerCase().includes(q))));
   const secs=DP_CATS.map(c=>{const it=list.filter(x=>x.category===c).sort((a,b)=>dpSoldN(b.sold)-dpSoldN(a.sold)||(+b.rating||0)-(+a.rating||0));if(!it.length)return"";const sh=it.slice(0,lim("dp"+c));
     return`<div class="rd-sec"><h3>${esc(c)}</h3><span class="small muted">${it.length} mẫu · xếp theo số đã bán</span></div><div class="rd-grid">${sh.map(x=>dpCard(x,p)).join("")}</div>${moreBtn("dp"+c,sh.length,it.length)}`}).join("");
   return`${rsViewTabs()}<div class="sec-h"><div><h2>Săn hàng Drop – SHEIN / Temu</h2><p>Sản phẩm <b>bán chạy</b>, <b>đánh giá ≥4.5★</b> trên sàn nhập hàng, dành cho shop Drop. Web tự tính giá bán TikTok tối thiểu để đạt lãi mục tiêu. ${D?.date?`Cập nhật: <b>${fmtD(D.date)}</b> · ${all.length} mẫu.`:""}</p></div>
@@ -3902,8 +3902,9 @@ function dropView(){dpLoad(false);const D=S.dp.data,p=dpParams(),F=S.dp,q=F.q.tr
       <button class="btn sm" data-act="dpApply">Tính lại</button></div></div>
     <div class="actions" style="flex-wrap:wrap;margin-bottom:8px"><button class="btn sm ${!F.cat?"pri":"ghost"}" data-act="dpCat" data-id="">Tất cả (${all.length})</button>${DP_CATS.map(c=>`<button class="btn sm ${F.cat===c?"pri":"ghost"}" data-act="dpCat" data-id="${esc(c)}">${esc(c)} (${all.filter(x=>x.category===c).length})</button>`).join("")}
       <input id="dpQ" placeholder="Tìm tên…" value="${esc(F.q)}" style="max-width:200px"></div>
+    ${subs.length>1?`<div class="actions" style="flex-wrap:wrap;margin-bottom:8px"><span class="small muted">Nhóm:</span><button class="btn sm ${!F.sub?"pri":"ghost"}" data-act="dpSub" data-id="">Tất cả</button>${subs.map(c=>`<button class="btn sm ${F.sub===c?"pri":"ghost"}" data-act="dpSub" data-id="${esc(c)}">${esc(c)} (${all.filter(x=>x.category===F.cat&&x.sub===c).length})</button>`).join("")}</div>`:""}
     ${secs||`<div class="card muted">${S.dp.busy?"Đang tải…":"Chưa có dữ liệu hàng Drop."}</div>`}`}
-Object.assign(ACT,{dpReload:()=>dpLoad(true),dpCat:k=>{S.dp.cat=S.dp.cat===k?"":k;render()},
+Object.assign(ACT,{dpReload:()=>dpLoad(true),dpCat:k=>{S.dp.cat=S.dp.cat===k?"":k;S.dp.sub="";render()},dpSub:k=>{S.dp.sub=k;render()},
   dpApply:()=>{const g=id=>{const v=parseFloat(document.getElementById(id)?.value);return isFinite(v)&&v>=0?v:null};const sh=g("dpShip"),tx=g("dpTax"),tg=g("dpTarget");
     if(sh!=null)S.dp.ship=sh;if(tx!=null)S.dp.tax=tx/100;if(tg!=null&&tg<90)S.dp.target=tg/100;render()}});
 document.addEventListener("input",e=>{const t=e.target;
