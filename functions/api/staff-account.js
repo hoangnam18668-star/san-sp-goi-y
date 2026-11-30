@@ -1,4 +1,4 @@
-/* Cloudflare Pages Function: POST /api/staff-account
+/* Cloudflare Pages Function: POST /api/staff-account (cập nhật 30/11 để nạp lại biến môi trường)
    Giám đốc tạo tài khoản đăng nhập cho nhân viên bằng email + MẬT KHẨU TẠM (hoặc đặt lại mật khẩu tạm).
    Cần khoá bí mật Supabase đặt ở Cloudflare → Pages → nexa-commerce → Settings → Variables and Secrets:
      SUPABASE_SERVICE_KEY (loại Secret) = khoá "secret" (sb_secret_…) hoặc "service_role" trong Supabase → Project Settings → API Keys.
