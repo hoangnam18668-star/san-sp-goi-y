@@ -268,7 +268,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.11.30h", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.11.30i", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -281,7 +281,7 @@ window.APP_CONFIG = {
   const cfg = window.APP_CONFIG || {};
   const $id = id => document.getElementById(id);
   const ready = cfg.supabaseUrl && cfg.supabaseAnonKey && !/DIEN_|YOUR_/.test(cfg.supabaseUrl + cfg.supabaseAnonKey);
-  const APP_SCRIPTS = ["01-config", "02-demo", "03-calc", "04-data", "05-pages", "06-kpi", "07-actions", "08-import", "09-staff", "11-backup", "12-web", "13-research", "14-attendance", "15-shell", "16-dropsheet", "17-podlark", "18-autolink", "19-thuchi", "20-overview", "21-podorders", "22-alerts", "23-media", "24-hub", "25-ffpod", "26-ffdrop", "27-perms", "28-cotikshops", "29-accounts", "10-boot"];
+  const APP_SCRIPTS = ["01-config", "02-demo", "03-calc", "04-data", "05-pages", "06-kpi", "07-actions", "08-import", "09-staff", "11-backup", "12-web", "13-research", "14-attendance", "15-shell", "16-dropsheet", "17-podlark", "18-autolink", "19-thuchi", "20-overview", "21-podorders", "22-alerts", "23-media", "24-hub", "25-ffpod", "26-ffdrop", "27-perms", "28-cotikshops", "29-accounts", "30-dropfind", "10-boot"];
 
   /* ---------- Kho dữ liệu ---------- */
   function makeDb(sb) {
@@ -1744,6 +1744,7 @@ function rsEval(x,cfg=rsCfg()){const h=[...(x.hist||[])].filter(p=>p&&p.d).sort(
 /* ---------- Trang ---------- */
 function pgResearch(){
   if(!S.staff&&!S.rsSub&&S.db){S.rsSub=1;S.db.doc("settings/research").onSnapshot(s=>{S.rsCfgDoc=s.exists?s.data():null;render()},()=>{})}
+  if(S.rsView==="drop")return dropView();
   if(S.rsView!=="track")return rsDayView();
   const cfg=rsCfg(),all=(V().research||[]).filter(x=>x.source!=="auto"||(x.status&&x.status!=="watch")||x.ownerId||x.pinned).map(x=>({...x,_e:rsEval(x,cfg)})),F=S.rf,q=F.q.trim().toLowerCase();
   const cnt=k=>all.filter(x=>x._e.tag===k&&x.status!=="skip").length;
@@ -1959,8 +1960,9 @@ async function rdLoad(force){const url=String(S.rsCfgDoc?.feedUrl||window.APP_CO
   catch(e){S.rdErr="Chưa đọc được danh sách gợi ý ("+(e.message||e)+")."}
   finally{rdBusy=false;if(S.tab==="sanpham")render()}}
 const rsViewTabs=()=>`<div class="actions" style="margin-bottom:10px"><div class="seg">
-  <button class="btn sm ${S.rsView!=="track"?"pri":"ghost"}" data-act="rsView" data-id="day">Gợi ý theo ngày</button>
-  <button class="btn sm ${S.rsView==="track"?"pri":"ghost"}" data-act="rsView" data-id="track">Đang theo dõi</button></div></div>`;
+  <button class="btn sm ${S.rsView==="day"?"pri":"ghost"}" data-act="rsView" data-id="day">Gợi ý theo ngày</button>
+  <button class="btn sm ${S.rsView==="track"?"pri":"ghost"}" data-act="rsView" data-id="track">Đang theo dõi</button>
+  <button class="btn sm ${S.rsView==="drop"?"pri":"ghost"}" data-act="rsView" data-id="drop">🚚 Hàng Drop (SHEIN/Temu)</button></div></div>`;
 function rdDayLabel(d){const t=today();return d===t?"Hôm nay":d===addDays(t,-1)?"Hôm qua":fmtD(d).slice(0,5)}
 function rdCard(x,tracked){const tt=String(x.name).replace(/^\[Hot đa sàn\]\s*/,""),nm=rsUrl(x.link)?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(tt)} ↗</a>`:esc(tt);
   const pic=rsUrl(x.img)?`<a href="${esc(rsUrl(x.link)?x.link:x.img)}" target="_blank" rel="noopener" class="rs-pic"><img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('rs-nopic');this.remove()"></a>`:`<span class="rs-pic rs-nopic"></span>`;
@@ -3858,6 +3860,56 @@ setInterval(()=>{if(S.pwForce&&!document.getElementById("pw1"))pwForm(true)},150
 (()=>{const add=()=>{const so=document.getElementById("signOut");if(!so||document.getElementById("pwBtn"))return;so.insertAdjacentHTML("beforebegin",`<button class="btn sm ghost" id="pwBtn" type="button" title="Đổi mật khẩu">Đổi MK</button>`);document.getElementById("pwBtn").onclick=()=>pwForm(false)};
   add();setTimeout(add,1500);
   setTimeout(async()=>{try{const sb=window.APP_SESSION?.sb;if(!sb)return;const u=(await sb.auth.getUser()).data?.user;if(u?.user_metadata?.must_change)pwForm(true)}catch(e){}},1200)})();
+
+</script>
+<script type="text/plain" id="src-30-dropfind">
+/* 30-dropfind.js · Săn hàng DROP (tách riêng với gợi ý POD): sản phẩm bán chạy, ≥4.5★ trên SHEIN US (Temu khi đọc được).
+   Nguồn: drop_feed.json cùng kho với feed.json (Claude cập nhật mỗi sáng). Web tự tính GIÁ BÁN TIKTOK TỐI THIỂU để lãi ≥40%:
+   giá vốn = giá nhập × (1 + thuế) + ship nhập/đơn;  giá bán tối thiểu = giá vốn / (1 − phí sàn% − lãi mục tiêu%). */
+S.dp={cat:"",q:"",data:null,at:0,busy:false,err:"",ship:null,tax:null,target:null};
+const DP_CATS=["Dép, giày, đồ ngủ","Thời trang nữ / phụ kiện","Gia dụng / bếp","Đồ Noel / quà tặng"];
+const dpUrl=()=>String(S.rsCfgDoc?.feedUrl||window.APP_CONFIG?.feedUrl||"").trim().replace(/feed\.json(\?.*)?$/,"drop_feed.json");
+async function dpLoad(force){const u=dpUrl();if(!rsUrl(u)||S.dp.busy)return;if(!force&&S.dp.data&&Date.now()-S.dp.at<20*60e3)return;
+  S.dp.busy=true;S.dp.at=Date.now();
+  try{const r=await fetch(u+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("http "+r.status);S.dp.data=await r.json();S.dp.err=""}
+  catch(e){S.dp.err="Chưa đọc được danh sách hàng Drop ("+(e.message||e)+")."}
+  finally{S.dp.busy=false;if(S.tab==="sanpham")render()}}
+function dpParams(){const P=S.dp.data?.params||{};return{ship:S.dp.ship??(+P.ship||4),tax:S.dp.tax??(+P.tax||0.08),target:S.dp.target??(+P.target||0.4),fee:(+ST().feePct||6)/100}}
+const dpCost=(x,p)=>(+x.buy||0)*(1+p.tax)+p.ship;
+const dpMin=(x,p)=>{const d=1-p.fee-p.target;return d>0?dpCost(x,p)/d:null};
+const dpSoldN=s=>{const m=String(s||"").match(/([\d.]+)\s*(k?)/i);return m?(+m[1])*(m[2]?1000:1):0};
+function dpCard(x,p){const mn=dpMin(x,p),cost=dpCost(x,p),q=encodeURIComponent(String(x.nameEn||x.name).slice(0,70));
+  const pic=rsUrl(x.img)?`<a href="${esc(x.link)}" target="_blank" rel="noopener" class="rs-pic"><img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('rs-nopic');this.remove()"></a>`:`<span class="rs-pic rs-nopic"></span>`;
+  return`<div class="rd-card">${pic}<div class="rd-b"><div class="rd-t"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)} ↗</a></div>
+    <div class="small muted" style="margin:-2px 0 4px">${esc(x.nameEn||"")}</div>
+    <div class="rd-m"><span class="pill p-mute">${esc(x.src||"SHEIN")}</span><span class="pill p-acc">nhập $${(+x.buy).toFixed(2)}</span>${x.sold?`<span class="pill p-good">đã bán ${esc(x.sold)}</span>`:""}${x.rating?`<span class="pill" style="color:#d97706">★ ${esc(x.rating)}${x.reviews?` (${esc(x.reviews)} đánh giá)`:""}</span>`:""}</div>
+    ${x.best?`<div class="small" style="margin:4px 0">🏆 ${esc(x.best)}</div>`:""}
+    <div class="rd-n">Giá vốn ≈ <b>$${cost.toFixed(2)}</b>/đơn (gồm thuế + ship nhập). Giá bán TikTok tối thiểu để lãi ${Math.round(p.target*100)}%: <b style="color:#15803d">${mn?"$"+mn.toFixed(2):"—"}</b></div>
+    <div class="rd-n" style="margin-top:4px">Giá đối thủ TikTok: $<input class="dp-in" type="number" step="0.01" min="0" data-cost="${cost.toFixed(4)}" data-fee="${p.fee}" style="width:72px" placeholder="nhập"> <span class="dp-out muted">→ % lãi</span></div>
+    <div class="rd-a"><a class="btn sm" href="${esc(x.link)}" target="_blank" rel="noopener">🛒 Mở trên ${esc(x.src||"SHEIN")}</a><a class="btn sm ghost" href="https://www.tiktok.com/search?q=${q}" target="_blank" rel="noopener">Tìm trên TikTok</a><a class="btn sm ghost" href="https://www.temu.com/search_result.html?search_key=${q}" target="_blank" rel="noopener">Temu</a></div></div></div>`}
+function dropView(){dpLoad(false);const D=S.dp.data,p=dpParams(),F=S.dp,q=F.q.trim().toLowerCase();
+  const all=(D?.items||[]).filter(x=>x&&x.name),list=all.filter(x=>(!F.cat||x.category===F.cat)&&(!q||[x.name,x.nameEn].some(v=>String(v||"").toLowerCase().includes(q))));
+  const secs=DP_CATS.map(c=>{const it=list.filter(x=>x.category===c).sort((a,b)=>dpSoldN(b.sold)-dpSoldN(a.sold)||(+b.rating||0)-(+a.rating||0));if(!it.length)return"";const sh=it.slice(0,lim("dp"+c));
+    return`<div class="rd-sec"><h3>${esc(c)}</h3><span class="small muted">${it.length} mẫu · xếp theo số đã bán</span></div><div class="rd-grid">${sh.map(x=>dpCard(x,p)).join("")}</div>${moreBtn("dp"+c,sh.length,it.length)}`}).join("");
+  return`${rsViewTabs()}<div class="sec-h"><div><h2>Săn hàng Drop – SHEIN / Temu</h2><p>Sản phẩm <b>bán chạy</b>, <b>đánh giá ≥4.5★</b> trên sàn nhập hàng, dành cho shop Drop. Web tự tính giá bán TikTok tối thiểu để đạt lãi mục tiêu. ${D?.date?`Cập nhật: <b>${fmtD(D.date)}</b> · ${all.length} mẫu.`:""}</p></div>
+    <div class="actions"><button class="btn sm ghost" data-act="dpReload">Tải lại</button></div></div>
+    ${F.err?`<div class="card" style="color:#b91c1c">${esc(F.err)}</div>`:""}${D?.about?`<p class="hint">${esc(D.about)}</p>`:""}
+    <div class="card" style="margin-bottom:12px"><div class="actions" style="flex-wrap:wrap;gap:8px;align-items:center">
+      <span class="small">Ship nhập/đơn $<input id="dpShip" type="number" step="0.5" min="0" value="${p.ship}" style="width:60px"></span>
+      <span class="small">Thuế bang <input id="dpTax" type="number" step="1" min="0" value="${Math.round(p.tax*100)}" style="width:50px">%</span>
+      <span class="small">Lãi mục tiêu <input id="dpTarget" type="number" step="1" min="0" value="${Math.round(p.target*100)}" style="width:50px">%</span>
+      <span class="small muted">Phí sàn TikTok ${Math.round(p.fee*100)}% (lấy từ Cài đặt)</span>
+      <button class="btn sm" data-act="dpApply">Tính lại</button></div></div>
+    <div class="actions" style="flex-wrap:wrap;margin-bottom:8px"><button class="btn sm ${!F.cat?"pri":"ghost"}" data-act="dpCat" data-id="">Tất cả (${all.length})</button>${DP_CATS.map(c=>`<button class="btn sm ${F.cat===c?"pri":"ghost"}" data-act="dpCat" data-id="${esc(c)}">${esc(c)} (${all.filter(x=>x.category===c).length})</button>`).join("")}
+      <input id="dpQ" placeholder="Tìm tên…" value="${esc(F.q)}" style="max-width:200px"></div>
+    ${secs||`<div class="card muted">${S.dp.busy?"Đang tải…":"Chưa có dữ liệu hàng Drop."}</div>`}`}
+Object.assign(ACT,{dpReload:()=>dpLoad(true),dpCat:k=>{S.dp.cat=S.dp.cat===k?"":k;render()},
+  dpApply:()=>{const g=id=>{const v=parseFloat(document.getElementById(id)?.value);return isFinite(v)&&v>=0?v:null};const sh=g("dpShip"),tx=g("dpTax"),tg=g("dpTarget");
+    if(sh!=null)S.dp.ship=sh;if(tx!=null)S.dp.tax=tx/100;if(tg!=null&&tg<90)S.dp.target=tg/100;render()}});
+document.addEventListener("input",e=>{const t=e.target;
+  if(t.id==="dpQ"){S.dp.q=t.value;clearTimeout(S.dp.qt);S.dp.qt=setTimeout(()=>{const pos=t.selectionStart;render();const n=document.getElementById("dpQ");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},300);return}
+  if(t.classList?.contains("dp-in")){const P=parseFloat(t.value),c=+t.dataset.cost,f=+t.dataset.fee,o=t.parentNode.querySelector(".dp-out");if(!o)return;
+    if(!(P>0)){o.textContent="→ % lãi";o.style.color="";return}const m=(P*(1-f)-c)/P;o.textContent=`→ lãi ${(m*100).toFixed(0)}% ($${(P*(1-f)-c).toFixed(2)}/đơn)`;o.style.color=m>=0.4?"#15803d":m>=0.2?"#d97706":"#b91c1c"}});
 
 </script>
 <script type="text/plain" id="src-10-boot">
