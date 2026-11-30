@@ -267,7 +267,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.11.30c", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.11.30d", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -1233,11 +1233,11 @@ function accountsPanel(){if(S.demo||S.staff||!S.db)return`<div class="panel"><h3
   const staff=V().staff;const pend=(S.roster||[]).filter(r=>!staff.some(s=>s.uid===r.uid));const linked=staff.filter(s=>s.uid&&s.status!=="off");const none=staff.filter(s=>!s.uid&&s.status!=="off");
   return`<div class="panel"><div class="sec-h"><h3>Tài khoản nhân viên</h3><span class="small muted">${linked.length} đã kích hoạt · ${pend.length} chờ xác nhận · ${none.length} chưa đăng nhập</span></div>
     ${pend.length?`<div class="tbl"><table><thead><tr><th>Yêu cầu</th><th>Tự nhận là</th><th>Lúc gửi</th><th></th></tr></thead><tbody>${pend.map(r=>{const st=staff.find(s=>s.id===r.staffId);const at=new Date(r.at||0);
-      return`<tr><td class="small num">Tài khoản …${esc(r.uid.slice(-6))}</td><td><b>${esc(st?.name||"(không rõ)")}</b><span class="sub">${esc(ROLES[st?.role]?.name||"")}</span></td><td class="small">${pad(at.getDate())}/${pad(at.getMonth()+1)} ${pad(at.getHours())}:${pad(at.getMinutes())}</td>
-      <td class="n"><button class="btn sm pri" data-act="rosterOk" data-id="${esc(r.uid)}">Xác nhận</button> <button class="btn sm ghost" data-act="rosterNo" data-id="${esc(r.uid)}">Từ chối</button></td></tr>`}).join("")}</tbody></table></div>
+      return`<tr><td class="small num">${r.email?esc(r.email):"Tài khoản …"+esc(r.uid.slice(-6))}</td><td><b>${esc(st?.name||"(chưa chọn tên)")}</b><span class="sub">${esc(ROLES[st?.role]?.name||"")}</span></td><td class="small">${pad(at.getDate())}/${pad(at.getMonth()+1)} ${pad(at.getHours())}:${pad(at.getMinutes())}</td>
+      <td class="n">${st?"":`<select class="inp" id="rp_${esc(r.uid)}" style="width:auto;display:inline-block">${staff.filter(s=>!s.uid&&s.status!=="off").map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}</select> `}<button class="btn sm pri" data-act="rosterOk" data-id="${esc(r.uid)}">${st?"Xác nhận":"Gán & xác nhận"}</button> <button class="btn sm ghost" data-act="rosterNo" data-id="${esc(r.uid)}">Từ chối</button></td></tr>`}).join("")}</tbody></table></div>
       <p class="hint">Chỉ xác nhận khi chắc chắn đúng người: hỏi lại nhân viên đó vừa gửi yêu cầu lúc mấy giờ.</p>`:""}
     ${linked.length?`<p class="small">Đã kích hoạt: ${linked.map(s=>`${esc(s.name)} <button class="btn sm ghost" data-act="staffUnlink" data-id="${esc(s.id)}" title="Thu hồi quyền">✕</button>`).join(" · ")}</p>`:""}
-    ${none.length?`<p class="hint">Chưa đăng nhập: ${none.map(s=>esc(s.name)).join(", ")}. Gửi họ link web: họ tự tạo tài khoản bằng email, chọn tên mình, rồi bạn xác nhận ở đây.</p>`:""}</div>`}
+    ${none.length?`<p class="hint">Chưa đăng nhập: ${none.map(s=>`<b>${esc(s.name)}</b>${s.email?` (${esc(s.email)})`:` <a href="#" data-act="staffEdit" data-id="${esc(s.id)}">+ nhập email</a>`}`).join(", ")}.<br>Cách nhanh nhất: bấm “Hồ sơ” → nhập <b>email</b> của nhân viên → gửi họ link <b>nexa-commerce.pages.dev</b> để đăng ký bằng đúng email đó → web <b>tự kích hoạt</b>, bạn không cần bấm gì thêm.</p>`:""}</div>`}
 
 function kpiModal(staffId){const D=V(),s=D.staff.find(x=>x.id===staffId);if(!s)return;const m=S.kpiMonth||curMonth();
   const ex=D.kpi.find(k=>k.staffId===s.id&&k.month===m);const prev=D.kpi.find(k=>k.staffId===s.id&&k.month===prevMonth(m));
@@ -1337,7 +1337,7 @@ const assetFields=()=>[{k:"type",label:"Loại",type:"select",options:ATYPES.map
   {k:"shopId",label:"Thuộc shop",type:"select",options:shopOpts(true)},{k:"owner",label:"Người phụ trách",list:"ownerList"},
   {k:"status",label:"Tình trạng",type:"select",options:Object.entries(ASTAT).map(([k,v])=>[k,v[0]])},{k:"checked",label:"Ngày kiểm tra",type:"date",def:today()},
   {k:"health",label:"Sức khỏe / vi phạm",hint:"Điểm sức khỏe shop, cảnh báo, hạn chế",wide:1},{k:"metric",label:"Chỉ số",hint:"Follower, hạn mức chi tiêu…"},{k:"note",label:"Ghi chú"}];
-const staffFields=()=>[{k:"name",label:"Họ tên / tên gọi",req:1},{k:"role",label:"Vị trí",type:"select",options:Object.entries(ROLES).map(([k,r])=>[k,r.name])},
+const staffFields=()=>[{k:"name",label:"Họ tên / tên gọi",req:1},{k:"email",label:"Email đăng nhập web của nhân viên",hint:"Nhân viên đăng ký web bằng đúng email này sẽ TỰ ĐƯỢC KÍCH HOẠT, không cần chọn tên và chờ xác nhận."},{k:"role",label:"Vị trí",type:"select",options:Object.entries(ROLES).map(([k,r])=>[k,r.name])},
   {k:"shopIds",label:"Phụ trách shop (chọn nhiều)",type:"multi",options:shopOpts(),wide:1,hint:"Seller: tick tất cả shop người đó cầm, KPI và thưởng tính trên tổng các shop. Ads, Quản lý: để trống = toàn công ty. Media: không cần chọn, tự theo seller đi cặp."},
   {k:"sellerId",label:"Đi cặp với seller (chỉ Media)",type:"select",options:[["","— không —"],...V().staff.filter(x=>x.role==="seller"&&x.status!=="off").map(x=>[x.id,x.name+" · "+shopsLabel(x,"chưa gán shop")])],hint:"Media tự lấy toàn bộ shop của seller này để tính đơn shop"},
   {k:"startDate",label:"Ngày vào làm",type:"date"},{k:"attCode",label:"Mã chấm công (máy chấm công / Lark)",hint:"Để nhập file chấm công tự khớp đúng người. Bỏ trống thì khớp theo họ tên."},{k:"bonusBase",label:"Mức thưởng KPI cơ bản (VND/tháng)",type:"number",hint:"Thưởng = mức này × điểm KPI / 100"},
@@ -1414,12 +1414,12 @@ const ACT={
   assetAdd:()=>{ensureLists();openForm({title:"Thêm tài nguyên",fields:assetFields(),data:{status:"ok",shopId:S.shop==="all"?"":S.shop},onSave:o=>save("assets",null,o)})},
   assetEdit:id=>{ensureLists();openForm({title:"Sửa tài nguyên",fields:assetFields(),data:byId("assets",id),onSave:o=>save("assets",id,o),onDelete:()=>remove("assets",id)})},
   assetCheck:async id=>{const a=byId("assets",id);if(await save("assets",id,{...a,id:undefined,checked:today()}))toast("Đã ghi ngày kiểm tra "+a.name)},
-  regMe:async()=>{const v=$("#regName")?.value;if(!v||!S.db||!S.uid)return;try{await S.db.doc("roster/"+S.uid).set({staffId:v,at:Date.now()});toast("Đã gửi, chờ giám đốc xác nhận")}catch(e){toast("Không gửi được. Kiểm tra mạng rồi thử lại.")}},
+  regMe:async()=>{const v=$("#regName")?.value;if(!v||!S.db||!S.uid)return;try{await S.db.doc("roster/"+S.uid).set({staffId:v,email:window.APP_SESSION?.email||"",at:Date.now()});toast("Đã gửi, chờ giám đốc xác nhận")}catch(e){toast("Không gửi được. Kiểm tra mạng rồi thử lại.")}},
   kpiSave:async m=>{const acts={};document.querySelectorAll(".k-act").forEach(i=>{if(i.value!=="")acts[i.dataset.key]=+i.value});
     if(await save("kpiact",S.my.staffId+"__"+m,{month:m,actuals:acts})){S.my.kpi[m].rows=S.my.kpi[m].rows.map(r=>acts[r.key]!==undefined&&!r.auto?{...r,actual:acts[r.key]}:r);render();toast("Đã lưu số liệu KPI")}},
-  rosterOk:async uid=>{const r=S.roster.find(x=>x.uid===uid);const st=r&&byId("staff",r.staffId);if(!st)return toast("Không tìm thấy nhân sự này.");
+  rosterOk:async uid=>{const r=S.roster.find(x=>x.uid===uid);const pick=$("#rp_"+uid)?.value;const st=r&&byId("staff",r.staffId||pick);if(!st)return toast("Không tìm thấy nhân sự này.");
     for(const o of V().staff.filter(x=>x.uid===uid&&x.id!==st.id))await save("staff",o.id,{...o,uid:null});
-    if(await save("staff",st.id,{...st,uid}))toast("Đã xác nhận tài khoản của "+st.name)},
+    if(await save("staff",st.id,{...st,uid,email:st.email||r.email||""}))toast("Đã xác nhận tài khoản của "+st.name)},
   rosterNo:async uid=>{try{await S.db.doc("roster/"+uid).delete();toast("Đã từ chối")}catch(e){toast("Không thực hiện được")}},
   staffUnlink:async id=>{const st=byId("staff",id);if(!st?.uid)return;const uid=st.uid;
     if(await save("staff",id,{...st,uid:null})){try{await S.db.doc("my/"+uid).delete();await S.db.doc("roster/"+uid).delete()}catch(e){}toast("Đã thu hồi quyền của "+st.name)}},
@@ -3764,6 +3764,14 @@ function ffForStaff(s,prev){if(!permOf(s,"don"))return undefined;let pod=null,dr
   return{...out,at:Date.now()}}
 /* Web giám đốc đang mở: 5 phút gửi lại danh sách Đi đơn cho nhân viên nếu có số mới (bảng Drop/xưởng/Cotik tải xong sau lúc mở web) */
 setInterval(()=>{if(!S.staff&&S.db&&!S.demo&&(V().staff||[]).some(s=>s.uid&&permOf(s,"don")))schedulePublish()},5*60*1000);
+/* Tự kích hoạt: nhân viên đăng ký bằng đúng email giám đốc đã nhập ở Hồ sơ → web giám đốc tự gắn tài khoản, không cần bấm Xác nhận */
+let rosterAutoBusy=false;
+async function rosterAuto(){if(S.staff||!S.db||S.demo||rosterAutoBusy)return;rosterAutoBusy=true;
+  try{const staff=V().staff||[];for(const r of S.roster||[]){const em=String(r.email||"").trim().toLowerCase();if(!em||staff.some(s=>s.uid===r.uid))continue;
+      const st=staff.find(s=>!s.uid&&s.status!=="off"&&String(s.email||"").trim().toLowerCase()===em);if(!st)continue;
+      if(await save("staff",st.id,{...st,uid:r.uid}))toast("Đã tự kích hoạt tài khoản của "+st.name+" ("+em+")")}}
+  finally{rosterAutoBusy=false}}
+setInterval(()=>{if(!S.staff&&S.db&&(S.roster||[]).some(r=>r.email))rosterAuto()},30*1000);
 
 </script>
 <script type="text/plain" id="src-28-cotikshops">
@@ -3904,7 +3912,10 @@ async function publish(){if(pubBusy){schedulePublish();return}pubBusy=true;
         if(it.type==="attreq"&&i>=0&&arr[i].status&&arr[i].status!=="pending")continue;if(it.type==="attendance"&&i>=0&&arr[i].adjusted)continue;const v={...it.data,id:it.id,at:it.at,_mine:true};if(i>=0)arr[i]=v;else arr.push(v)}
       S.data=d;S.settingsDoc={model:cat.model||"ff",dispatchDays:cat.dispatchDays||3};render()};
     db.doc("ref/catalog").onSnapshot(s=>{S.catalog=s.exists?s.data():null;S.loadedCat=true;mapMine()},()=>{S.loadedCat=true;mapMine()});
-    db.doc("roster/"+S.uid).onSnapshot(s=>{S.rosterMine=s.exists?s.data():null;render()},()=>{});
+    db.doc("roster/"+S.uid).onSnapshot(s=>{S.rosterMine=s.exists?s.data():null;
+      /* Tự gửi email đăng nhập cho giám đốc để web tự khớp với nhân sự đã nhập email */
+      const em=window.APP_SESSION?.email||"";if(em&&(!S.rosterMine||!S.rosterMine.email))db.doc("roster/"+S.uid).set({...(S.rosterMine||{}),staffId:S.rosterMine?.staffId||"",email:em,at:S.rosterMine?.at||Date.now()}).catch(()=>{});
+      render()},()=>{});
     db.doc("my/"+S.uid).onSnapshot(s=>{S.my=s.exists?s.data():null;S.loadedMy=true;mapMine()},()=>{S.loadedMy=true;mapMine()});
     db.collection("inbox/"+S.uid+"/items").onSnapshot(s=>{S.inboxMine=s.docs.map(d=>({...d.data(),_doc:d.id}));mapMine()},()=>{});
     return}
@@ -3934,6 +3945,7 @@ async function publish(){if(pubBusy){schedulePublish();return}pubBusy=true;
   db.collection("roster").onSnapshot(snap=>{S.roster=snap.docs.map(d=>({...d.data(),uid:d.id}));
     for(const r of S.roster){if(subs.has(r.uid))continue;subs.add(r.uid);
       db.collection("inbox/"+r.uid+"/items").onSnapshot(s=>{S.inbox[r.uid]=s.docs.map(d=>({...d.data(),_doc:d.id}));done()},()=>{})}
+    setTimeout(()=>typeof rosterAuto==="function"&&rosterAuto(),800);
     render()},()=>{});
 })();
 
