@@ -267,7 +267,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.11.27j", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.11.30a", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -2910,11 +2910,13 @@ function pnlPanel(){const all=tcRows(),po=poRows();if(!all.length)return"";
       ${tcBig("② Còn chờ trên shop",hasHold?tcTr(hold):"Chưa nhập",hasHold?`${usd(holdU)} · nhập ngày ${hAt}`:"Xem TikTok Seller Center → Finance → On hold","var(--accent)")}
       ${tcBig("③ Tổng đã chi",tcTr(T),`${spent.length} khoản · gồm ${tcTr(inv)} mua shop/kênh`,"var(--warn)")}
       ${tcBig("= ①+②−③ Lãi / lỗ",(pl<0?"−":"+")+tcTr(Math.abs(pl)),word(pl)+(hasHold?"":" · chưa có ②"),col(pl))}</div>
-    ${(()=>{const sh=holdShops(),pa=podActive(),rows=sh.map(k=>({k,t:shopType(k),h:H[k],n:pa[k]||0})).filter(r=>r.h!=null||r.n||r.t!=="–");
+    ${(()=>{const sh=holdShops(),pa=podActive(),tkS={},tk30={},d30=addDays(today(),-30);po.forEach(r=>{tkS[r.shop]=(tkS[r.shop]||0)+r.amt;if(r.date>=d30)tk30[r.shop]=(tk30[r.shop]||0)+r.amt});
+      const rows=sh.map(k=>({k,t:shopType(k),h:H[k],n:pa[k]||0,tk:tkS[k]||0,t30:tk30[k]||0})).filter(r=>r.h!=null||r.n||r.t!=="–"||r.tk);
       const isT=(r,t)=>t==="POD"?r.t==="POD":r.t.includes("Drop"),sum=t=>rows.filter(r=>isT(r,t)&&r.h!=null).reduce((a,r)=>a+r.h,0),miss=t=>rows.filter(r=>isT(r,t)&&r.h==null).length;
-      return`<h3 style="margin:16px 0 6px">Tiền còn trên từng shop</h3>
+      return`<h3 style="margin:16px 0 6px">Tiền từng shop đã mang về</h3>
       <p class="small" style="margin-bottom:6px">Shop có Drop: <b>${usd(sum("Drop"))}</b>${miss("Drop")?` (còn ${miss("Drop")} shop chưa nhập)`:""} · Shop chỉ bán POD: <b>${usd(sum("POD"))}</b>${miss("POD")?` <span style="color:var(--bad)">(còn ${miss("POD")} shop POD chưa nhập)</span>`:""}</p>
-      ${alTbl([["Shop"],["Loại"],["Đơn POD 2 tháng gần nhất",1],["Còn chờ trên shop",1]],rows.sort((a,b)=>(b.h??-1)-(a.h??-1)||b.n-a.n).map(r=>`<tr><td><b>${esc(r.k)}</b></td><td><span class="pill ${r.t==="Drop"?"p-acc":"p-mute"}">${r.t}</span></td><td class="n">${r.n||"–"}</td><td class="n">${r.h!=null?`<b>${usd(r.h)}</b>`:'<span class="muted">chưa nhập</span>'}</td></tr>`).join(""))}`})()}
+      ${alTbl([["Shop"],["Loại"],["Đơn POD 2 tháng",1],["Đã về 30 ngày",1],["Đã về (tổng)",1],["Còn chờ trên shop",1],["Tổng shop mang về",1]],rows.sort((a,b)=>(b.tk+(b.h||0))-(a.tk+(a.h||0))||b.n-a.n).map(r=>`<tr><td><b>${esc(r.k)}</b></td><td><span class="pill ${r.t==="Drop"?"p-acc":"p-mute"}">${r.t}</span></td><td class="n">${r.n||"–"}</td><td class="n" style="${r.tk&&!r.t30&&(r.n||r.h)?"color:var(--warn)":""}">${r.t30?usd(r.t30,0):"–"}</td><td class="n">${r.tk?usd(r.tk,0):"–"}</td><td class="n">${r.h!=null?`<b>${usd(r.h)}</b>`:'<span class="muted">chưa nhập</span>'}</td><td class="n"><b>${usd(r.tk+(+r.h||0),0)}</b></td></tr>`).join(""))}
+      <p class="hint">Tổng shop mang về = tiền TikTok đã trả về (bảng Tiền về shop) + tiền còn chờ trên shop. Ô “Đã về 30 ngày” màu vàng: shop vẫn có đơn/tiền chờ nhưng 30 ngày chưa rút tiền về – kiểm tra shop có bị giữ tiền không. Chưa trừ giá vốn và chi phí (giá vốn theo shop ở trang Đơn POD/Đơn Drop).</p>`})()}
     ${D.length?`<h3 style="margin:16px 0 6px">Tiền kẹt ở shop die / bị giữ tiền <span class="small muted">(chưa tính vào lãi/lỗ ở trên)</span></h3>
       ${alTbl([["Shop"],["Tiền kẹt",1],["Hẹn trả (NV ghi)"],["Ngày die (NV ghi)"],["Ghi chú"]],[...D].sort((a,b)=>b.amt-a.amt).map(x=>`<tr><td><b>${esc(x.shop)}</b></td><td class="n"><b>${usd(x.amt)}</b></td><td>${esc(x.due||"–")}</td><td>${esc(x.dieAt||"–")}</td><td class="small" style="${/quá hạn/.test(x.note||"")?"color:var(--bad);font-weight:600":""}">${esc(x.note||"")}</td></tr>`).join(""))}
       <p class="hint">Lấy từ bảng nhân viên (“Hiếu công việc”, cập nhật ${esc(S.hdDoc?.dieSrc||"")}). Chỉ tính shop chưa thấy tiền về trong bảng “Theo dõi tiền về shop”. Shop đã “NHẬN ĐỦ” không đưa vào.</p>`:""}
