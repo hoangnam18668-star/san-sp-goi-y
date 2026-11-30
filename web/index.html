@@ -268,7 +268,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.11.30f", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.11.30g", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -281,7 +281,7 @@ window.APP_CONFIG = {
   const cfg = window.APP_CONFIG || {};
   const $id = id => document.getElementById(id);
   const ready = cfg.supabaseUrl && cfg.supabaseAnonKey && !/DIEN_|YOUR_/.test(cfg.supabaseUrl + cfg.supabaseAnonKey);
-  const APP_SCRIPTS = ["01-config", "02-demo", "03-calc", "04-data", "05-pages", "06-kpi", "07-actions", "08-import", "09-staff", "11-backup", "12-web", "13-research", "14-attendance", "15-shell", "16-dropsheet", "17-podlark", "18-autolink", "19-thuchi", "20-overview", "21-podorders", "22-alerts", "23-media", "24-hub", "25-ffpod", "26-ffdrop", "27-perms", "28-cotikshops", "10-boot"];
+  const APP_SCRIPTS = ["01-config", "02-demo", "03-calc", "04-data", "05-pages", "06-kpi", "07-actions", "08-import", "09-staff", "11-backup", "12-web", "13-research", "14-attendance", "15-shell", "16-dropsheet", "17-podlark", "18-autolink", "19-thuchi", "20-overview", "21-podorders", "22-alerts", "23-media", "24-hub", "25-ffpod", "26-ffdrop", "27-perms", "28-cotikshops", "29-accounts", "10-boot"];
 
   /* ---------- Kho dữ liệu ---------- */
   function makeDb(sb) {
@@ -1238,7 +1238,10 @@ function accountsPanel(){if(S.demo||S.staff||!S.db)return`<div class="panel"><h3
       <td class="n">${st?"":`<select class="inp" id="rp_${esc(r.uid)}" style="width:auto;display:inline-block">${staff.filter(s=>!s.uid&&s.status!=="off").map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}</select> `}<button class="btn sm pri" data-act="rosterOk" data-id="${esc(r.uid)}">${st?"Xác nhận":"Gán & xác nhận"}</button> <button class="btn sm ghost" data-act="rosterNo" data-id="${esc(r.uid)}">Từ chối</button></td></tr>`}).join("")}</tbody></table></div>
       <p class="hint">Chỉ xác nhận khi chắc chắn đúng người: hỏi lại nhân viên đó vừa gửi yêu cầu lúc mấy giờ.</p>`:""}
     ${linked.length?`<p class="small">Đã kích hoạt: ${linked.map(s=>`${esc(s.name)} <button class="btn sm ghost" data-act="staffUnlink" data-id="${esc(s.id)}" title="Thu hồi quyền">✕</button>`).join(" · ")}</p>`:""}
-    ${none.length?`<p class="hint">Chưa đăng nhập: ${none.map(s=>`<b>${esc(s.name)}</b>${s.email?` (${esc(s.email)})`:` <a href="#" data-act="staffEdit" data-id="${esc(s.id)}">+ nhập email</a>`}`).join(", ")}.<br>Cách nhanh nhất: bấm “Hồ sơ” → nhập <b>email</b> của nhân viên → gửi họ link <b>nexa-commerce.pages.dev</b> để đăng ký bằng đúng email đó → web <b>tự kích hoạt</b>, bạn không cần bấm gì thêm.</p>`:""}</div>`}
+    ${none.length?`<div class="tbl" style="margin-top:8px"><table><thead><tr><th>Chưa có tài khoản</th><th>Email</th><th></th></tr></thead><tbody>${none.map(s=>`<tr><td><b>${esc(s.name)}</b><span class="sub">${esc(ROLES[s.role]?.name||"")}</span></td><td class="small">${s.email?esc(s.email):'<span class="muted">chưa nhập</span>'}</td>
+      <td class="n">${s.email?`<button class="btn sm pri" data-act="acctCreate" data-id="${esc(s.id)}">Tạo tài khoản + mật khẩu</button>`:`<button class="btn sm" data-act="staffEdit" data-id="${esc(s.id)}">+ Nhập email</button>`}</td></tr>`).join("")}</tbody></table></div>
+      <p class="hint">Bấm <b>“Tạo tài khoản + mật khẩu”</b>: web tạo mật khẩu tạm, bạn sao chép gửi riêng cho nhân viên; nhân viên đăng nhập lần đầu sẽ phải đổi mật khẩu. (Hoặc nhân viên tự đăng ký bằng đúng email đó – web tự kích hoạt.)</p>`:""}
+    ${linked.filter(s=>s.email).length?`<details style="margin-top:8px"><summary class="small" style="cursor:pointer">Đặt lại mật khẩu khi nhân viên quên (${linked.filter(s=>s.email).length} người)</summary><div class="actions" style="flex-wrap:wrap;gap:6px;margin-top:6px">${linked.filter(s=>s.email).map(s=>`<button class="btn sm ghost" data-act="acctReset" data-id="${esc(s.id)}">${esc(s.name)} · ${esc(s.email)}</button>`).join("")}</div></details>`:""}</div>`}
 
 function kpiModal(staffId){const D=V(),s=D.staff.find(x=>x.id===staffId);if(!s)return;const m=S.kpiMonth||curMonth();
   const ex=D.kpi.find(k=>k.staffId===s.id&&k.month===m);const prev=D.kpi.find(k=>k.staffId===s.id&&k.month===prevMonth(m));
@@ -3809,6 +3812,51 @@ Object.assign(ACT,{ctsImport:async()=>{if(!guardWrite())return;const R=ctsRows()
 for(const k of["staffAdd","staffEdit"]){const orig=ACT[k];ACT[k]=async id=>{if(!S.staff&&!(V().shops||[]).length){ctsNeed();
     if(ctsRows().length||(typeof DROP_SHOPS!=="undefined"&&DROP_SHOPS.length)){toast("Chưa có danh sách shop – đang lấy shop từ Cotik…");await ACT.ctsImport();await new Promise(r=>setTimeout(r,900))}}
   return orig(id)}}
+
+</script>
+<script type="text/plain" id="src-29-accounts">
+/* 29-accounts.js · Tài khoản nhân viên do giám đốc tạo: nhập email ở Hồ sơ → "Tạo tài khoản" → web tạo mật khẩu tạm (qua /api/staff-account trên Cloudflare)
+   → giám đốc gửi email + mật khẩu tạm cho nhân viên → nhân viên đăng nhập, web bắt đổi mật khẩu lần đầu. Ai cũng có nút "Đổi mật khẩu" dưới góc trái. */
+async function acctCall(email,action){const sb=window.APP_SESSION?.sb;const t=sb?(await sb.auth.getSession()).data?.session?.access_token:"";
+  const r=await fetch("/api/staff-account",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+t},body:JSON.stringify({email,action})});
+  let j={};try{j=await r.json()}catch(e){j={error:"Máy chủ chưa có chức năng này (đợi web cập nhật xong rồi thử lại)"}}return j}
+function acctShow(st,j){const link=location.origin;const msg=`Chào ${st.name}, đây là tài khoản web công ty Nexa:\n- Link: ${link}\n- Email: ${j.email}\n- Mật khẩu tạm: ${j.password}\nĐăng nhập xong web sẽ yêu cầu em đổi mật khẩu mới.`;
+  openModal(`<div><h2>${j.reset?"Đã đặt lại mật khẩu":"Đã tạo tài khoản"} cho ${esc(st.name)}</h2><p class="hint">Mật khẩu tạm chỉ hiện <b>1 lần</b> ở đây (web không lưu). Gửi riêng cho nhân viên qua Zalo/Lark, không gửi vào nhóm chung.</p></div>
+    <div class="md-prompt" style="white-space:pre-wrap;font-size:14px">${esc(msg)}</div>
+    <div class="mfoot"><div></div><div class="actions"><button class="btn" type="button" id="acCopy">Sao chép tin nhắn</button><button class="btn pri" type="button" id="acClose">Xong</button></div></div>`,m=>{
+    m.querySelector("#acClose").onclick=closeModal;m.querySelector("#acCopy").onclick=()=>{navigator.clipboard?.writeText(msg).then(()=>toast("Đã sao chép – dán gửi cho nhân viên."),()=>toast("Không sao chép được, bôi đen để copy."))}})}
+Object.assign(ACT,{
+  acctCreate:async id=>{const st=byId("staff",id);if(!st)return;if(!st.email)return toast("Nhập email ở Hồ sơ trước.");if(!guardWrite())return;
+    toast("Đang tạo tài khoản…");const j=await acctCall(st.email,"create");
+    if(j.code==="noenv")return acctNoEnv();if(j.code==="exists"&&j.uid){if(await save("staff",st.id,{...st,uid:j.uid}))toast("Email này đã có tài khoản – đã gắn vào "+st.name+". Nếu nhân viên quên mật khẩu, bấm “Đặt lại mật khẩu”.");return}
+    if(!j.ok)return toast(j.error||"Không tạo được tài khoản");
+    for(const o of V().staff.filter(x=>x.uid===j.uid&&x.id!==st.id))await save("staff",o.id,{...o,uid:null});
+    await save("staff",st.id,{...st,uid:j.uid,email:j.email});acctShow(st,j)},
+  acctReset:async id=>{const st=byId("staff",id);if(!st?.email)return toast("Nhân sự này chưa có email.");if(!guardWrite())return;
+    const ok=await new Promise(res=>openModal(`<div><h2>Đặt lại mật khẩu cho ${esc(st.name)}?</h2><p class="hint">Mật khẩu hiện tại của ${esc(st.email)} sẽ không dùng được nữa. Web tạo mật khẩu tạm mới để bạn gửi lại cho nhân viên.</p></div><div class="mfoot"><div></div><div class="actions"><button class="btn" type="button" id="rsNo">Hủy</button><button class="btn pri" type="button" id="rsYes">Đặt lại</button></div></div>`,m=>{m.querySelector("#rsNo").onclick=()=>{closeModal();res(false)};m.querySelector("#rsYes").onclick=()=>{closeModal();res(true)}}));if(!ok)return;
+    const j=await acctCall(st.email,"reset");if(j.code==="noenv")return acctNoEnv();if(!j.ok)return toast(j.error||"Không đặt lại được");acctShow(st,j)},
+  pwChange:()=>pwForm(false)});
+function acctNoEnv(){openModal(`<div><h2>Cần cài 1 khoá bí mật trên Cloudflare (làm 1 lần)</h2></div><ol class="small" style="line-height:1.8;margin-left:18px">
+  <li>Mở <b>Supabase</b> → dự án Nexa → <b>Project Settings → API Keys</b> → copy khoá <b>secret</b> (bắt đầu bằng <code>sb_secret_</code>, hoặc khoá <code>service_role</code>).</li>
+  <li>Mở <b>Cloudflare</b> → Workers & Pages → <b>nexa-commerce</b> → Settings → <b>Variables and Secrets</b> → Add → tên <code>SUPABASE_SERVICE_KEY</code>, loại <b>Secret</b>, dán khoá → Save.</li>
+  <li>Vào Deployments → bấm <b>Retry deployment</b> bản mới nhất, đợi 1 phút rồi bấm “Tạo tài khoản” lại.</li></ol>
+  <p class="hint">⚠️ Khoá này rất quan trọng: KHÔNG dán vào web, vào chat hay gửi cho ai. Chỉ dán trong Cloudflare (loại Secret).</p>
+  <div class="mfoot"><div></div><div class="actions"><button class="btn pri" type="button" id="acClose">Đã hiểu</button></div></div>`,m=>m.querySelector("#acClose").onclick=closeModal)}
+/* Đổi mật khẩu (mọi người) + bắt đổi lần đầu */
+function pwForm(force){if(force)S.pwForce=true;openModal(`<div><h2>${force?"Đặt mật khẩu mới để bắt đầu":"Đổi mật khẩu"}</h2><p class="hint">${force?"Bạn đang dùng mật khẩu tạm giám đốc gửi. Hãy đặt mật khẩu riêng của bạn (ít nhất 8 ký tự).":"Ít nhất 8 ký tự. Không dùng lại mật khẩu ở nơi khác."}</p></div>
+  <label class="fld"><span>Mật khẩu mới</span><input class="inp" type="password" id="pw1" autocomplete="new-password"></label>
+  <label class="fld"><span>Nhập lại mật khẩu mới</span><input class="inp" type="password" id="pw2" autocomplete="new-password"></label>
+  <div class="mfoot"><div></div><div class="actions">${force?"":`<button class="btn" type="button" id="pwCancel">Hủy</button>`}<button class="btn pri" type="button" id="pwSave">Lưu mật khẩu</button></div></div>`,m=>{
+  if(!force)m.querySelector("#pwCancel").onclick=closeModal;
+  m.querySelector("#pwSave").onclick=async()=>{const a=m.querySelector("#pw1").value,b=m.querySelector("#pw2").value;
+    if(a.length<8)return toast("Mật khẩu cần ít nhất 8 ký tự.");if(a!==b)return toast("Hai lần nhập chưa giống nhau.");
+    const sb=window.APP_SESSION?.sb;if(!sb)return toast("Chưa kết nối máy chủ.");
+    const {error}=await sb.auth.updateUser({password:a,data:{must_change:false}});if(error)return toast("Không đổi được: "+(error.message||""));
+    S.pwForce=false;toast("Đã đổi mật khẩu.");closeModal()}})}
+setInterval(()=>{if(S.pwForce&&!document.getElementById("pw1"))pwForm(true)},1500);
+(()=>{const add=()=>{const so=document.getElementById("signOut");if(!so||document.getElementById("pwBtn"))return;so.insertAdjacentHTML("beforebegin",`<button class="btn sm ghost" id="pwBtn" type="button" title="Đổi mật khẩu">Đổi MK</button>`);document.getElementById("pwBtn").onclick=()=>pwForm(false)};
+  add();setTimeout(add,1500);
+  setTimeout(async()=>{try{const sb=window.APP_SESSION?.sb;if(!sb)return;const u=(await sb.auth.getUser()).data?.user;if(u?.user_metadata?.must_change)pwForm(true)}catch(e){}},1200)})();
 
 </script>
 <script type="text/plain" id="src-10-boot">
