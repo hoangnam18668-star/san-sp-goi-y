@@ -267,7 +267,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.11.30d", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.11.30e", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -769,7 +769,7 @@ function openForm({title,sub,fields,data={},onSave,onDelete}){
   const body=fields.map(f=>{const id="f_"+f.k;const v=data[f.k]??f.def??"";let input;
     if(f.type==="select")input=`<select id="${id}">${f.options.map(o=>`<option value="${esc(o[0])}" ${String(o[0])===String(v)?"selected":""}>${esc(o[1])}</option>`).join("")}</select>`;
     else if(f.type==="textarea")input=`<textarea id="${id}" rows="3">${esc(v)}</textarea>`;
-    else if(f.type==="multi"){const sel=(Array.isArray(v)?v:v?[v]:[]).map(String);input=`<div class="multi" id="${id}">${f.options.map(o=>`<label class="chk"><input type="checkbox" value="${esc(o[0])}" ${sel.includes(String(o[0]))?"checked":""}><span>${esc(o[1])}</span></label>`).join("")||'<span class="hint">Chưa có lựa chọn nào</span>'}</div>`}
+    else if(f.type==="multi"){const sel=(Array.isArray(v)?v:v?[v]:[]).map(String);input=`<div class="multi" id="${id}">${f.options.length?"":`<span class="small muted">${esc(f.empty||"Chưa có lựa chọn nào.")}</span>`}${f.options.map(o=>`<label class="chk"><input type="checkbox" value="${esc(o[0])}" ${sel.includes(String(o[0]))?"checked":""}><span>${esc(o[1])}</span></label>`).join("")||'<span class="hint">Chưa có lựa chọn nào</span>'}</div>`}
     else input=`<input id="${id}" type="${f.type||"text"}" ${f.type==="number"?'step="any" inputmode="decimal"':""} value="${esc(v)}" ${f.req?"required":""} ${f.list?`list="${f.list}"`:""}>`;
     return`<label class="fld ${f.wide?"wide":""}"><span>${esc(f.label)}</span>${input}${f.hint?`<small>${esc(f.hint)}</small>`:""}</label>`}).join("");
   openModal(`<div><h2>${esc(title)}</h2>${sub?`<p class="hint">${esc(sub)}</p>`:""}</div><form class="form" id="mf">${body}</form>
@@ -1338,7 +1338,7 @@ const assetFields=()=>[{k:"type",label:"Loại",type:"select",options:ATYPES.map
   {k:"status",label:"Tình trạng",type:"select",options:Object.entries(ASTAT).map(([k,v])=>[k,v[0]])},{k:"checked",label:"Ngày kiểm tra",type:"date",def:today()},
   {k:"health",label:"Sức khỏe / vi phạm",hint:"Điểm sức khỏe shop, cảnh báo, hạn chế",wide:1},{k:"metric",label:"Chỉ số",hint:"Follower, hạn mức chi tiêu…"},{k:"note",label:"Ghi chú"}];
 const staffFields=()=>[{k:"name",label:"Họ tên / tên gọi",req:1},{k:"email",label:"Email đăng nhập web của nhân viên",hint:"Nhân viên đăng ký web bằng đúng email này sẽ TỰ ĐƯỢC KÍCH HOẠT, không cần chọn tên và chờ xác nhận."},{k:"role",label:"Vị trí",type:"select",options:Object.entries(ROLES).map(([k,r])=>[k,r.name])},
-  {k:"shopIds",label:"Phụ trách shop (chọn nhiều)",type:"multi",options:shopOpts(),wide:1,hint:"Seller: tick tất cả shop người đó cầm, KPI và thưởng tính trên tổng các shop. Ads, Quản lý: để trống = toàn công ty. Media: không cần chọn, tự theo seller đi cặp."},
+  {k:"shopIds",label:"Phụ trách shop (chọn nhiều)",type:"multi",options:shopOpts(),empty:"Chưa có shop nào. Vào Cài đặt → khung “Shop trên Cotik” → bấm “Lấy shop vào web”, hoặc “+ Thêm shop”.",wide:1,hint:"Seller: tick tất cả shop người đó cầm, KPI và thưởng tính trên tổng các shop. Ads, Quản lý: để trống = toàn công ty. Media: không cần chọn, tự theo seller đi cặp."},
   {k:"sellerId",label:"Đi cặp với seller (chỉ Media)",type:"select",options:[["","— không —"],...V().staff.filter(x=>x.role==="seller"&&x.status!=="off").map(x=>[x.id,x.name+" · "+shopsLabel(x,"chưa gán shop")])],hint:"Media tự lấy toàn bộ shop của seller này để tính đơn shop"},
   {k:"startDate",label:"Ngày vào làm",type:"date"},{k:"attCode",label:"Mã chấm công (máy chấm công / Lark)",hint:"Để nhập file chấm công tự khớp đúng người. Bỏ trống thì khớp theo họ tên."},{k:"bonusBase",label:"Mức thưởng KPI cơ bản (VND/tháng)",type:"number",hint:"Thưởng = mức này × điểm KPI / 100"},
   {k:"sellerTarget",label:"Cấp KPI mục tiêu (chỉ Seller)",type:"select",options:SELLER_TIERS.slice(1).map((t,i)=>[String(i+1),`${t[1]} · LN từ ${usd(t[0],0)} · thưởng ${(t[2]*100).toFixed(0)}%`]),def:"1",hint:"Dùng để xếp Chưa đạt / Sắp đạt / Đạt / Đang vượt"},
@@ -3803,6 +3803,11 @@ Object.assign(ACT,{ctsImport:async()=>{if(!guardWrite())return;const R=ctsRows()
     if(await save("shops",cur?.id||null,rec)){cur?upd++:add++}}
   for(const n of(typeof DROP_SHOPS!=="undefined"?DROP_SHOPS:[])){if(byKey.has(ctsKey(n))||R.some(r=>ctsKey(r.alias)===ctsKey(n)))continue;if(await save("shops",null,{name:n,type:"Drop",note:"Shop Drop (tên từ bảng Drop)"}))add++}
   toast(`Đã thêm ${add} shop, cập nhật ${upd} shop. Giờ có thể gán shop cho seller ở Nhân sự & KPI.`)}});
+/* Danh sách shop trống mà đã có dữ liệu Cotik → mở form nhân sự sẽ tự lấy shop trước để chọn được "Phụ trách shop" */
+{const t=setInterval(()=>{if(S.staff)clearInterval(t);else if(S.db&&S.main){ctsNeed();clearInterval(t)}},1000)}
+for(const k of["staffAdd","staffEdit"]){const orig=ACT[k];ACT[k]=async id=>{if(!S.staff&&!(V().shops||[]).length){ctsNeed();
+    if(ctsRows().length||(typeof DROP_SHOPS!=="undefined"&&DROP_SHOPS.length)){toast("Chưa có danh sách shop – đang lấy shop từ Cotik…");await ACT.ctsImport();await new Promise(r=>setTimeout(r,900))}}
+  return orig(id)}}
 
 </script>
 <script type="text/plain" id="src-10-boot">
