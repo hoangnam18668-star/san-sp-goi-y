@@ -4,7 +4,8 @@
   "https://shop.tiktok.com/us/k/custom-cups",
   "https://shop.tiktok.com/us/k/personalized-tumblers-with-names",
   "https://shop.tiktok.com/us/k/doormatmom",
-  "https://shop.tiktok.com/us/k/custom-stainless-steel-tumblers"
+  "https://shop.tiktok.com/us/k/custom-stainless-steel-tumblers",
+  "https://shop.tiktok.com/us/k/welcome-doormat"
  ],
  "items": {
   "https://shop.tiktok.com/us/pdp/18oz-glass-cup-with-custom-design-bamboo-or-colored-lid-straw/1729419264084119783": {
@@ -315,6 +316,11 @@
      "sold": 971,
      "price": 23.81,
      "rating": 4.2
+    },
+    "2026-12-01": {
+     "sold": 980,
+     "price": 23.81,
+     "rating": 4.2
     }
    }
   },
@@ -342,6 +348,11 @@
      "sold": 380,
      "price": 27.3,
      "rating": null
+    },
+    "2026-12-01": {
+     "sold": 380,
+     "price": 27.3,
+     "rating": 4.6
     }
    }
   },
@@ -369,6 +380,11 @@
      "sold": 82,
      "price": 14.19,
      "rating": 3.0
+    },
+    "2026-12-01": {
+     "sold": 83,
+     "price": 14.85,
+     "rating": 4.0
     }
    }
   },
@@ -712,6 +728,11 @@
      "sold": 9900,
      "price": 31.85,
      "rating": null
+    },
+    "2026-12-01": {
+     "sold": 9900,
+     "price": 31.85,
+     "rating": 4.9
     }
    }
   },
@@ -736,6 +757,11 @@
      "sold": 141,
      "price": 11.97,
      "rating": null
+    },
+    "2026-12-01": {
+     "sold": 141,
+     "price": 11.97,
+     "rating": 4.2
     }
    }
   },
@@ -748,6 +774,11 @@
      "sold": 135,
      "price": 31.5,
      "rating": null
+    },
+    "2026-12-01": {
+     "sold": 135,
+     "price": 31.5,
+     "rating": 5.0
     }
    }
   },
@@ -758,6 +789,11 @@
    "h": {
     "2026-11-30": {
      "sold": 73,
+     "price": 14.0,
+     "rating": null
+    },
+    "2026-12-01": {
+     "sold": 96,
      "price": 14.0,
      "rating": null
     }
@@ -772,6 +808,11 @@
      "sold": 50,
      "price": 14.9,
      "rating": null
+    },
+    "2026-12-01": {
+     "sold": 52,
+     "price": 14.9,
+     "rating": 5.0
     }
    }
   },
@@ -820,6 +861,11 @@
      "sold": 21,
      "price": 13.99,
      "rating": null
+    },
+    "2026-12-01": {
+     "sold": 21,
+     "price": 13.99,
+     "rating": 4.0
     }
    }
   },
@@ -831,6 +877,26 @@
     "2026-11-30": {
      "sold": 8,
      "price": 9.99,
+     "rating": null
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/welco-doormat-by-cedcraft-100-natural-coir-anti-slip/1731252129849250281": {
+   "firstSeen": "2026-12-01",
+   "h": {
+    "2026-12-01": {
+     "sold": 12,
+     "price": 29.9,
+     "rating": 5.0
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/christmas-diatomaceous-earth-doormat-non-slip-24x35-inch/1732872907901538352": {
+   "firstSeen": "2026-12-01",
+   "h": {
+    "2026-12-01": {
+     "sold": 11,
+     "price": 15.44,
      "rating": null
     }
    }
