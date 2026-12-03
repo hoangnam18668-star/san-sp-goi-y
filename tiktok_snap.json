@@ -733,6 +733,11 @@
      "sold": 9900,
      "price": 31.85,
      "rating": 4.9
+    },
+    "2026-12-03": {
+     "sold": 9900,
+     "price": 31.85,
+     "rating": 4.9
     }
    }
   },
@@ -762,6 +767,11 @@
      "sold": 141,
      "price": 11.97,
      "rating": 4.2
+    },
+    "2026-12-03": {
+     "sold": 141,
+     "price": 11.97,
+     "rating": 4.2
     }
    }
   },
@@ -776,6 +786,11 @@
      "rating": null
     },
     "2026-12-01": {
+     "sold": 135,
+     "price": 31.5,
+     "rating": 5.0
+    },
+    "2026-12-03": {
      "sold": 135,
      "price": 31.5,
      "rating": 5.0
@@ -813,6 +828,11 @@
      "sold": 52,
      "price": 14.9,
      "rating": 5.0
+    },
+    "2026-12-03": {
+     "sold": 66,
+     "price": 14.9,
+     "rating": 5.0
     }
    }
   },
@@ -825,6 +845,11 @@
      "sold": 30,
      "price": 16.35,
      "rating": null
+    },
+    "2026-12-03": {
+     "sold": 31,
+     "price": 18.62,
+     "rating": 3.8
     }
    }
   },
@@ -836,6 +861,11 @@
     "2026-11-30": {
      "sold": 1,
      "price": 18.78,
+     "rating": null
+    },
+    "2026-12-03": {
+     "sold": 2,
+     "price": 19.77,
      "rating": null
     }
    }
@@ -866,6 +896,11 @@
      "sold": 21,
      "price": 13.99,
      "rating": 4.0
+    },
+    "2026-12-03": {
+     "sold": 21,
+     "price": 13.99,
+     "rating": 4.0
     }
    }
   },
@@ -888,6 +923,11 @@
      "sold": 12,
      "price": 29.9,
      "rating": 5.0
+    },
+    "2026-12-03": {
+     "sold": 12,
+     "price": 29.9,
+     "rating": 5.0
     }
    }
   },
@@ -898,6 +938,41 @@
      "sold": 11,
      "price": 15.44,
      "rating": null
+    },
+    "2026-12-03": {
+     "sold": 12,
+     "price": 15.44,
+     "rating": null
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/flannel-christmas-welcome-doormat-santa-hat-wreath-design/1732886214935614445": {
+   "firstSeen": "2026-12-03",
+   "h": {
+    "2026-12-03": {
+     "sold": 159,
+     "price": 14.0,
+     "rating": null
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/vcny-home-coir-doormat-18-x30-textured-surface-elegant-design/1732546621585920967": {
+   "firstSeen": "2026-12-03",
+   "h": {
+    "2026-12-03": {
+     "sold": 52,
+     "price": 23.96,
+     "rating": 5.0
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/vcny-home-coir-doormat-18x30-inches-modern-design-durable/1732546621550334919": {
+   "firstSeen": "2026-12-03",
+   "h": {
+    "2026-12-03": {
+     "sold": 23,
+     "price": 23.96,
+     "rating": 5.0
     }
    }
   }
