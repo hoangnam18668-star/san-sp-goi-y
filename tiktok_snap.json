@@ -353,6 +353,11 @@
      "sold": 380,
      "price": 27.3,
      "rating": 4.6
+    },
+    "2026-12-06": {
+     "sold": 383,
+     "price": 27.3,
+     "rating": 4.6
     }
    }
   },
@@ -1033,6 +1038,36 @@
      "sold": 23,
      "price": 23.96,
      "rating": 5.0
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/ty-christmas-front-door-rug-24x35-inch-non-slip-indoor-outdoor/1732805844867584737": {
+   "firstSeen": "2026-12-06",
+   "h": {
+    "2026-12-06": {
+     "sold": 1100,
+     "price": 22.98,
+     "rating": 4.4
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/welcome-mat-rain-flower-stone-design-non-slip-easy-to-clean/1731255387034390819": {
+   "firstSeen": "2026-12-06",
+   "h": {
+    "2026-12-06": {
+     "sold": 1400,
+     "price": 18.3,
+     "rating": 4.5
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/christmas-welcome-door-mat-non-slip-stain-resistant/1732685390647300282": {
+   "firstSeen": "2026-12-06",
+   "h": {
+    "2026-12-06": {
+     "sold": 118,
+     "price": 10.59,
+     "rating": 4.4
     }
    }
   }
