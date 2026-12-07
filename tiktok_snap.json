@@ -358,6 +358,11 @@
      "sold": 383,
      "price": 27.3,
      "rating": 4.6
+    },
+    "2026-12-07": {
+     "sold": 386,
+     "price": 27.3,
+     "rating": 4.6
     }
    }
   },
@@ -1048,6 +1053,11 @@
      "sold": 1100,
      "price": 22.98,
      "rating": 4.4
+    },
+    "2026-12-07": {
+     "sold": 1200,
+     "price": 22.98,
+     "rating": 4.4
     }
    }
   },
@@ -1068,6 +1078,41 @@
      "sold": 118,
      "price": 10.59,
      "rating": 4.4
+    },
+    "2026-12-07": {
+     "sold": 119,
+     "price": 10.59,
+     "rating": 4.4
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/lumi-front-door-mat-48-x72-non-slip-washable-low-profile/1732463974813307286": {
+   "firstSeen": "2026-12-07",
+   "h": {
+    "2026-12-07": {
+     "sold": 168,
+     "price": 29.99,
+     "rating": 4.9
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/welcome-stone-mat-decor-area-rug-washable-anti-slip/1732786065282732218": {
+   "firstSeen": "2026-12-07",
+   "h": {
+    "2026-12-07": {
+     "sold": 105,
+     "price": 8.99,
+     "rating": 4.4
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/holiday-decor-black-santa-rug-24x35-cozy-christmas-scene/1732825769738539404": {
+   "firstSeen": "2026-12-07",
+   "h": {
+    "2026-12-07": {
+     "sold": 46,
+     "price": 19.9,
+     "rating": 5.0
     }
    }
   }
