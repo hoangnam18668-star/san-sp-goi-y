@@ -268,7 +268,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.07h", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.07i", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -1952,14 +1952,21 @@ Object.assign(ACT,{
 /* ===== Xem gợi ý theo ngày (đọc thẳng feed.json do Claude cập nhật mỗi sáng) =====
    Mỗi ngày một trang: Hot đa sàn → Cốc → Thảm → Dép → POD khác → Tin hot. Bấm "Theo dõi" để đưa vào Danh sách đang theo dõi. */
 S.rsView="day";S.rd={day:"",cat:"",q:""};S.rdFeed=null;let rdBusy=false,rdAt=0;
-const RD_SECS=[["mine","🎯 Giống mẫu mình đang bán (Etsy, có số giỏ hàng)"],["hot","🔥 Hot đa sàn – tiềm năng TikTok",x=>/^\[Hot đa sàn\]/.test(x.name)],["Cốc 30-40oz","☕ Cốc 30–40oz"],["Thảm","🟫 Thảm"],["Dép clog","🩴 Dép clog & charm"],["POD khác","🎁 POD khác"],["Tin hot","📰 Tin hot nước Mỹ"]];
-const rdSec=x=>/^\[Giống mẫu mình bán\]/.test(x.name)?"mine":/^\[Hot đa sàn\]/.test(x.name)?"hot":x.category;
+const RD_SECS=[["tt","🔥 Đang win trên TikTok – mẫu bán chạy 14 ngày qua của các shop trong hệ thống"],["mine","🎯 Mẫu tương tự đang bán tốt (Etsy – chỉ giữ mẫu có người mua 24h, ≥10 giỏ hàng hoặc Bestseller)"],["hot","🔥 Hot đa sàn – tiềm năng TikTok",x=>/^\[Hot đa sàn\]/.test(x.name)],["Cốc 30-40oz","☕ Cốc 30–40oz"],["Thảm","🟫 Thảm"],["Dép clog","🩴 Dép clog & charm"],["POD khác","🎁 POD khác"],["Tin hot","📰 Tin hot nước Mỹ"]];
+const rdSec=x=>/^\[Đang win TikTok\]/.test(x.name)?"tt":/^\[Giống mẫu mình bán\]/.test(x.name)?"mine":/^\[Hot đa sàn\]/.test(x.name)?"hot":x.category;
 /* Mẫu "Giống mẫu mình bán": Claude đọc Etsy bằng Chrome mỗi sáng theo kiểu × ngách của mẫu win (Cotik + SimpleHub), lưu ở settings/feedX {days:{ngày:[mục]}} (không đưa lên GitHub). */
 /* Lọc trùng mục "Giống mẫu mình bán": cùng link (hoặc cùng ảnh) chỉ giữ 1 mục điểm cao nhất, gộp các mẫu gốc; mỗi shop Etsy tối đa 2 mục/ngày. */
 function fxDedup(L){const by=new Map(),key=i=>String(i.link||"").replace(/[?#].*$/,"").replace(/\/listing\/(\d+).*/,"/listing/$1")||String(i.img||"").replace(/[?#].*$/,"");
   L.forEach(i=>{const k=key(i),o=by.get(k);if(!o){by.set(k,{...i});return}const m=new Set(String(o.mine||"").split(" · ").concat(String(i.mine||"").split(" · ")).filter(Boolean));const w=(+i.sig||0)>(+o.sig||0)?{...i}:o;w.mine=[...m].join(" · ");by.set(k,w)});
-  const per={};return[...by.values()].sort((a,b)=>(+b.sig||0)-(+a.sig||0)).filter(i=>{const n=String(i.note||"").match(/shop đã bán \d+/)?.[0]||"",s=(i.img||"").split("/")[3]||n||i.link;per[s]=(per[s]||0)+1;return per[s]<=2})}
-const rdItems=()=>{const a=S.rdFeed?.items||[],x=S.fxDoc?.days||{};return a.concat(Object.keys(x).sort().reverse().flatMap(d=>fxDedup(x[d]||[]).map(i=>({...i,day:i.day||d}))))};
+  const per={},kind={};return[...by.values()].sort((a,b)=>(+b.sig||0)-(+a.sig||0)).filter(i=>(+i.bought24>0)||(+i.carts>=10)||/Bestseller/.test(i.note||"")).filter(i=>{const n=String(i.note||"").match(/shop đã bán \d+/)?.[0]||"",s=(i.img||"").split("/")[3]||n||i.link;per[s]=(per[s]||0)+1;const k=String(i.mine||"").split(" · ")[0];kind[k]=(kind[k]||0)+1;return per[s]<=1&&kind[k]<=3}).slice(0,24)}
+/* Mẫu "Đang win trên TikTok": số bán thật của các shop TikTok trong hệ thống (SimpleHub, Claude cập nhật 3 ngày/lần) – mẫu ≥30 đơn/14 ngày và không giảm. */
+function ttWins(){const D=S.shDoc;if(!D?.items)return[];
+  return D.items.filter(i=>(i.n14||0)>=30&&(i.n14||0)>=(i.p14||0)*0.9).map(i=>({i,g:(i.n14||0)*(1+Math.min(3,((i.n14||0)-(i.p14||0))/Math.max(10,i.p14||0)))})).sort((a,b)=>b.g-a.g).slice(0,15).map(({i})=>{
+    const nm=String(i.name||"").replace(/\s+/g," ").trim(),ty=typeof winType==="function"?winType(nm):"",ni=typeof winNiches==="function"?winNiches(nm).join(", "):"",ip=typeof poIP==="function"&&poIP(nm),cat=/Cốc/.test(ty)?"Cốc 30-40oz":/Thảm/.test(ty)?"Thảm":/Dép/.test(ty)?"Dép clog":"POD khác",
+      up=i.p14?Math.round((i.n14-i.p14)/i.p14*100):null;
+    return{name:"[Đang win TikTok] "+nm.split(/,| – | - /)[0].slice(0,90),shop:"TikTok · shop trong hệ thống",category:cat,price:i.n?"~$"+(i.rev/i.n).toFixed(0):"",soldTotal:i.n,soldDay:Math.round((i.n14||0)/14),img:i.img||"",link:"https://www.tiktok.com/search?q="+encodeURIComponent(nm.split(/,| – /)[0].slice(0,60)),score:Math.min(5,2+Math.round((i.n14||0)/80)),day:today(),tt:1,
+      note:`14 ngày gần nhất ${i.n14} đơn (14 ngày trước ${i.p14||0}${up!=null?`, ${up>=0?"+":""}${up}%`:", mẫu mới"}), ${i.shops||1} shop đang bán. Kiểu: ${ty||"—"}${ni?`. Ngách: ${ni}`:""}. ${ip?"⚠️ Dính thương hiệu/nhân vật – chỉ học kiểu + ngách, làm hình tự vẽ, đổi tên.":"Không thấy tên thương hiệu – có thể làm biến thể (màu, tên khách, cỡ) ngay."} Tên đầy đủ: ${nm.slice(0,160)}`}})}
+const rdItems=()=>{const a=S.rdFeed?.items||[],x=S.fxDoc?.days||{};return a.concat(ttWins(),Object.keys(x).sort().reverse().flatMap(d=>fxDedup(x[d]||[]).map(i=>({...i,day:i.day||d}))))};
 async function rdLoad(force){const url=String(S.rsCfgDoc?.feedUrl||window.APP_CONFIG?.feedUrl||"").trim();if(!rsUrl(url)||rdBusy)return;
   if(!force&&S.rdFeed&&Date.now()-rdAt<20*60e3)return;rdBusy=true;rdAt=Date.now();
   try{const r=await fetch(url+(url.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("http "+r.status);
@@ -1988,7 +1995,7 @@ function rsDayView(){if(!S.staff&&!S.rsSub&&S.db){S.rsSub=1;S.db.doc("settings/r
   const keys=new Set((V().research||[]).filter(x=>x.source!=="auto"||(x.status&&x.status!=="watch")||x.ownerId||x.pinned).map(x=>x.key||rsKey(x.link,x.name,x.shop)));
   const q=R.q.trim().toLowerCase(),dayItems=items.filter(x=>x.day===R.day),list=dayItems.filter(x=>(!R.cat||rdSec(x)===R.cat)&&(!q||[x.name,x.shop,x.note].some(v=>String(v||"").toLowerCase().includes(q))));
   const cnt=k=>dayItems.filter(x=>rdSec(x)===k).length;
-  const secs=RD_SECS.map(([k,lb])=>{const it=list.filter(x=>rdSec(x)===k).sort((a,b)=>(k==="mine"?(+b.sig||0)-(+a.sig||0):0)||(+b.score||0)-(+a.score||0)||(+b.soldDay||0)-(+a.soldDay||0)||(+b.soldTotal||0)-(+a.soldTotal||0));if(!it.length)return"";
+  const secs=RD_SECS.map(([k,lb])=>{const it=list.filter(x=>rdSec(x)===k).sort((a,b)=>(k==="mine"?(+b.sig||0)-(+a.sig||0):0)||(k==="tt"?(+b.soldDay||0)-(+a.soldDay||0):0)||(+b.score||0)-(+a.score||0)||(+b.soldDay||0)-(+a.soldDay||0)||(+b.soldTotal||0)-(+a.soldTotal||0));if(!it.length)return"";
     const shown=it.slice(0,lim("rd"+k));
     return`<div class="rd-sec"><h3>${lb}</h3><span class="small muted">${it.length} mục · xếp theo điểm, rồi số bán</span></div><div class="rd-grid ${k==="Tin hot"?"rd-news":""}">${shown.map(x=>rdCard(x,keys.has(rsKey(x.link,x.name,x.shop)))).join("")}</div>${moreBtn("rd"+k,shown.length,it.length)}`}).join("");
   return`${rsViewTabs()}<div class="sec-h"><div><h2>Gợi ý sản phẩm theo ngày</h2><p>Claude cập nhật mỗi sáng 7:40 từ TikTok Shop, Amazon, Etsy, Walmart và tin hot nước Mỹ. Chọn ngày để xem lại; bấm “+ Theo dõi” để đưa sản phẩm vào danh sách theo dõi và giao bán thử.</p></div>
