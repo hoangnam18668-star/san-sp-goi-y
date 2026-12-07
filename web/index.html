@@ -268,7 +268,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.07g", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.07h", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -1955,7 +1955,11 @@ S.rsView="day";S.rd={day:"",cat:"",q:""};S.rdFeed=null;let rdBusy=false,rdAt=0;
 const RD_SECS=[["mine","🎯 Giống mẫu mình đang bán (Etsy, có số giỏ hàng)"],["hot","🔥 Hot đa sàn – tiềm năng TikTok",x=>/^\[Hot đa sàn\]/.test(x.name)],["Cốc 30-40oz","☕ Cốc 30–40oz"],["Thảm","🟫 Thảm"],["Dép clog","🩴 Dép clog & charm"],["POD khác","🎁 POD khác"],["Tin hot","📰 Tin hot nước Mỹ"]];
 const rdSec=x=>/^\[Giống mẫu mình bán\]/.test(x.name)?"mine":/^\[Hot đa sàn\]/.test(x.name)?"hot":x.category;
 /* Mẫu "Giống mẫu mình bán": Claude đọc Etsy bằng Chrome mỗi sáng theo kiểu × ngách của mẫu win (Cotik + SimpleHub), lưu ở settings/feedX {days:{ngày:[mục]}} (không đưa lên GitHub). */
-const rdItems=()=>{const a=S.rdFeed?.items||[],x=S.fxDoc?.days||{};return a.concat(Object.keys(x).sort().reverse().flatMap(d=>(x[d]||[]).map(i=>({...i,day:i.day||d}))))};
+/* Lọc trùng mục "Giống mẫu mình bán": cùng link (hoặc cùng ảnh) chỉ giữ 1 mục điểm cao nhất, gộp các mẫu gốc; mỗi shop Etsy tối đa 2 mục/ngày. */
+function fxDedup(L){const by=new Map(),key=i=>String(i.link||"").replace(/[?#].*$/,"").replace(/\/listing\/(\d+).*/,"/listing/$1")||String(i.img||"").replace(/[?#].*$/,"");
+  L.forEach(i=>{const k=key(i),o=by.get(k);if(!o){by.set(k,{...i});return}const m=new Set(String(o.mine||"").split(" · ").concat(String(i.mine||"").split(" · ")).filter(Boolean));const w=(+i.sig||0)>(+o.sig||0)?{...i}:o;w.mine=[...m].join(" · ");by.set(k,w)});
+  const per={};return[...by.values()].sort((a,b)=>(+b.sig||0)-(+a.sig||0)).filter(i=>{const n=String(i.note||"").match(/shop đã bán \d+/)?.[0]||"",s=(i.img||"").split("/")[3]||n||i.link;per[s]=(per[s]||0)+1;return per[s]<=2})}
+const rdItems=()=>{const a=S.rdFeed?.items||[],x=S.fxDoc?.days||{};return a.concat(Object.keys(x).sort().reverse().flatMap(d=>fxDedup(x[d]||[]).map(i=>({...i,day:i.day||d}))))};
 async function rdLoad(force){const url=String(S.rsCfgDoc?.feedUrl||window.APP_CONFIG?.feedUrl||"").trim();if(!rsUrl(url)||rdBusy)return;
   if(!force&&S.rdFeed&&Date.now()-rdAt<20*60e3)return;rdBusy=true;rdAt=Date.now();
   try{const r=await fetch(url+(url.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("http "+r.status);
