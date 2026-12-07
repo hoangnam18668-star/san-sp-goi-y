@@ -268,7 +268,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.07d", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.07e", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -3952,6 +3952,8 @@ function winHint(g){const t=[];
 let winBusy=false;
 async function winLoad(){if(winBusy||(S.po?.at&&S.ds?.at))return;winBusy=true;try{await Promise.all([S.po?.at?0:poLoad(true),S.ds?.at?0:dsLoad()])}catch(e){}winBusy=false;if(S.tab==="sanpham"&&S.rsView==="win")render()}
 function winView(){if(S.staff)return rsViewTabs()+`<div class="empty">Chỉ giám đốc xem được mục này.</div>`;winLoad();
+  const wtabs=`<div class="actions" style="margin-bottom:10px"><div class="seg"><button class="btn sm ${S.win.tab!=="idea"?"pri":"ghost"}" data-act="winTab" data-id="rank">Xếp hạng mẫu đã bán</button><button class="btn sm ${S.win.tab==="idea"?"pri":"ghost"}" data-act="winTab" data-id="idea">💡 Mẫu mới đang thử <b>${wiList().length}</b></button></div></div>`;
+  if(S.win.tab==="idea")return`${rsViewTabs()}<div class="sec-h"><div><h2>💡 Mẫu mới đang thử</h2><p>Mẫu tự thiết kế dựa trên mẫu win của mình + xu hướng Mỹ. Theo dõi từ lúc làm đến khi có đơn.</p></div></div>${wtabs}${wiView()}`;
   let L=winGroups();const types=[...new Set(L.map(g=>g.type))];if(S.win.type)L=L.filter(g=>g.type===S.win.type);
   window.winSeeds=L.slice(0,10).map(g=>({type:g.type,niches:g.niches,query:g.q,safe:!g.ip}));
   const top=L.slice(0,40),busy=(winBusy||S.po?.busy||S.ds?.busy);
@@ -3963,7 +3965,7 @@ function winView(){if(S.staff)return rsViewTabs()+`<div class="empty">Chỉ giá
     <td><div class="actions" style="flex-wrap:wrap;gap:4px"><a class="btn sm" target="_blank" rel="noopener" href="https://www.etsy.com/search?q=${enc(g.q)}&order=most_relevant">Etsy</a><a class="btn sm" target="_blank" rel="noopener" href="https://www.amazon.com/s?k=${enc(g.q)}">Amazon</a><a class="btn sm" target="_blank" rel="noopener" href="https://www.tiktok.com/search?q=${enc(g.q)}">TikTok</a></div><div class="small muted">“${esc(g.q)}”</div></td></tr>`;
   const sum=(k)=>L.reduce((s,g)=>s+g[k],0),byType={};L.forEach(g=>{byType[g.type]=byType[g.type]||[0,0];byType[g.type][0]+=g.n;byType[g.type][1]+=g.n14});
   return`${rsViewTabs()}<div class="sec-h"><div><h2>🏆 Sản phẩm win của mình</h2><p>Xếp hạng mẫu đã bán (POD từ Cotik + giá xưởng, Drop từ bảng đơn) theo số đơn × % lãi × đà tăng 14 ngày. SimpleHub (Nova Global) là số 30 ngày gần nhất${S.shDoc?.at?`, cập nhật ${esc(String(S.shDoc.to||""))}`:""}, chưa có giá vốn nên % lãi để trống. Mỗi mẫu có kiểu + ngách và nút tìm mẫu tương tự trên Etsy/Amazon/TikTok; mẫu dính thương hiệu chỉ học kiểu + ngách. Gợi ý mỗi sáng cũng dùng 10 mẫu đầu bảng này làm “hạt giống”.</p></div></div>
-  <div class="panel"><div class="actions" style="margin-bottom:10px;flex-wrap:wrap">
+  ${wtabs}<div class="panel"><div class="actions" style="margin-bottom:10px;flex-wrap:wrap">
     <select class="inp" id="winPer" style="width:auto">${[["30","30 ngày qua"],["60","60 ngày qua"],["90","90 ngày qua"],["all","Tất cả"]].map(([k,l])=>`<option value="${k}" ${S.win.per===k?"selected":""}>${l}</option>`).join("")}</select>
     <select class="inp" id="winSrc" style="width:auto">${[["all","Tất cả nguồn"],["pod","Chỉ POD (Cotik)"],["drop","Chỉ Drop (Cotik)"],["sh","Chỉ SimpleHub"]].map(([k,l])=>`<option value="${k}" ${S.win.src===k?"selected":""}>${l}</option>`).join("")}</select>
     <div class="chips" style="display:flex;flex-wrap:wrap;gap:6px"><button class="chip ${!S.win.type?"on":""}" data-act="winType" data-id="">Tất cả</button>${types.map(t=>`<button class="chip ${S.win.type===t?"on":""}" data-act="winType" data-id="${esc(t)}">${esc(t)} <b>${byType[t]?.[0]||0}</b></button>`).join("")}</div>
@@ -3974,6 +3976,37 @@ function winView(){if(S.staff)return rsViewTabs()+`<div class="empty">Chỉ giá
     <tbody>${top.map(row).join("")}</tbody></table></div>`}</div>`}
 Object.assign(ACT,{winType:v=>{S.win.type=v;render()}});
 document.addEventListener("change",e=>{const t=e.target;if(t.id==="winPer"){S.win.per=t.value;render()}if(t.id==="winSrc"){S.win.src=t.value;render()}});
+/* 💡 MẪU MỚI ĐANG THỬ – vòng lặp "nghĩ mẫu → làm → đăng → đo đơn → nhân/dừng".
+   Danh sách ở settings/winIdeas; Claude thêm mẫu mới mỗi thứ Hai, giám đốc/leader đổi trạng thái tại đây.
+   Số đơn của từng mẫu tự đếm từ đơn POD + Drop (Cotik) và SimpleHub theo từ khoá của mẫu. */
+const WI_ST=[["cho","Chờ làm","p-mute"],["lam","Đang thiết kế","p-warn"],["dang","Đã đăng – đang đo","p-acc"],["tot","Bán tốt – nhân thêm","p-good"],["dung","Dừng","p-bad"]];
+const wiList=()=>(S.wiDoc?.list||[]);
+function wiRe(kw){try{return kw?new RegExp(kw,"i"):null}catch(e){return null}}
+function wiCount(x){const re=wiRe(x.kw);if(!re)return{n:0,n7:0,sh:0};const from=x.start||addDays(today(),-30),d7=addDays(today(),-6);let n=0,n7=0;
+  const rows=[];try{(poRowsAll()||[]).forEach(r=>{if(!r.bad)rows.push(r)})}catch(e){}(S.ds?.rows||[]).forEach(r=>{if(!r.bad)rows.push(r)});
+  rows.forEach(r=>{if(r.date>=from&&re.test(r.prod||"")){n++;if(r.date>=d7)n7++}});
+  const sh=(S.shDoc?.items||[]).filter(i=>re.test(i.name||"")).reduce((s,i)=>s+(i.n14||0),0);return{n,n7,sh}}
+function wiVerdict(x,c){if(x.st!=="dang"||!x.start)return"";const d=Math.round((toD(today())-toD(x.start))/864e5);
+  if(d<7)return`<span class="small muted">Đã đăng ${d} ngày – chờ đủ 7 ngày</span>`;
+  if(c.n>=10)return`<span class="pill p-good">≥10 đơn sau ${d} ngày → chuyển “Bán tốt”, làm thêm 3–5 biến thể</span>`;
+  if(c.n<3)return`<span class="pill p-bad">${c.n} đơn sau ${d} ngày → nên dừng, đổi mẫu khác</span>`;
+  return`<span class="pill p-warn">${c.n} đơn sau ${d} ngày → thêm 3 video rồi đo lại</span>`}
+async function wiSave(list){const doc={...(S.wiDoc||{}),list,at:Date.now()};try{await S.db.doc("settings/winIdeas").set(doc);S.wiDoc=doc;toast("Đã lưu");render()}catch(e){toast("Không lưu được, thử lại.")}}
+function wiView(){const L=wiList(),f=S.win.wst||"";const cnt=k=>L.filter(x=>(x.st||"cho")===k).length;
+  const rows=L.map((x,i)=>({x,i,c:wiCount(x)})).filter(o=>!f||(o.x.st||"cho")===f);
+  return`<div class="panel"><div class="small muted" style="margin-bottom:10px">Mỗi thứ Hai Claude nghiên cứu số bán (Cotik + SimpleHub) và xu hướng Mỹ rồi thêm mẫu mới vào đây${S.wiDoc?.at?` · cập nhật ${esc(fmtD(ymd(new Date(S.wiDoc.at))))}`:""}. Quy tắc: đăng xong đo 7 ngày – từ 10 đơn thì nhân biến thể, dưới 3 đơn thì dừng. Số đơn đếm theo từ khoá trong tên sản phẩm, nên đặt tên đúng từ khoá khi đăng.</div>
+  <div class="chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"><button class="chip ${!f?"on":""}" data-act="wiSt" data-id="">Tất cả <b>${L.length}</b></button>${WI_ST.map(([k,l])=>`<button class="chip ${f===k?"on":""}" data-act="wiSt" data-id="${k}">${l} <b>${cnt(k)}</b></button>`).join("")}</div>
+  ${!rows.length?`<div class="empty" style="padding:20px">Chưa có mẫu nào${f?" ở trạng thái này":""}.</div>`:`<div class="scroll"><table class="tbl"><thead><tr><th>Mẫu</th><th>Trạng thái · người làm</th><th class="num">Đơn Cotik<br><span class="small muted">từ ngày đăng / 7 ngày</span></th><th class="num">SimpleHub<br><span class="small muted">14 ngày</span></th><th>Câu lệnh AI</th></tr></thead><tbody>
+  ${rows.map(({x,i,c})=>`<tr><td style="min-width:260px"><b>${esc(x.t)}</b><div class="small muted">${esc(x.k||"")}${x.when?" · "+esc(x.when):""}${x.wk?" · tuần "+esc(x.wk):""}</div><div class="small" style="margin-top:4px">${esc(x.why||"")}</div>${wiVerdict(x,c)}</td>
+    <td style="min-width:190px"><select class="inp" data-wi="st" data-i="${i}">${WI_ST.map(([k,l])=>`<option value="${k}" ${(x.st||"cho")===k?"selected":""}>${l}</option>`).join("")}</select>
+    <input class="inp" data-wi="who" data-i="${i}" placeholder="Seller phụ trách" value="${esc(x.who||"")}" style="margin-top:6px">
+    <label class="small muted" style="display:block;margin-top:6px">Ngày đăng <input type="date" class="inp" data-wi="start" data-i="${i}" value="${esc(x.start||"")}"></label></td>
+    <td class="num"><b>${c.n}</b> / ${c.n7}</td><td class="num">${c.sh||"—"}</td>
+    <td style="min-width:220px"><div class="small" style="max-height:72px;overflow:auto">${esc(x.p||"")}</div><button class="btn sm" data-act="wiCopy" data-id="${i}" style="margin-top:4px">Chép câu lệnh</button></td></tr>`).join("")}</tbody></table></div>`}</div>`}
+Object.assign(ACT,{wiSt:v=>{S.win.wst=v;render()},winTab:v=>{S.win.tab=v;render()},
+  wiCopy:v=>{const x=wiList()[+v];if(!x)return;try{navigator.clipboard.writeText(x.p||"").then(()=>toast("Đã chép câu lệnh"),()=>toast("Không chép được – bôi đen để chép"))}catch(e){toast("Không chép được – bôi đen để chép")}}});
+document.addEventListener("change",e=>{const t=e.target,k=t.dataset?.wi;if(!k||S.staff)return;const list=wiList().map(x=>({...x})),x=list[+t.dataset.i];if(!x)return;
+  x[k]=t.value.trim();if(k==="st"&&t.value==="dang"&&!x.start)x.start=today();wiSave(list)});
 
 </script>
 <script type="text/plain" id="src-10-boot">
@@ -4103,6 +4136,7 @@ async function publish(){if(pubBusy){schedulePublish();return}pubBusy=true;
   db.doc("settings/thuChi").onSnapshot(s=>{S.tcDoc=s.exists?s.data():null;if(["chiphi","dongtien"].includes(S.tab))render()},()=>{});
   db.doc("settings/podClog").onSnapshot(s=>{S.cgDoc=s.exists?s.data():null;if(S.tab==="banhang")render()},()=>{});
   db.doc("settings/podCatalog").onSnapshot(s=>{S.pcDoc=s.exists?s.data():null;if(S.tab==="banhang")render()},()=>{});
+  db.doc("settings/winIdeas").onSnapshot(s=>{S.wiDoc=s.exists?s.data():null;if(S.tab==="sanpham")render()},()=>{});
   db.doc("settings/shWin").onSnapshot(s=>{S.shDoc=s.exists?s.data():null;if(S.tab==="sanpham")render()},()=>{});
   db.doc("settings/podRev").onSnapshot(s=>{S.prDoc=s.exists?s.data():null;if(S.po?.at){S.po.rows=poMerge(S.po.fac)}if(["banhang","kho","canhbao","tongquan"].includes(S.tab))render()},()=>{});
   db.doc("settings/podProfit").onSnapshot(s=>{S.ppDoc=s.exists?s.data():null;if(S.tab==="kho")render()},()=>{});
