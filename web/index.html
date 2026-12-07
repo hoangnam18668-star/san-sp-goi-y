@@ -268,7 +268,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.01a", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.07a", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -2955,7 +2955,8 @@ function ovSrcList(){const T=v=>v?new Date(v).getTime():0,rs=S.rsCfgDoc||{};
     ["Tiền TikTok đã về","Lark “THEO DÕI TIỀN VỀ SHOP”",1,T(S.poDoc?.at),1,S.tcSync?.perr,"cùng lúc với Thu chi","dongtien"],
     ["Săn sản phẩm","Claude nghiên cứu mỗi sáng",1,rs.feedAt||0,2,"","07:40 hằng ngày","sanpham"],
     ["Giá xưởng dép Lenful","API Lenful (tài khoản cất ở Cloudflare)",1,S.po?.lAt||0,1,S.po?.lErr||"","mỗi lần mở trang Đơn POD","banhang"],
-    ["Giá bán POD + giá dép CompassUp","Cotik POD, CompassUp (không có API)",0,Math.max(T(S.prDoc?.at),T(S.cgDoc?.at)),2,"","Claude đọc qua Chrome mỗi tối 21:10","banhang"],
+    ["Giá bán POD (Earn payout)","Cotik POD (không có API)",0,T(S.prDoc?.at),2,"","Claude đọc qua Chrome mỗi sáng 08:10, đọc thêm 14 ngày gần nhất – cần máy bật","banhang"],
+    ["Giá xưởng dép CompassUp (chuẩn + tạm)","CompassUp: báo cáo phí + danh sách Dropship",0,T(S.cgDoc?.at),2,"","Cùng lúc với giá bán POD","banhang"],
     ["Tiền còn trên shop (On hold)","Cotik › Finances (2 tài khoản)",0,T(S.hdDoc?.at),7,"","Bấm “Nhập tiền còn trên shop” ở Dòng tiền, hoặc nhờ Claude đọc Cotik","dongtien"],
     ["Tiền kẹt ở shop die","Bảng nhân viên (chỉ 6 cột tiền)",0,S.hdDoc?.die?.length?T(S.hdDoc.at):0,7,"","Gửi Claude khi NV cập nhật","dongtien"]]
     .map(([name,src,auto,at,maxDays,err,how,tab])=>{const age=ovAge(at),st=err?"err":!at?"none":age>maxDays?"old":"ok";
@@ -3127,9 +3128,9 @@ function pgPodOrders(){if(S.staff)return"";const all=poRowsAll(),P=poPeriod(all)
   const full=r=>!r.norev&&!r.nocost,miss=base0.filter(r=>!full(r)),mRev=miss.filter(r=>r.norev).length,mCost=miss.filter(r=>r.nocost).length;
   const base=S.poFull?base0.filter(full):base0;const A=dsAgg(base);
   const live=base.filter(r=>!r.bad),late=live.filter(r=>!r.track&&alDays(r.date)>=5&&!/hoàn tất|đã giao/i.test(r.status));
-  const cnt=f=>base.filter(f).length,chips=[["all","Tất cả",base.length],["bad","Đã huỷ",cnt(r=>r.bad)],["notrack","Thiếu tracking",cnt(r=>!r.bad&&!r.track)],["nocost","Chưa có giá vốn",cnt(r=>r.nocost&&!r.bad)],["norev","Chưa có giá bán",cnt(r=>r.norev)],["loss","Đơn lỗ",cnt(r=>!r.bad&&r.rev&&r.cost&&r.rev<r.cost)],["low","Lãi dưới 40%",cnt(r=>!r.bad&&r.rev&&r.profit/r.revV<KPI_MARGIN)],["ip","Mẫu dính thương hiệu",cnt(r=>poIP(r.prod))],
+  const cnt=f=>base.filter(f).length,chips=[["all","Tất cả",base.length],["bad","Đã huỷ",cnt(r=>r.bad)],["notrack","Thiếu tracking",cnt(r=>!r.bad&&!r.track)],["nocost","Chưa có giá vốn",cnt(r=>r.nocost&&!r.bad)],["norev","Chưa có giá bán",cnt(r=>r.norev)],["loss","Đơn lỗ",cnt(r=>!r.bad&&r.rev&&r.cost&&r.rev<r.cost)],["low","Lãi dưới 40%",cnt(r=>!r.bad&&r.rev&&r.profit/r.revV<KPI_MARGIN)],["ip","Mẫu dính thương hiệu",cnt(r=>poIP(r.prod))],["tam","Giá vốn tạm",cnt(r=>/tạm/.test(r.cgSrc)&&!r.bad)],
     ...[...new Set(base.map(r=>r.status))].map(s=>["s:"+s,s,cnt(r=>r.status===s)])].filter(c=>c[2]||c[0]==="all");
-  const st=S.poSt;let list=st==="all"?base:st==="bad"?base.filter(r=>r.bad):st==="notrack"?base.filter(r=>!r.bad&&!r.track):st==="nocost"?base.filter(r=>r.nocost&&!r.bad):st==="norev"?base.filter(r=>r.norev):st==="loss"?base.filter(r=>!r.bad&&r.rev&&r.cost&&r.rev<r.cost):st==="ip"?base.filter(r=>poIP(r.prod)):st==="low"?base.filter(r=>!r.bad&&r.rev&&r.profit/r.revV<KPI_MARGIN):base.filter(r=>r.status===st.slice(2));
+  const st=S.poSt;let list=st==="all"?base:st==="bad"?base.filter(r=>r.bad):st==="notrack"?base.filter(r=>!r.bad&&!r.track):st==="nocost"?base.filter(r=>r.nocost&&!r.bad):st==="norev"?base.filter(r=>r.norev):st==="loss"?base.filter(r=>!r.bad&&r.rev&&r.cost&&r.rev<r.cost):st==="ip"?base.filter(r=>poIP(r.prod)):st==="tam"?base.filter(r=>/tạm/.test(r.cgSrc)&&!r.bad):st==="low"?base.filter(r=>!r.bad&&r.rev&&r.profit/r.revV<KPI_MARGIN):base.filter(r=>r.status===st.slice(2));
   if(S.poQ){const q=dsNorm(S.poQ);list=list.filter(r=>dsNorm(r.order+" "+r.prod+" "+r.sku+" "+r.track+" "+r.shop).includes(q))}
   const K=(ic,bg,fg,lb,v,s,cls="")=>`<div class="kpi"><div class="stat">${icon(ic,bg,fg)}<div><span class="lb">${lb}</span><div class="v ${cls}">${v}</div><span class="s">${s}</span></div></div></div>`;
   const grp=(keyFn,nameFn,subFn)=>{const g=new Map();for(const r of base){const k=keyFn(r);(g.get(k)||g.set(k,[]).get(k)).push(r)}return[...g].map(([id,rs])=>({id,name:nameFn(id,rs),sub:subFn?subFn(rs):"",rows:rs,...dsAgg(rs)}))};
@@ -3140,6 +3141,8 @@ function pgPodOrders(){if(S.staff)return"";const all=poRowsAll(),P=poPeriod(all)
   const GT=(g,l,act)=>dsGroupTable(g,l,act).replace(/href="#dondrop"/g,'href="#banhang"');
   const at=S.po.at?new Date(S.po.at):null;
   return head+`${S.po.err?`<div class="notice"><span><b>Có bảng chưa đọc được</b><span class="small muted">${esc(S.po.err)}</span></span><span class="pill p-warn">Kiểm tra</span></div>`:""}
+  ${R?.at&&(Date.now()-R.at)>2*864e5?`<div class="notice"><span><b>Giá bán Cotik đã cũ ${Math.floor((Date.now()-R.at)/864e5)} ngày</b><span class="small muted">Lần đọc Cotik gần nhất ${fmtD(ymd(new Date(R.at)))}. Đơn mới và đơn đổi trạng thái sau ngày đó chưa có ở đây – nhờ Claude cập nhật đơn POD (cần máy bật + Chrome).</span></span><span class="pill p-warn">Cần cập nhật</span></div>`:""}
+  ${(()=>{const n=base0.filter(r=>/tạm/.test(r.cgSrc)&&!r.bad).length;return n?`<div class="notice"><span><b>${n} đơn đang dùng giá vốn tạm</b><span class="small muted">Lấy từ tiền CompassUp tạm giữ (~$10) khi xưởng chưa tất toán; giá chuẩn (~$15, có ship) sẽ tự thay khi có. Vì vậy % lãi hiện tại cao hơn thực tế một chút.</span></span><button class="btn" data-act="poSt" data-id="tam">Xem đơn</button></div>`:""})()}
   ${!R?`<div class="notice"><span><b>Chưa có giá bán từ Cotik</b><span class="small muted">Nhờ Claude đọc Cotik POD (Earn payout từng đơn) để tính lãi.</span></span></div>`:""}
   ${miss.length?`<div class="notice"><span><b>${S.poFull?`Đang tính ${base.length} đơn đủ số liệu`:`Đang hiện tất cả ${base0.length} đơn`}</b><span class="small muted">Còn ${miss.length} đơn thiếu số: ${mRev} đơn chưa có giá bán (chưa thấy trên Cotik POD), ${mCost} đơn chưa có giá vốn (chưa có trong bảng xưởng). Sẽ tự cộng vào khi có số.</span></span><button class="btn" data-act="poFull">${S.poFull?"Xem cả đơn thiếu số":"Chỉ đơn đủ số liệu"}</button></div>`:""}
   <div class="panel"><div class="actions" style="margin-bottom:10px"><select class="inp" id="poPer" style="width:auto">${P.opts.map(([k,l])=>`<option value="${k}" ${k===P.k?"selected":""}>${esc(l)}</option>`).join("")}</select>
