@@ -268,7 +268,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.07f", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.07g", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -1952,8 +1952,10 @@ Object.assign(ACT,{
 /* ===== Xem gợi ý theo ngày (đọc thẳng feed.json do Claude cập nhật mỗi sáng) =====
    Mỗi ngày một trang: Hot đa sàn → Cốc → Thảm → Dép → POD khác → Tin hot. Bấm "Theo dõi" để đưa vào Danh sách đang theo dõi. */
 S.rsView="day";S.rd={day:"",cat:"",q:""};S.rdFeed=null;let rdBusy=false,rdAt=0;
-const RD_SECS=[["hot","🔥 Hot đa sàn – tiềm năng TikTok",x=>/^\[Hot đa sàn\]/.test(x.name)],["Cốc 30-40oz","☕ Cốc 30–40oz"],["Thảm","🟫 Thảm"],["Dép clog","🩴 Dép clog & charm"],["POD khác","🎁 POD khác"],["Tin hot","📰 Tin hot nước Mỹ"]];
-const rdSec=x=>/^\[Hot đa sàn\]/.test(x.name)?"hot":x.category;
+const RD_SECS=[["mine","🎯 Giống mẫu mình đang bán (Etsy, có số giỏ hàng)"],["hot","🔥 Hot đa sàn – tiềm năng TikTok",x=>/^\[Hot đa sàn\]/.test(x.name)],["Cốc 30-40oz","☕ Cốc 30–40oz"],["Thảm","🟫 Thảm"],["Dép clog","🩴 Dép clog & charm"],["POD khác","🎁 POD khác"],["Tin hot","📰 Tin hot nước Mỹ"]];
+const rdSec=x=>/^\[Giống mẫu mình bán\]/.test(x.name)?"mine":/^\[Hot đa sàn\]/.test(x.name)?"hot":x.category;
+/* Mẫu "Giống mẫu mình bán": Claude đọc Etsy bằng Chrome mỗi sáng theo kiểu × ngách của mẫu win (Cotik + SimpleHub), lưu ở settings/feedX {days:{ngày:[mục]}} (không đưa lên GitHub). */
+const rdItems=()=>{const a=S.rdFeed?.items||[],x=S.fxDoc?.days||{};return a.concat(Object.keys(x).sort().reverse().flatMap(d=>(x[d]||[]).map(i=>({...i,day:i.day||d}))))};
 async function rdLoad(force){const url=String(S.rsCfgDoc?.feedUrl||window.APP_CONFIG?.feedUrl||"").trim();if(!rsUrl(url)||rdBusy)return;
   if(!force&&S.rdFeed&&Date.now()-rdAt<20*60e3)return;rdBusy=true;rdAt=Date.now();
   try{const r=await fetch(url+(url.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("http "+r.status);
@@ -1970,19 +1972,19 @@ function rdCard(x,tracked){const tt=String(x.name).replace(/^\[Hot đa sàn\]\s*
   const pic=rsUrl(x.img)?`<a href="${esc(rsUrl(x.link)?x.link:x.img)}" target="_blank" rel="noopener" class="rs-pic"><img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('rs-nopic');this.remove()"></a>`:`<span class="rs-pic rs-nopic"></span>`;
   const note=String(x.note||""),short=note.length>170?note.slice(0,170)+"…":note,q=encodeURIComponent(String(x.name).replace(/^\[[^\]]*\]\s*/,"").slice(0,80));
   const sc=isNum(x.score)?"★".repeat(Math.max(0,Math.min(5,+x.score)))+"☆".repeat(5-Math.max(0,Math.min(5,+x.score))):"";
-  const m=[x.shop?`<span class="pill p-mute">${esc(x.shop)}</span>`:"",x.price?`<span class="pill p-acc">${esc(x.price)}</span>`:"",isNum(x.soldTotal)?`<span class="pill p-good">đã bán ${int(+x.soldTotal)}</span>`:"",isNum(x.soldDay)?`<span class="pill p-warn">bán 24h ${int(+x.soldDay)}</span>`:"",sc?`<span title="Điểm ${x.score}/5" style="color:#d97706">${sc}</span>`:""].filter(Boolean).join("");
+  const m=[x.shop?`<span class="pill p-mute">${esc(x.shop)}</span>`:"",x.price?`<span class="pill p-acc">${esc(x.price)}</span>`:"",isNum(x.soldTotal)?`<span class="pill p-good">đã bán ${int(+x.soldTotal)}</span>`:"",x.carts?`<span class="pill p-warn">🛒 ${int(+x.carts)} giỏ hàng</span>`:"",x.bought24?`<span class="pill p-good">${int(+x.bought24)} người mua 24h</span>`:"",x.reviews?`<span class="pill p-mute">${int(+x.reviews)} đánh giá${x.rating?" · "+x.rating+"★":""}</span>`:"",x.mine?`<span class="pill p-acc">giống: ${esc(x.mine)}</span>`:"",isNum(x.soldDay)?`<span class="pill p-warn">bán 24h ${int(+x.soldDay)}</span>`:"",sc?`<span title="Điểm ${x.score}/5" style="color:#d97706">${sc}</span>`:""].filter(Boolean).join("");
   return`<div class="rd-card">${pic}<div class="rd-b"><div class="rd-t">${nm}</div><div class="rd-m">${m}</div>
     ${note?(note.length>170?`<details><summary class="rd-n">${esc(short)} <b>Xem thêm</b></summary><div class="rd-n" style="margin-top:4px">${esc(note)}</div></details>`:`<div class="rd-n">${esc(note)}</div>`):""}
     <div class="rd-a">${x.category!=="Tin hot"?(tracked?`<span class="pill p-good">✓ Đang theo dõi</span>`:canResearch()?`<button class="btn sm" data-act="rdTrack" data-id="${esc(x._i)}">+ Theo dõi</button>`:""):""}
       ${x.category!=="Tin hot"&&canMedia()?`<button class="btn sm ghost" data-act="mdFrom" data-id="${esc(x._i)}">🎬 Làm video</button>`:""}${x.category!=="Tin hot"&&rsUrl(x.link)?`<a class="btn sm" href="${esc(x.link)}" target="_blank" rel="noopener" title="${/tiktok\.com/.test(x.link)?"Link TikTok Shop Mỹ: nếu không mở được từ Việt Nam, bật VPN Mỹ":"Mở trang sản phẩm"}">🛒 Mở sản phẩm (${esc(rdHost(x.link))})</a>`:""}<a class="btn sm ghost" href="https://www.tiktok.com/search?q=${q}" target="_blank" rel="noopener">Tìm trên TikTok</a>${x.category!=="Tin hot"?`<a class="btn sm ghost" href="https://www.etsy.com/search?q=${q}" target="_blank" rel="noopener">Etsy</a><a class="btn sm ghost" href="https://www.amazon.com/s?k=${q}" target="_blank" rel="noopener">Amazon</a>`:""}</div></div></div>`}
 function rdHost(u){const h=String(u).replace(/^https?:\/\/(www\.)?/,"").split("/")[0];return /tiktok/.test(h)?"TikTok":/etsy/.test(h)?"Etsy":/walmart/.test(h)?"Walmart":/amazon/.test(h)?"Amazon":h}
 function rsDayView(){if(!S.staff&&!S.rsSub&&S.db){S.rsSub=1;S.db.doc("settings/research").onSnapshot(s=>{S.rsCfgDoc=s.exists?s.data():null;render()},()=>{})}
-  rdLoad(false);const F=S.rdFeed,items=(F?.items||[]).map((x,i)=>({...x,_i:String(i),day:String(x.day||F.date||"").slice(0,10)}));
+  rdLoad(false);const F=S.rdFeed,items=rdItems().map((x,i)=>({...x,_i:String(i),day:String(x.day||F.date||"").slice(0,10)}));
   const days=[...new Set(items.map(x=>x.day).filter(Boolean))].sort().reverse(),R=S.rd;if(!days.includes(R.day))R.day=days[0]||"";
   const keys=new Set((V().research||[]).filter(x=>x.source!=="auto"||(x.status&&x.status!=="watch")||x.ownerId||x.pinned).map(x=>x.key||rsKey(x.link,x.name,x.shop)));
   const q=R.q.trim().toLowerCase(),dayItems=items.filter(x=>x.day===R.day),list=dayItems.filter(x=>(!R.cat||rdSec(x)===R.cat)&&(!q||[x.name,x.shop,x.note].some(v=>String(v||"").toLowerCase().includes(q))));
   const cnt=k=>dayItems.filter(x=>rdSec(x)===k).length;
-  const secs=RD_SECS.map(([k,lb])=>{const it=list.filter(x=>rdSec(x)===k).sort((a,b)=>(+b.score||0)-(+a.score||0)||(+b.soldDay||0)-(+a.soldDay||0)||(+b.soldTotal||0)-(+a.soldTotal||0));if(!it.length)return"";
+  const secs=RD_SECS.map(([k,lb])=>{const it=list.filter(x=>rdSec(x)===k).sort((a,b)=>(k==="mine"?(+b.sig||0)-(+a.sig||0):0)||(+b.score||0)-(+a.score||0)||(+b.soldDay||0)-(+a.soldDay||0)||(+b.soldTotal||0)-(+a.soldTotal||0));if(!it.length)return"";
     const shown=it.slice(0,lim("rd"+k));
     return`<div class="rd-sec"><h3>${lb}</h3><span class="small muted">${it.length} mục · xếp theo điểm, rồi số bán</span></div><div class="rd-grid ${k==="Tin hot"?"rd-news":""}">${shown.map(x=>rdCard(x,keys.has(rsKey(x.link,x.name,x.shop)))).join("")}</div>${moreBtn("rd"+k,shown.length,it.length)}`}).join("");
   return`${rsViewTabs()}<div class="sec-h"><div><h2>Gợi ý sản phẩm theo ngày</h2><p>Claude cập nhật mỗi sáng 7:40 từ TikTok Shop, Amazon, Etsy, Walmart và tin hot nước Mỹ. Chọn ngày để xem lại; bấm “+ Theo dõi” để đưa sản phẩm vào danh sách theo dõi và giao bán thử.</p></div>
@@ -1995,7 +1997,7 @@ function rsDayView(){if(!S.staff&&!S.rsSub&&S.db){S.rsSub=1;S.db.doc("settings/r
   ${secs||'<p class="small muted">Không có mục nào khớp bộ lọc.</p>'}</div>
   <p class="hint">“đã bán” = tổng số đã bán hiện trên TikTok Shop/Etsy lúc đọc; “bán 24h” = chênh lệch so với lần đọc hôm trước (có từ khi đủ 2 ngày dữ liệu). Điểm ★ = tiềm năng (bán tăng, video tăng, gắn tin hot, hot nhiều sàn). Tin hot ghi mức an toàn: chỉ làm chủ đề chung, không in tên/logo/nhân vật.</p>`}`}
 Object.assign(ACT,{rsView:k=>{S.rsView=k;render()},rdDay:d=>{S.rd.day=d;S.lim={};render()},rdCat:k=>{S.rd.cat=S.rd.cat===k?"":k;render()},rdClear:()=>{S.rd.cat="";S.rd.q="";render()},rdReload:()=>rdLoad(true),
-  rdTrack:async i=>{if(!guardWrite())return;const x=(S.rdFeed?.items||[])[+i];if(!x)return;const name=String(x.name).slice(0,200),link=rsUrl(x.link)?x.link:"",img=rsUrl(x.img)?x.img:"",shop=String(x.shop||"").slice(0,120),key=rsKey(link,name,shop);
+  rdTrack:async i=>{if(!guardWrite())return;const x=rdItems()[+i];if(!x)return;const name=String(x.name).slice(0,200),link=rsUrl(x.link)?x.link:"",img=rsUrl(x.img)?x.img:"",shop=String(x.shop||"").slice(0,120),key=rsKey(link,name,shop);
     const ex=(V().research||[]).find(r=>(r.key||rsKey(r.link,r.name,r.shop))===key);
     if(ex){await put("research",ex.id,{...rsClean(ex),pinned:true});toast("Đã đưa vào danh sách theo dõi.");return render()}
     const d=String(x.day||today()).slice(0,10),price=rsNum(x.price),rec={kind:"product",name,shop,link,img,category:String(x.category||"").slice(0,40),source:"auto",status:"watch",pinned:true,firstSeen:d,key,note:String(x.note||"").slice(0,800),hist:isNum(x.soldTotal)?[{d,sold:+x.soldTotal,src:"feed"}]:[]};
@@ -3465,7 +3467,7 @@ Object.assign(ACT,{
     const rec={title:`${g.product||g.design||c.lb} – ${MD_FMT[g.fmt]?.lb.split(" (")[0]||""}`.slice(0,120),product:g.product,cat:g.cat,fmt:g.fmt,len:g.len,tool:g.tool,niche:g.niche,design:g.design,aud:g.aud,trend:g.trend,hook:o.hooks[0],prompt:o.all,status:"script",staffId:S.staff?S.my?.staffId||"":"",made:today(),ip:o.ip,...(g.from?{parent:g.from}:{})};
     if(await save("videos",null,rec)){toast("Đã lưu vào Bảng sản xuất – cột “Có kịch bản”.");S.md.view="board";render()}},
   mdCopy:k=>{const t=S.md.copy[k]||"";const ok=()=>toast("Đã sao chép.");if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(ok,()=>mdCopyFb(t));else mdCopyFb(t)},
-  mdFrom:i=>{const x=(S.rdFeed?.items||[])[+i];if(!x)return;const map={"Cốc 30-40oz":"cup","Thảm":"rug","Dép clog":"clog"},nm=String(x.name).replace(/^\[[^\]]*\]\s*/,"").slice(0,80);
+  mdFrom:i=>{const x=rdItems()[+i];if(!x)return;const map={"Cốc 30-40oz":"cup","Thảm":"rug","Dép clog":"clog"},nm=String(x.name).replace(/^\[[^\]]*\]\s*/,"").slice(0,80);
     S.md.g={cat:map[x.category]||"other",fmt:"gift",len:16,tool:"veo",product:nm,design:"",niche:"",aud:"",trend:""};S.md.out=null;S.md.view="gen";location.hash="media";toast("Điền thêm “Hình in” và “Ngách” rồi bấm Tạo kịch bản.")},
   mdAcc:i=>{const list=[...(S.mdAccDoc?.list||[])],cur=i!=null&&i!==""?list[+i]:null;
     openForm({title:cur?"Sửa tài khoản AI":"Thêm tài khoản AI",sub:"Không nhập mật khẩu ở đây.",fields:[{k:"tool",label:"Công cụ",type:"select",options:MD_TOOL},{k:"label",label:"Tên / email tài khoản",req:1},{k:"staffId",label:"Người dùng",type:"select",options:[["","Dùng chung"],...mdStaff().map(s=>[s.id,s.name])]},{k:"note",label:"Hạn gói / ghi chú"}],data:cur||{tool:"veo"},
@@ -4138,6 +4140,7 @@ async function publish(){if(pubBusy){schedulePublish();return}pubBusy=true;
   db.doc("settings/podClog").onSnapshot(s=>{S.cgDoc=s.exists?s.data():null;if(S.tab==="banhang")render()},()=>{});
   db.doc("settings/podCatalog").onSnapshot(s=>{S.pcDoc=s.exists?s.data():null;if(S.tab==="banhang")render()},()=>{});
   db.doc("settings/winIdeas").onSnapshot(s=>{S.wiDoc=s.exists?s.data():null;if(S.tab==="sanpham")render()},()=>{});
+  db.doc("settings/feedX").onSnapshot(s=>{S.fxDoc=s.exists?s.data():null;if(S.tab==="sanpham")render()},()=>{});
   db.doc("settings/shWin").onSnapshot(s=>{S.shDoc=s.exists?s.data():null;if(S.tab==="sanpham")render()},()=>{});
   db.doc("settings/podRev").onSnapshot(s=>{S.prDoc=s.exists?s.data():null;if(S.po?.at){S.po.rows=poMerge(S.po.fac)}if(["banhang","kho","canhbao","tongquan"].includes(S.tab))render()},()=>{});
   db.doc("settings/podProfit").onSnapshot(s=>{S.ppDoc=s.exists?s.data():null;if(S.tab==="kho")render()},()=>{});
