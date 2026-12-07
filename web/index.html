@@ -268,7 +268,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.07c", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.07d", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -3923,18 +3923,21 @@ document.addEventListener("input",e=>{const t=e.target;
 S.win={per:"60",src:"all",type:""};
 const WIN_TYPES=[["Dép clog",/clog|slipper|slide|shoe|dép/i],["Cốc / tumbler",/tumbler|mug|cup|\d+\s?oz|cốc/i],["Thảm",/rug|mat\b|doormat|carpet|thảm/i],["Áo / hoodie",/hoodie|sweat|shirt|tee|áo/i],["Cờ / banner",/flag|banner|cờ/i],["Trang trí Noel",/ornament|stocking|wreath|garland|tree skirt/i]];
 const WIN_NICHE=[["Noel",/christmas|xmas|santa|noel|reindeer|elf|snowman|gingerbread|grinch|rudolph|frosty/i],["Halloween / kinh dị",/halloween|horror|spooky|gothic|skull|witch|coraline|scream/i],["Săn bắn / camo",/hunt|deer|buck|camo|antler|duck/i],["Câu cá / nông trại",/fish|bass|farm|tractor|cow|chicken/i],["Thú cưng",/dog|cat|puppy|kitten|paw|pet/i],["Game / retro",/game|gamer|retro|80s|90s|arcade|neon|gta|thundercats|lion-?o/i],["Đồ uống",/soda|pepper|energy|drink|coffee|beer/i],["Thể thao",/football|nfl|baseball|basketball|soccer|tide|crimson|team/i],["Gia đình / mẹ",/mom|mama|dad|grandma|family|nana/i],["Quái vật / phim",/godzilla|monster|kaiju|movie|anniversary/i],["Hoa / nữ tính",/flower|floral|rose|sunflower|butterfly|pink/i]];
+const winName=n=>{n=String(n||"");const m=n.match(/shein\.com\/([^?]+?)(?:-p-\d+.*)?(?:\.html)?$/i);return m?m[1].replace(/-/g," "):n};
 const winType=n=>(WIN_TYPES.find(([,r])=>r.test(n))||["Khác"])[0];
 const winNiches=n=>WIN_NICHE.filter(([,r])=>r.test(n)).map(([k])=>k);
 const winKey=n=>String(n||"").toLowerCase().replace(/🔥|\[hot\]|\bhot!?\b/gi,"").split(/…|\.\.\.| – | - |\|/)[0].replace(/[^a-z0-9\s]/gi," ").replace(/\s+/g," ").trim().slice(0,48);
 const WIN_EN={"Noel":"christmas","Halloween / kinh dị":"gothic spooky","Săn bắn / camo":"deer hunting camo","Câu cá / nông trại":"fishing farm","Thú cưng":"dog cat","Game / retro":"retro neon","Đồ uống":"soda can style","Thể thao":"football","Gia đình / mẹ":"mom family","Quái vật / phim":"monster","Hoa / nữ tính":"floral"};
 const WIN_TEN={"Dép clog":"clogs","Cốc / tumbler":"tumbler 40oz","Thảm":"doormat","Áo / hoodie":"hoodie","Cờ / banner":"flag","Trang trí Noel":"ornament","Khác":""};
 function winRows(){const out=[],td=today(),from=S.win.per==="all"?"2000-01-01":addDays(td,-(+S.win.per)+1);
+  if(S.win.src==="sh")return out;
   if(S.win.src!=="drop"){try{(poRowsAll()||[]).forEach(r=>{if(r.bad||!r.date||r.date<from)return;out.push({src:"POD",date:r.date,prod:r.prod||"",shop:r.shop||"",rev:+r.rev||0,cost:+r.cost||0})})}catch(e){}}
   if(S.win.src!=="pod"){(S.ds?.rows||[]).forEach(r=>{if(r.bad||!r.date||r.date<from||/cancel|refund|hủy|huỷ/i.test(r.status||""))return;out.push({src:"Drop",date:r.date,prod:r.prod||"",shop:r.shop||"",rev:+r.rev||0,cost:+r.cost||0})})}
   return out}
 function winGroups(){const td=today(),a14=addDays(td,-13),b14=addDays(td,-27),G={};
-  winRows().forEach(r=>{const k=winKey(r.prod);if(!k)return;const g=G[k]=G[k]||{key:k,name:r.prod,src:new Set(),shops:new Set(),n:0,rev:0,cost:0,full:0,fr:0,n14:0,p14:0,last:""};
+  winRows().forEach(r=>{if(/^[A-Z0-9]{5,12}$/.test(String(r.prod).trim()))return;r.prod=winName(r.prod);const k=winKey(r.prod);if(!k)return;const g=G[k]=G[k]||{key:k,name:r.prod,src:new Set(),shops:new Set(),n:0,rev:0,cost:0,full:0,fr:0,n14:0,p14:0,last:""};
     g.n++;g.src.add(r.src);g.shops.add(r.shop);if(r.rev>0&&r.cost>0){g.full++;g.fr+=r.rev;g.cost+=r.cost}g.rev+=r.rev;if(r.date>=a14)g.n14++;else if(r.date>=b14)g.p14++;if(r.date>g.last)g.last=r.date});
+  if(["all","sh"].includes(S.win.src)&&S.shDoc?.items)S.shDoc.items.forEach(x=>{const k="sh:"+(x.design||winKey(x.name));G[k]={key:winKey(x.name),name:x.name,img:x.img||"",src:new Set(["SimpleHub"]),shops:{size:x.shops||1},n:x.n||0,rev:x.rev||0,cost:0,full:0,fr:0,n14:x.n14||0,p14:x.p14||0,last:S.shDoc.to||"",sh:true}});
   return Object.values(G).map(g=>{const type=winType(g.name),niches=winNiches(g.name),ip=typeof poIP==="function"&&poIP(g.name),m=g.fr?(g.fr-g.cost)/g.fr:null,
     tr=g.p14?(g.n14-g.p14)/g.p14:(g.n14>=3?1:0),score=g.n*(m==null?0.5:Math.max(0,m))*(1+Math.max(-0.5,Math.min(2,tr)));
     const q=[...niches.map(x=>WIN_EN[x]),WIN_TEN[type]].filter(Boolean).join(" ")||g.key.split(" ").slice(0,4).join(" ");
@@ -3953,16 +3956,16 @@ function winView(){if(S.staff)return rsViewTabs()+`<div class="empty">Chỉ giá
   window.winSeeds=L.slice(0,10).map(g=>({type:g.type,niches:g.niches,query:g.q,safe:!g.ip}));
   const top=L.slice(0,40),busy=(winBusy||S.po?.busy||S.ds?.busy);
   const enc=s=>encodeURIComponent(s),row=(g,i)=>`<tr>
-    <td>${i+1}</td><td><b>${esc(g.name.replace(/….*$/,"").slice(0,70))}</b><div class="small muted">${esc(g.type)}${g.niches.length?" · "+esc(g.niches.join(", ")):""} · ${esc(g.src)} · ${g.shopN} shop</div>
+    <td>${i+1}</td><td>${g.img?`<img src="${esc(g.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:56px;height:56px;object-fit:cover;border-radius:8px;float:left;margin-right:10px">`:""}<b>${esc(g.name.replace(/….*$/,"").slice(0,70))}</b><div class="small muted">${esc(g.type)}${g.niches.length?" · "+esc(g.niches.join(", ")):""} · ${esc(g.src)} · ${g.shopN} shop</div>
       ${g.ip?`<span class="pill p-bad">Dính thương hiệu</span> `:""}${g.tr>=0.5&&g.n14>=3?`<span class="pill p-good">Đang lên</span> `:""}${g.m!=null&&g.m<0.4?`<span class="pill p-warn">Lãi &lt;40%</span>`:""}
       <div class="small" style="margin-top:4px">${winHint(g)}</div></td>
     <td class="num">${int(g.n)}</td><td class="num">${g.n14} <span class="small muted">/ ${g.p14}</span></td><td class="num">${usd(g.rev,0)}</td><td class="num">${g.m==null?"—":pct(g.m)}</td>
     <td><div class="actions" style="flex-wrap:wrap;gap:4px"><a class="btn sm" target="_blank" rel="noopener" href="https://www.etsy.com/search?q=${enc(g.q)}&order=most_relevant">Etsy</a><a class="btn sm" target="_blank" rel="noopener" href="https://www.amazon.com/s?k=${enc(g.q)}">Amazon</a><a class="btn sm" target="_blank" rel="noopener" href="https://www.tiktok.com/search?q=${enc(g.q)}">TikTok</a></div><div class="small muted">“${esc(g.q)}”</div></td></tr>`;
   const sum=(k)=>L.reduce((s,g)=>s+g[k],0),byType={};L.forEach(g=>{byType[g.type]=byType[g.type]||[0,0];byType[g.type][0]+=g.n;byType[g.type][1]+=g.n14});
-  return`${rsViewTabs()}<div class="sec-h"><div><h2>🏆 Sản phẩm win của mình</h2><p>Xếp hạng mẫu đã bán (POD từ Cotik + giá xưởng, Drop từ bảng đơn) theo số đơn × % lãi × đà tăng 14 ngày. Mỗi mẫu có kiểu + ngách và nút tìm mẫu tương tự trên Etsy/Amazon/TikTok; mẫu dính thương hiệu chỉ học kiểu + ngách. Gợi ý mỗi sáng cũng dùng 10 mẫu đầu bảng này làm “hạt giống”.</p></div></div>
+  return`${rsViewTabs()}<div class="sec-h"><div><h2>🏆 Sản phẩm win của mình</h2><p>Xếp hạng mẫu đã bán (POD từ Cotik + giá xưởng, Drop từ bảng đơn) theo số đơn × % lãi × đà tăng 14 ngày. SimpleHub (Nova Global) là số 30 ngày gần nhất${S.shDoc?.at?`, cập nhật ${esc(String(S.shDoc.to||""))}`:""}, chưa có giá vốn nên % lãi để trống. Mỗi mẫu có kiểu + ngách và nút tìm mẫu tương tự trên Etsy/Amazon/TikTok; mẫu dính thương hiệu chỉ học kiểu + ngách. Gợi ý mỗi sáng cũng dùng 10 mẫu đầu bảng này làm “hạt giống”.</p></div></div>
   <div class="panel"><div class="actions" style="margin-bottom:10px;flex-wrap:wrap">
     <select class="inp" id="winPer" style="width:auto">${[["30","30 ngày qua"],["60","60 ngày qua"],["90","90 ngày qua"],["all","Tất cả"]].map(([k,l])=>`<option value="${k}" ${S.win.per===k?"selected":""}>${l}</option>`).join("")}</select>
-    <select class="inp" id="winSrc" style="width:auto">${[["all","POD + Drop"],["pod","Chỉ POD"],["drop","Chỉ Drop"]].map(([k,l])=>`<option value="${k}" ${S.win.src===k?"selected":""}>${l}</option>`).join("")}</select>
+    <select class="inp" id="winSrc" style="width:auto">${[["all","Tất cả nguồn"],["pod","Chỉ POD (Cotik)"],["drop","Chỉ Drop (Cotik)"],["sh","Chỉ SimpleHub"]].map(([k,l])=>`<option value="${k}" ${S.win.src===k?"selected":""}>${l}</option>`).join("")}</select>
     <div class="chips" style="display:flex;flex-wrap:wrap;gap:6px"><button class="chip ${!S.win.type?"on":""}" data-act="winType" data-id="">Tất cả</button>${types.map(t=>`<button class="chip ${S.win.type===t?"on":""}" data-act="winType" data-id="${esc(t)}">${esc(t)} <b>${byType[t]?.[0]||0}</b></button>`).join("")}</div>
     ${busy?`<span class="small muted">Đang đọc đơn…</span>`:""}</div>
     ${!L.length?`<div class="empty" style="padding:20px">${busy?"Đang đọc đơn POD và Drop…":"Chưa có mẫu nào bán ≥2 đơn trong khoảng này."}</div>`:`
@@ -4100,6 +4103,7 @@ async function publish(){if(pubBusy){schedulePublish();return}pubBusy=true;
   db.doc("settings/thuChi").onSnapshot(s=>{S.tcDoc=s.exists?s.data():null;if(["chiphi","dongtien"].includes(S.tab))render()},()=>{});
   db.doc("settings/podClog").onSnapshot(s=>{S.cgDoc=s.exists?s.data():null;if(S.tab==="banhang")render()},()=>{});
   db.doc("settings/podCatalog").onSnapshot(s=>{S.pcDoc=s.exists?s.data():null;if(S.tab==="banhang")render()},()=>{});
+  db.doc("settings/shWin").onSnapshot(s=>{S.shDoc=s.exists?s.data():null;if(S.tab==="sanpham")render()},()=>{});
   db.doc("settings/podRev").onSnapshot(s=>{S.prDoc=s.exists?s.data():null;if(S.po?.at){S.po.rows=poMerge(S.po.fac)}if(["banhang","kho","canhbao","tongquan"].includes(S.tab))render()},()=>{});
   db.doc("settings/podProfit").onSnapshot(s=>{S.ppDoc=s.exists?s.data():null;if(S.tab==="kho")render()},()=>{});
   db.doc("settings/alertState").onSnapshot(s=>{S.alDoc=s.exists?s.data():null;if(["tongquan","canhbao"].includes(S.tab))render()},()=>{});
