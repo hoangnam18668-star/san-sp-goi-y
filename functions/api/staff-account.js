@@ -4,6 +4,7 @@
      SUPABASE_SERVICE_KEY (loại Secret) = khoá "secret" (sb_secret_…) hoặc "service_role" trong Supabase → Project Settings → API Keys.
    Khoá này CHỈ nằm trên máy chủ Cloudflare, không bao giờ gửi về trình duyệt.
    Chỉ tài khoản giám đốc (role owner) gọi được. Mật khẩu tạm chỉ trả về 1 lần cho giám đốc, không lưu ở đâu.
+   Tài khoản giám đốc tạo ở đây được duyệt sẵn (app_metadata.nexa_staff, role staff); tài khoản tự đăng ký phải chờ giám đốc duyệt.
    Nhân viên đăng nhập lần đầu sẽ được yêu cầu đổi mật khẩu (user_metadata.must_change = true). */
 const SUPA = "https://hcubziuqxgnfgxxixnam.supabase.co";
 const SUPA_KEY = "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi";
@@ -41,14 +42,16 @@ export async function onRequestPost({ request, env }) {
     const password = tempPass();
     if (found) {
       if (action !== "reset" && found.last_sign_in_at) return J({ error: "Email này đã có tài khoản và đã đăng nhập. Dùng “Đặt lại mật khẩu” nếu nhân viên quên.", code: "exists", uid: found.id }, 409);
-      const r = await fetch(`${SUPA}/auth/v1/admin/users/${found.id}`, { method: "PUT", headers: A, body: JSON.stringify({ password, email_confirm: true, user_metadata: { ...(found.user_metadata || {}), must_change: true } }) });
+      const r = await fetch(`${SUPA}/auth/v1/admin/users/${found.id}`, { method: "PUT", headers: A, body: JSON.stringify({ password, email_confirm: true, app_metadata: { ...(found.app_metadata || {}), nexa_staff: true }, user_metadata: { ...(found.user_metadata || {}), must_change: true } }) });
       if (!r.ok) return J({ error: "Không đặt lại được mật khẩu (" + r.status + ")" }, 502);
+      await fetch(`${SUPA}/rest/v1/app_members?user_id=eq.${found.id}&role=neq.owner`, { method: "PATCH", headers: { ...A, authorization: "Bearer " + SK, prefer: "return=minimal" }, body: JSON.stringify({ role: "staff" }) }).catch(() => {});
       return J({ ok: true, uid: found.id, email, password, reset: true });
     }
     if (action === "reset") return J({ error: "Email này chưa có tài khoản – bấm “Tạo tài khoản”." }, 404);
-    const r = await fetch(`${SUPA}/auth/v1/admin/users`, { method: "POST", headers: A, body: JSON.stringify({ email, password, email_confirm: true, user_metadata: { must_change: true } }) });
+    const r = await fetch(`${SUPA}/auth/v1/admin/users`, { method: "POST", headers: A, body: JSON.stringify({ email, password, email_confirm: true, app_metadata: { nexa_staff: true }, user_metadata: { must_change: true } }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.id) return J({ error: "Không tạo được tài khoản: " + (j.msg || j.message || j.error_description || r.status) }, 502);
+    await fetch(`${SUPA}/rest/v1/app_members?user_id=eq.${j.id}&role=neq.owner`, { method: "PATCH", headers: { ...A, authorization: "Bearer " + SK, prefer: "return=minimal" }, body: JSON.stringify({ role: "staff" }) }).catch(() => {});
     return J({ ok: true, uid: j.id, email, password });
   } catch (e) { return J({ error: "Lỗi máy chủ: " + (e.message || e) }, 500); }
 }

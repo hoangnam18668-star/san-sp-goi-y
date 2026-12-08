@@ -268,7 +268,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.07i", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.08a", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -402,6 +402,20 @@ window.APP_CONFIG = {
       role = data?.role; if (!role) await new Promise(r => setTimeout(r, 600));
     }
     if (!role) { started = false; show("authBox"); say("Tài khoản chưa được ghi nhận trong hệ thống. Nhờ giám đốc kiểm tra bước cài đặt cơ sở dữ liệu.", true); return }
+    /* Tài khoản tự đăng ký, CHƯA được giám đốc duyệt: không mở web, không tải dữ liệu nào; chỉ gửi họ tên để giám đốc duyệt */
+    if (role !== "owner" && role !== "staff") {
+      show("authWait"); const w = $id("authWait"), em = session.user.email || "";
+      const esc2 = t => String(t || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      let mine = null; try { const r = await sb.from("app_docs").select("data").eq("path", "roster/" + uid).maybeSingle(); mine = r.data?.data || null } catch (e) {}
+      w.innerHTML = `<h2>Tài khoản đang chờ duyệt</h2><p class="hint">Tài khoản <b>${esc2(em)}</b> chưa được giám đốc duyệt nên chưa xem được nội dung trên web.${mine?.name ? ` Bạn đã gửi tên <b>${esc2(mine.name)}</b> – vui lòng chờ giám đốc xác nhận.` : " Nếu bạn là nhân viên công ty, nhập họ tên rồi bấm gửi."}</p>
+        <form id="pendForm" class="auth-form"><label class="fld"><span>Họ và tên</span><input id="pendName" maxlength="60" required value="${esc2(mine?.name || "")}"></label>
+        <button class="btn pri" type="submit">${mine?.name ? "Gửi lại" : "Gửi yêu cầu duyệt"}</button><p class="auth-msg" id="pendMsg" role="status"></p></form>
+        <button class="btn ghost" id="pendOut" type="button">Đăng xuất</button>`;
+      $id("pendOut").onclick = async () => { try { await sb.auth.signOut() } catch (e) {} location.reload() };
+      $id("pendForm").onsubmit = async ev => { ev.preventDefault(); const name = $id("pendName").value.trim().slice(0, 60); if (!name) return;
+        const { error } = await sb.from("app_docs").upsert({ path: "roster/" + uid, data: { name, email: em, staffId: "", at: Date.now() }, updated_at: new Date().toISOString() });
+        $id("pendMsg").textContent = error ? "Không gửi được, thử lại sau." : "Đã gửi. Giám đốc duyệt xong, bạn tải lại trang để vào web."; };
+      return }
     const db = makeDb(sb);
     const user = { isOwner: async () => role === "owner", id: async () => uid, can: async () => true, email: session.user.email };
     window.APP_SESSION = { sb, email: session.user.email, role };
@@ -1147,7 +1161,7 @@ function pgKPI(){const m=S.kpiMonth||curMonth(),D=V(),ctx={c:{}};
     <div class="kpi"><span class="lb">Thưởng KPI dự kiến</span><span class="v">${bonusTot?(bonusTot/1e6).toFixed(1)+"tr":"0"}</span><span class="s">${vnd(bonusTot)}</span></div></div>
   ${!S.roleFilter||S.roleFilter==="seller"?sellerPanel(m):""}
   ${!S.roleFilter||S.roleFilter==="media"?mediaPanel(m):""}
-  ${accountsPanel()}
+  ${accountsPanel()}${typeof membersBox==="function"?membersBox():""}
   <div class="panel"><div class="tbl"><table><thead><tr><th>#</th><th>Nhân sự</th><th>Vị trí</th><th class="n">${cur?"Điểm tạm tính":"Điểm"}</th><th>Xếp loại</th><th>Tiến độ tháng</th><th>Chỉ tiêu chính</th><th class="n">Việc đúng hạn</th><th class="n">Thưởng dự kiến</th><th></th></tr></thead><tbody>
   ${ev.map((e,i)=>{const main=[...e.rows].filter(r=>r.ach!=null).sort((a,b)=>b.weight-a.weight)[0];const ot=e.rows.find(r=>r.key==="ontime")?.actual??onTime(e.s,m);
     return`<tr><td class="num muted">${e.score!=null?i+1:"—"}</td><td><b>${esc(e.s.name)}</b><span class="sub">${esc(shopsLabel(e.s))}</span></td><td class="small">${esc(ROLES[e.s.role]?.name||e.s.role)}</td>
@@ -1234,7 +1248,7 @@ function accountsPanel(){if(S.demo||S.staff||!S.db)return`<div class="panel"><h3
   const staff=V().staff;const pend=(S.roster||[]).filter(r=>!staff.some(s=>s.uid===r.uid));const linked=staff.filter(s=>s.uid&&s.status!=="off");const none=staff.filter(s=>!s.uid&&s.status!=="off");
   return`<div class="panel"><div class="sec-h"><h3>Tài khoản nhân viên</h3><span class="small muted">${linked.length} đã kích hoạt · ${pend.length} chờ xác nhận · ${none.length} chưa đăng nhập</span></div>
     ${pend.length?`<div class="tbl"><table><thead><tr><th>Yêu cầu</th><th>Tự nhận là</th><th>Lúc gửi</th><th></th></tr></thead><tbody>${pend.map(r=>{const st=staff.find(s=>s.id===r.staffId);const at=new Date(r.at||0);
-      return`<tr><td class="small num">${r.email?esc(r.email):"Tài khoản …"+esc(r.uid.slice(-6))}</td><td><b>${esc(st?.name||"(chưa chọn tên)")}</b><span class="sub">${esc(ROLES[st?.role]?.name||"")}</span></td><td class="small">${pad(at.getDate())}/${pad(at.getMonth()+1)} ${pad(at.getHours())}:${pad(at.getMinutes())}</td>
+      return`<tr><td class="small num">${r.email?esc(r.email):"Tài khoản …"+esc(r.uid.slice(-6))}</td><td><b>${esc(st?.name||r.name||"(chưa chọn tên)")}</b><span class="sub">${esc(ROLES[st?.role]?.name||"")}</span></td><td class="small">${pad(at.getDate())}/${pad(at.getMonth()+1)} ${pad(at.getHours())}:${pad(at.getMinutes())}</td>
       <td class="n">${st?"":`<select class="inp" id="rp_${esc(r.uid)}" style="width:auto;display:inline-block">${staff.filter(s=>!s.uid&&s.status!=="off").map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}</select> `}<button class="btn sm pri" data-act="rosterOk" data-id="${esc(r.uid)}">${st?"Xác nhận":"Gán & xác nhận"}</button> <button class="btn sm ghost" data-act="rosterNo" data-id="${esc(r.uid)}">Từ chối</button></td></tr>`}).join("")}</tbody></table></div>
       <p class="hint">Chỉ xác nhận khi chắc chắn đúng người: hỏi lại nhân viên đó vừa gửi yêu cầu lúc mấy giờ.</p>`:""}
     ${linked.length?`<p class="small">Đã kích hoạt: ${linked.map(s=>`${esc(s.name)} <button class="btn sm ghost" data-act="staffUnlink" data-id="${esc(s.id)}" title="Thu hồi quyền">✕</button>`).join(" · ")}</p>`:""}
@@ -3795,6 +3809,30 @@ async function rosterAuto(){if(S.staff||!S.db||S.demo||rosterAutoBusy)return;ros
       if(await save("staff",st.id,{...st,uid:r.uid}))toast("Đã tự kích hoạt tài khoản của "+st.name+" ("+em+")")}}
   finally{rosterAutoBusy=false}}
 setInterval(()=>{if(!S.staff&&S.db&&(S.roster||[]).some(r=>r.email))rosterAuto()},30*1000);
+
+/* DUYỆT TÀI KHOẢN (giám đốc yêu cầu 08/12/2026: "người lạ có link tạo được tài khoản – chưa được duyệt thì không vào được web, người ngoài không phải nhân viên được phân quyền thì không thấy thông tin").
+   Quyền thật nằm ở cơ sở dữ liệu (bảng app_members: owner / staff / pending; file supabase/duyet-tai-khoan.sql).
+   Web của giám đốc tự đồng bộ: nhân sự đã được xác nhận (có tài khoản, đang làm) → "staff"; tài khoản còn lại → "pending" (không đọc được gì). */
+S.members=null;S.memberSql=null;let memBusy=false;
+async function memberSync(){const sb=window.APP_SESSION?.sb;if(S.staff||!sb||S.demo||memBusy)return;memBusy=true;
+  try{const {data,error}=await sb.from("app_members").select("user_id,email,role,created_at");if(error)throw error;S.members=data||[];
+    const ok=new Set((V().staff||[]).filter(s=>s.uid&&s.status!=="off").map(s=>s.uid));let ch=0;
+    for(const m of S.members){if(m.role==="owner")continue;const want=ok.has(m.user_id)?"staff":"pending";if(m.role===want)continue;
+      const r=await sb.rpc("app_member_set",{p_user:m.user_id,p_role:want});
+      if(r.error){S.memberSql=/app_member_set|function|schema cache|check constraint/i.test(r.error.message||"")?"need":"err";break}
+      m.role=want;ch++;S.memberSql="ok"}
+    if(S.memberSql!=="need"&&S.memberSql!=="err")S.memberSql=S.members.some(m=>m.role==="pending")||ch?"ok":(S.memberSql||"unknown");
+    if(ch)render()}
+  catch(e){}finally{memBusy=false}}
+setTimeout(memberSync,4000);setInterval(memberSync,20*1000);
+function membersBox(){if(S.staff||S.demo||!S.members)return"";const staff=V().staff||[],ro=S.roster||[];
+  const pend=S.members.filter(m=>m.role!=="owner"&&!staff.some(s=>s.uid===m.user_id&&s.status!=="off"));
+  const need=S.memberSql==="need"||(S.members.some(m=>m.role==="staff"&&!staff.some(s=>s.uid===m.user_id&&s.status!=="off")));
+  return`<div class="panel"><div class="sec-h"><h3>🔒 Tài khoản chưa được duyệt</h3><span class="small muted">${pend.length} tài khoản · không xem được nội dung web</span></div>
+    ${need?`<p class="small" style="color:var(--bad)">Chưa bật khoá duyệt tài khoản trên máy chủ: mở Supabase → SQL Editor → dán file <b>supabase/duyet-tai-khoan.sql</b> → Run. Trước khi chạy, tài khoản lạ vẫn đọc được danh mục shop/sản phẩm/tên nhân sự.</p>`:""}
+    ${pend.length?`<div class="tbl"><table><thead><tr><th>Email</th><th>Tự khai tên</th><th>Tạo lúc</th></tr></thead><tbody>${pend.map(m=>{const r=ro.find(x=>x.uid===m.user_id);const d=new Date(m.created_at||0);
+      return`<tr><td class="small">${esc(m.email||"…"+String(m.user_id).slice(-6))}</td><td>${esc(r?.name||(r?.staffId?(staff.find(s=>s.id===r.staffId)?.name||""):"")||"—")}</td><td class="small">${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}</td></tr>`}).join("")}</tbody></table></div>
+      <p class="hint">Muốn cho vào: xác nhận ở bảng “Tài khoản nhân viên” (gán đúng tên nhân sự) → tài khoản tự được mở. Người lạ thì cứ để nguyên – họ không thấy gì. Thu hồi quyền một nhân viên (✕) hoặc chuyển nhân viên sang “nghỉ” → tài khoản tự bị khoá lại.</p>`:`<p class="hint">Không có tài khoản lạ.</p>`}</div>`}
 
 </script>
 <script type="text/plain" id="src-28-cotikshops">
