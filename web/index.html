@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.09b", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.09c", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -282,7 +282,7 @@ window.APP_CONFIG = {
   const cfg = window.APP_CONFIG || {};
   const $id = id => document.getElementById(id);
   const ready = cfg.supabaseUrl && cfg.supabaseAnonKey && !/DIEN_|YOUR_/.test(cfg.supabaseUrl + cfg.supabaseAnonKey);
-  const APP_SCRIPTS = ["01-config", "02-demo", "03-calc", "04-data", "05-pages", "06-kpi", "07-actions", "08-import", "09-staff", "11-backup", "12-web", "13-research", "14-attendance", "15-shell", "16-dropsheet", "17-podlark", "18-autolink", "19-thuchi", "20-overview", "21-podorders", "22-alerts", "23-media", "24-hub", "25-ffpod", "26-ffdrop", "27-perms", "28-cotikshops", "29-accounts", "30-dropfind", "31-winners", "10-boot"];
+  const APP_SCRIPTS = ["01-config", "02-demo", "03-calc", "04-data", "05-pages", "06-kpi", "07-actions", "08-import", "09-staff", "11-backup", "12-web", "13-research", "14-attendance", "15-shell", "16-dropsheet", "17-podlark", "18-autolink", "19-thuchi", "20-overview", "21-podorders", "22-alerts", "23-media", "24-hub", "25-ffpod", "26-ffdrop", "27-perms", "28-cotikshops", "29-accounts", "30-dropfind", "31-winners", "32-topics", "10-boot"];
 
   /* ---------- Kho dữ liệu ---------- */
   function makeDb(sb) {
@@ -1791,6 +1791,7 @@ function pgResearch(){
   if(!S.staff&&!S.rsSub&&S.db){S.rsSub=1;S.db.doc("settings/research").onSnapshot(s=>{S.rsCfgDoc=s.exists?s.data():null;render()},()=>{})}
   if(S.rsView==="drop")return dropView();
   if(S.rsView==="win"&&typeof winView==="function")return winView();
+  if(S.rsView==="topic"&&typeof tpView==="function")return tpView();
   if(S.rsView!=="track")return rsDayView();
   const cfg=rsCfg(),all=(V().research||[]).filter(x=>x.source!=="auto"||(x.status&&x.status!=="watch")||x.ownerId||x.pinned).map(x=>({...x,_e:rsEval(x,cfg)})),F=S.rf,q=F.q.trim().toLowerCase();
   const cnt=k=>all.filter(x=>x._e.tag===k&&x.status!=="skip").length;
@@ -2022,7 +2023,7 @@ const rsViewTabs=()=>`<div class="actions" style="margin-bottom:10px"><div class
   <button class="btn sm ${S.rsView==="day"?"pri":"ghost"}" data-act="rsView" data-id="day">Gợi ý theo ngày</button>
   <button class="btn sm ${S.rsView==="track"?"pri":"ghost"}" data-act="rsView" data-id="track">Đang theo dõi</button>
   <button class="btn sm ${S.rsView==="drop"?"pri":"ghost"}" data-act="rsView" data-id="drop">🚚 Hàng Drop (SHEIN/Temu)</button>
-  ${S.staff?"":`<button class="btn sm ${S.rsView==="win"?"pri":"ghost"}" data-act="rsView" data-id="win">🏆 Sản phẩm win</button>`}</div></div>`;
+  ${S.staff?"":`<button class="btn sm ${S.rsView==="win"?"pri":"ghost"}" data-act="rsView" data-id="win">🏆 Sản phẩm win</button><button class="btn sm ${S.rsView==="topic"?"pri":"ghost"}" data-act="rsView" data-id="topic">📈 Chủ đề</button>`}</div></div>`;
 function rdDayLabel(d){const t=today();return d===t?"Hôm nay":d===addDays(t,-1)?"Hôm qua":fmtD(d).slice(0,5)}
 function rdCard(x,tracked){const tt=String(x.name).replace(/^\[Hot đa sàn\]\s*/,""),nm=rsUrl(x.link)?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(tt)} ↗</a>`:esc(tt);
   const pic=rsUrl(x.img)?`<a href="${esc(rsUrl(x.link)?x.link:x.img)}" target="_blank" rel="noopener" class="rs-pic"><img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('rs-nopic');this.remove()"></a>`:`<span class="rs-pic rs-nopic"></span>`;
@@ -4090,6 +4091,71 @@ Object.assign(ACT,{wiSt:v=>{S.win.wst=v;render()},winTab:v=>{S.win.tab=v;render(
   wiCopy:v=>{const x=wiList()[+v];if(!x)return;try{navigator.clipboard.writeText(x.p||"").then(()=>toast("Đã chép câu lệnh"),()=>toast("Không chép được – bôi đen để chép"))}catch(e){toast("Không chép được – bôi đen để chép")}}});
 document.addEventListener("change",e=>{const t=e.target,k=t.dataset?.wi;if(!k||S.staff)return;const list=wiList().map(x=>({...x})),x=list[+t.dataset.i];if(!x)return;
   x[k]=t.value.trim();if(k==="st"&&t.value==="dang"&&!x.start)x.start=today();wiSave(list)});
+
+</script>
+<script type="text/plain" id="src-32-topics">
+/* 32 – 📈 CHỦ ĐỀ ĐANG THEO DÕI (giám đốc yêu cầu 09/12/2026, học từ bảng "Chủ đề trên TikTok Shop" của web Nova).
+   Mỗi chủ đề = NGÁCH × KIỂU HÀNG (vd "Săn bắn / camo × Dép clog"). Chỉ số 0–100 là THỨ HẠNG so với các chủ đề khác:
+   Cầu   = số đơn 14 ngày gần nhất (đơn thật Cotik POD/Drop + SimpleHub – đơn TikTok Shop US)
+   Đà    = tăng/giảm 14 ngày gần nhất so với 14 ngày trước đó
+   C.tranh = số mẫu khác nhau + số shop trong hệ thống đang bán chủ đề đó (đông mẫu = nhiều người làm)
+   Chú ý = số tin hot 7 ngày qua + mẫu Etsy có người mua/giỏ hàng nhắc tới ngách đó.
+   Trạng thái: Mới nổi / Đang tăng (≥+15%) / Đi ngang / Đang giảm (≤−10%); nhóm: Cơ hội, Bão hoà, Suy giảm. */
+S.tp={type:"",grp:"",q:"",open:""};
+const TP_GROWTH=0.15,TP_DROP=-0.10;
+function tpData(){const td=today(),a14=addDays(td,-13),b14=addDays(td,-27),T={};
+  const key=(n,t)=>n+"|"+t;const get=(n,t)=>T[key(n,t)]=T[key(n,t)]||{niche:n,type:t,n14:0,p14:0,n30:0,designs:new Set(),shops:new Set(),top:{},etsy:[],news:0};
+  const add=(name,o)=>{const t=winType(name);const ns=winNiches(name);(ns.length?ns:["Chung"]).forEach(n=>{const g=get(n,t);g.n14+=o.n14||0;g.p14+=o.p14||0;g.n30+=o.n||0;g.designs.add(o.d||winKey(name));(o.shops||[]).forEach(s=>g.shops.add(s));
+    const k=o.d||winKey(name);const x=g.top[k]=g.top[k]||{name,img:o.img||"",n14:0,n:0,src:o.src};x.n14+=o.n14||0;x.n+=o.n||0;if(!x.img&&o.img)x.img=o.img})};
+  /* đơn thật của mình (Cotik POD + Drop) */
+  const sw=S.win.src,sp=S.win.per;S.win.src="all";S.win.per="30";let rows=[];try{rows=winRows()}catch(e){}S.win.src=sw;S.win.per=sp;
+  rows.forEach(r=>{if(/^[A-Z0-9]{5,12}$/.test(String(r.prod).trim()))return;const nm=typeof winName==="function"?winName(r.prod):r.prod;add(nm,{n14:r.date>=a14?1:0,p14:r.date<a14&&r.date>=b14?1:0,n:1,shops:[r.shop],src:r.src})});
+  /* SimpleHub (TikTok Shop của Nova Global) */
+  (S.shDoc?.items||[]).forEach(i=>add(i.name||"",{n14:i.n14||0,p14:i.p14||0,n:i.n||0,d:"sh"+(i.design||""),img:i.img||"",shops:Array.from({length:i.shops||1},(_,k)=>"sh"+i.design+k),src:"SimpleHub"}));
+  /* Etsy (mẫu tương tự đọc mỗi sáng) + tin hot 7 ngày */
+  const d7=addDays(td,-6);Object.entries(S.fxDoc?.days||{}).forEach(([d,L])=>{if(d<d7)return;(L||[]).forEach(x=>{const t=winType(x.name);winNiches(x.name+" "+(x.mine||"")).forEach(n=>{const g=T[key(n,t)];if(g)g.etsy.push(x)})})});
+  (S.rdFeed?.items||[]).filter(x=>x.category==="Tin hot"&&(x.day||"")>=d7).forEach(x=>{const ns=winNiches((x.name||"")+" "+(x.note||""));Object.values(T).forEach(g=>{if(ns.includes(g.niche))g.news++})});
+  let L=Object.values(T).filter(g=>g.n30>=3);
+  const rank=(f)=>{const v=L.map(f).sort((a,b)=>a-b);return x=>{if(v.length<2)return 50;let i=0;while(i<v.length&&v[i]<x)i++;return Math.round(i/(v.length-1)*100)}};
+  L.forEach(g=>{g.growth=g.p14?(g.n14-g.p14)/g.p14:(g.n14>=10?9.99:0);g.comp=g.designs.size+g.shops.size;g.att=g.news*3+g.etsy.reduce((s,x)=>s+(+x.bought24||0)+(+x.carts>=10?1:0),0)});
+  const rC=rank(g=>g.n14),rD=rank(g=>g.growth),rT=rank(g=>g.comp),rA=rank(g=>g.att);
+  L.forEach(g=>{g.cau=rC(g.n14);g.da=rD(g.growth);g.ct=rT(g.comp);g.cy=g.att?rA(g.att):null;
+    g.st=!g.p14&&g.n14>=10?"new":g.growth>=TP_GROWTH?"up":g.growth<=TP_DROP?"down":"flat";
+    g.grp=g.st==="down"?"suy":g.ct>=75&&g.da<50?"baohoa":g.da>=60&&g.ct<=60&&g.n14>=10?"cohoi":"";
+    const pctS=v=>(v>=0?"+":"")+Math.round(v*100)+"%";
+    g.why=g.st==="new"?`Mới xuất hiện: ${g.n14} đơn trong 14 ngày, 14 ngày trước chưa có.`:`Đơn 14 ngày ${g.n14} so với ${g.p14} kỳ trước (${pctS(g.growth)}; ngưỡng tăng +15%, giảm −10%).`;
+    g.score=g.cau*0.4+g.da*0.4+(100-g.ct)*0.2});
+  return L.sort((a,b)=>b.score-a.score)}
+const TP_ST={new:["Mới nổi","p-acc"],up:["Đang tăng","p-good"],flat:["Đi ngang","p-mute"],down:["Đang giảm","p-bad"]};
+const TP_GRP={cohoi:["💎 Cơ hội","p-good"],baohoa:["🧱 Bão hoà","p-warn"],suy:["📉 Suy giảm","p-bad"]};
+function tpView(){if(S.staff)return rsViewTabs()+`<div class="empty">Chỉ giám đốc xem được mục này.</div>`;
+  if(typeof winLoad==="function")winLoad();
+  let L=tpData();const all=L.length,types=[...new Set(L.map(g=>g.type))];
+  if(S.tp.type)L=L.filter(g=>g.type===S.tp.type);if(S.tp.grp)L=L.filter(g=>S.tp.grp===g.st||S.tp.grp===g.grp);
+  if(S.tp.q){const q=S.tp.q.toLowerCase();L=L.filter(g=>(g.niche+" "+g.type+" "+Object.values(g.top).map(x=>x.name).join(" ")).toLowerCase().includes(q))}
+  const cnt=k=>tpData.cache?0:0;const box=(lb,v)=>`<div style="text-align:center;min-width:44px"><div class="small muted" style="font-size:11px">${lb}</div><div style="font-weight:700;background:var(--panel2,#f1f3f7);border-radius:6px;padding:2px 6px">${v==null?"—":v}</div></div>`;
+  const detail=g=>{const tops=Object.values(g.top).sort((a,b)=>b.n14-a.n14||b.n-a.n).slice(0,6),et=g.etsy.slice(0,4);
+    return`<tr><td colspan="8" style="background:var(--panel2,#f7f8fa)"><div class="small" style="margin-bottom:6px"><b>Mẫu đang bán của chủ đề này</b> (đơn 14 ngày / 30 ngày) – học kiểu + ngách, mẫu dính thương hiệu thì tự vẽ lại:</div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px">${tops.map(x=>`<div style="width:170px">${x.img?`<img src="${esc(x.img)}" referrerpolicy="no-referrer" loading="lazy" style="width:170px;height:120px;object-fit:cover;border-radius:8px">`:""}<div class="small"><b>${esc(String(x.name).slice(0,60))}</b></div><div class="small muted">${x.n14} / ${x.n} đơn · ${esc(x.src||"")}${typeof poIP==="function"&&poIP(x.name)?' · <span class="pill p-bad">thương hiệu</span>':""}</div></div>`).join("")}</div>
+      ${et.length?`<div class="small" style="margin:10px 0 6px"><b>Mẫu tương tự đang bán tốt trên Etsy (7 ngày qua)</b></div><div style="display:flex;flex-wrap:wrap;gap:10px">${et.map(x=>`<a href="${esc(x.link)}" target="_blank" rel="noopener" style="width:170px;text-decoration:none;color:inherit">${x.img?`<img src="${esc(x.img)}" loading="lazy" style="width:170px;height:120px;object-fit:cover;border-radius:8px">`:""}<div class="small">${esc(String(x.name).replace(/^\[[^\]]+\]\s*/,"").slice(0,60))}</div><div class="small muted">${x.price||""}${x.bought24?` · ${x.bought24} mua 24h`:""}${x.carts?` · ${x.carts} giỏ`:""}</div></a>`).join("")}</div>`:""}
+      <div class="actions" style="margin-top:8px">${(()=>{const q=[(typeof WIN_EN!=="undefined"&&WIN_EN[g.niche])||"",(typeof WIN_TEN!=="undefined"&&WIN_TEN[g.type])||""].filter(Boolean).join(" ")||g.niche;const e=encodeURIComponent(q);return`<a class="btn sm" target="_blank" rel="noopener" href="https://www.etsy.com/search?q=${e}">Etsy “${esc(q)}”</a><a class="btn sm" target="_blank" rel="noopener" href="https://www.tiktok.com/search?q=${e}">TikTok</a><a class="btn sm" target="_blank" rel="noopener" href="https://www.amazon.com/s?k=${e}">Amazon</a>`})()}</div></td></tr>`};
+  const row=g=>`<tr data-act="tpOpen" data-id="${esc(g.niche+"|"+g.type)}" style="cursor:pointer"><td><b>${esc(g.niche)}</b><div class="small muted">${esc(g.type)} · US</div></td>
+    <td style="min-width:220px"><span class="pill ${TP_ST[g.st][1]}">${TP_ST[g.st][0]}</span>${g.grp?` <span class="pill ${TP_GRP[g.grp][1]}">${TP_GRP[g.grp][0]}</span>`:""}<div class="small muted" style="margin-top:3px">${esc(g.why)}</div></td>
+    <td><div style="display:flex;gap:4px">${box("Chú ý",g.cy)}${box("Đà",g.da)}${box("Cầu",g.cau)}${box("C.tranh",g.ct)}</div></td>
+    <td class="num">${g.p14||g.n14?((g.growth>=9?"mới":((g.growth>=0?"+":"")+Math.round(g.growth*100)+"%"))):"—"}</td><td class="num">${g.n14}<span class="small muted"> / ${g.p14}</span></td>
+    <td class="num">${g.designs.size}</td><td class="num">${g.shops.size}</td><td class="num">${g.etsy.length||"—"}</td></tr>${S.tp.open===g.niche+"|"+g.type?detail(g):""}`;
+  const cg=k=>tpData.last=0;const stc=k=>L.length;
+  return`${rsViewTabs()}<div class="sec-h"><div><h2>📈 Chủ đề đang theo dõi</h2><p>Mỗi chủ đề = ngách × kiểu hàng. Chỉ số 0–100 là thứ hạng so với các chủ đề khác (không phải %). <b>Cầu</b> = đơn 14 ngày (đơn thật Cotik + SimpleHub), <b>Đà</b> = tăng/giảm so với 14 ngày trước, <b>C.tranh</b> = số mẫu + shop đang bán, <b>Chú ý</b> = tin hot + mẫu Etsy có người mua. <b>💎 Cơ hội</b> = Đà cao, cạnh tranh vừa; <b>🧱 Bão hoà</b> = đông mẫu mà không còn tăng. Bấm 1 dòng để xem mẫu đang bán + mẫu Etsy.</p></div></div>
+  <div class="panel"><div class="actions" style="flex-wrap:wrap;margin-bottom:10px">
+    <select class="inp" id="tpType" style="width:auto"><option value="">Tất cả loại hàng</option>${types.map(t=>`<option ${S.tp.type===t?"selected":""}>${esc(t)}</option>`).join("")}</select>
+    <div class="chips" style="display:flex;flex-wrap:wrap;gap:6px">${[["","Tất cả"],["cohoi","💎 Cơ hội"],["new","Mới nổi"],["up","Đang tăng"],["flat","Đi ngang"],["baohoa","🧱 Bão hoà"],["down","Đang giảm"]].map(([k,l])=>`<button class="chip ${S.tp.grp===k?"on":""}" data-act="tpGrp" data-id="${k}">${l}</button>`).join("")}</div>
+    <input class="inp" id="tpQ" placeholder="Tìm chủ đề hoặc sản phẩm (Enter)" value="${esc(S.tp.q)}" style="max-width:260px"></div>
+    ${!all?`<div class="empty" style="padding:20px">Đang đọc đơn POD/Drop và SimpleHub…</div>`:!L.length?`<div class="empty" style="padding:20px">Không có chủ đề khớp bộ lọc.</div>`:`
+    <div class="scroll"><table class="tbl"><thead><tr><th>Chủ đề</th><th>Trạng thái</th><th>Chỉ số (0–100)</th><th class="num">Tăng trưởng</th><th class="num">Đơn 14 ngày / trước</th><th class="num">Mẫu</th><th class="num">Shop</th><th class="num">Mẫu Etsy tốt</th></tr></thead><tbody>${L.slice(0,60).map(row).join("")}</tbody></table></div>`}
+    <p class="hint">Đơn SimpleHub cập nhật 3 ngày/lần${S.shDoc?.to?` (gần nhất ${esc(fmtD(String(S.shDoc.to).slice(0,10)))})`:""}; đơn Cotik cập nhật mỗi sáng. Ngưỡng: tăng ≥ +15%, giảm ≤ −10% (giống cách Nova đo). Chủ đề cần ≥3 đơn trong 30 ngày mới hiện.</p></div>`}
+Object.assign(ACT,{tpGrp:v=>{S.tp.grp=v;render()},tpOpen:v=>{S.tp.open=S.tp.open===v?"":v;render()}});
+document.addEventListener("change",e=>{if(e.target.id==="tpType"){S.tp.type=e.target.value;render()}});
+document.addEventListener("keydown",e=>{if(e.target.id==="tpQ"&&e.key==="Enter"){S.tp.q=e.target.value.trim();render()}});
 
 </script>
 <script type="text/plain" id="src-10-boot">
