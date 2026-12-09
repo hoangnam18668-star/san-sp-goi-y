@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.09f", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.09g", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -4227,8 +4227,8 @@ Object.assign(ACT,{tdCopy:v=>{const x=tdIdeas().find(i=>i.id===v);if(!x)return;t
 </script>
 <script type="text/plain" id="src-34-ops">/* 34-ops.js · "⚠ Cần xử lý ngay" – học cảnh báo đơn của NOVA Fulfill (giám đốc duyệt 09/12/2026).
    Tính từ dữ liệu đã có, không ai phải nhập:
-   - POD: Cotik "Chờ gửi hàng" ≥ 2 ngày (sắp trễ) / ≥ 4 ngày (trễ).
-   - POD cốc/thảm/dép: Cotik "Chờ gửi hàng" ≥ 1 ngày nhưng chưa thấy mã đơn ở bảng xưởng nào (có thể quên gửi xưởng).
+   - POD: Cotik "Chờ gửi hàng"/"Chờ lấy hàng" mà xưởng chưa có tracking ≥ 2 ngày (sắp trễ) / ≥ 4 ngày (trễ).
+   - POD cốc/thảm/dép: Cotik "Chờ gửi/lấy hàng" ≥ 1 ngày nhưng chưa thấy mã đơn ở bảng xưởng nào (có thể quên gửi xưởng).
    - POD: đơn đã huỷ trên TikTok nhưng xưởng đã nhận → báo xưởng huỷ / hoàn tiền.
    - Drop: quá 3 ngày chưa có tracking.
    Giám đốc thấy tất cả (tab Fulfillment). Seller thấy đơn shop của mình (tab Đi đơn) qua my/<uid>.urg – chỉ mã đơn, shop, tên sản phẩm, số ngày; KHÔNG có tiền, KHÔNG có thông tin khách. */
@@ -4242,9 +4242,9 @@ function opsItems(){if(S.staff||typeof alOrders!=="function")return null;const t
   for(const r of O){if(!r.date||r.date<from||r.date>td||!r.order)continue;const d=dayDiff(r.date,td);
     if(r.src==="Drop"){if(!r.bad&&!r.track&&d>=OPS_T.dropLate)push(r,"late",`Drop: ${d} ngày chưa có tracking`);continue}
     if(r.bad){if(r.inFac)push(r,"cancel","Đơn huỷ trên TikTok nhưng đã có ở bảng xưởng → báo xưởng huỷ / hoàn tiền");continue}
-    if(r.stc!=="S")continue;
-    if(d>=OPS_T.podLate)push(r,"late",`${d} ngày vẫn "Chờ gửi hàng" trên Cotik`);
-    else if(d>=OPS_T.podWarn)push(r,"soon",`${d} ngày "Chờ gửi hàng" – gửi trong ${OPS_T.podLate-d} ngày nữa`);
+    if(r.stc!=="S"&&r.stc!=="L")continue;const stn=r.stc==="S"?"Chờ gửi hàng":"Chờ lấy hàng";
+    if(!r.track){if(d>=OPS_T.podLate)push(r,"late",`${d} ngày vẫn "${stn}", chưa có tracking của xưởng`);
+      else if(d>=OPS_T.podWarn)push(r,"soon",`${d} ngày "${stn}", chưa có tracking – cần có trong ${OPS_T.podLate-d} ngày nữa`)}
     if(d>=1&&!r.inFac&&["coc","tham","dep"].includes(r.pk))push(r,"nofac",`Chưa thấy mã đơn ở bảng xưởng ${r.pk==="dep"?"dép (Lenful/CompassUp)":"cốc/thảm"} – kiểm tra đã gửi xưởng chưa`)}
   return out.sort((a,b)=>OPS_TYPE[b.type][2]-OPS_TYPE[a.type][2]||b.days-a.days)}
 /* Cho từng nhân viên: seller chỉ đơn shop mình (Drop theo chủ shop, POD theo tên seller ở bảng POD), quản lý xem tất cả. */
@@ -4264,10 +4264,10 @@ function opsPanel(){let L,staff=!!S.staff;
     ${shown.map(x=>`<tr><td><span class="pill ${OPS_TYPE[x.type][1]}">${OPS_TYPE[x.type][0]}</span><span class="sub" style="white-space:normal;max-width:320px">${esc(x.msg)}</span></td>
       <td><span class="small">${esc(x.src)}</span> <b>${esc(x.order)}</b></td><td>${esc(x.shop)}</td>${staff?"":`<td>${esc(x.seller||"—")}</td>`}<td class="small" style="max-width:260px">${esc(x.prod)}</td>
       <td class="n">${fmtD(x.date)}<span class="sub">${x.days} ngày</span></td><td><button class="btn sm ghost" data-act="opsCopy" data-id="${esc(x.order)}">Chép mã</button></td></tr>`).join("")}</tbody></table></div>${moreBtn("ops",shown.length,list.length)}
-    <p class="hint">Ngưỡng: POD "Chờ gửi hàng" ≥ ${OPS_T.podWarn} ngày là sắp trễ, ≥ ${OPS_T.podLate} ngày là trễ; Drop ≥ ${OPS_T.dropLate} ngày chưa tracking. Số liệu Cotik cập nhật mỗi tối nên đơn đã gửi hôm nay có thể vẫn hiện tới mai.${staff?"":" Seller thấy phần đơn của shop mình ở tab Đi đơn."}</p></details>`}
+    <p class="hint">Ngưỡng: POD chưa có tracking của xưởng ≥ ${OPS_T.podWarn} ngày là sắp trễ, ≥ ${OPS_T.podLate} ngày là trễ; Drop ≥ ${OPS_T.dropLate} ngày chưa tracking. Số liệu Cotik cập nhật mỗi tối nên đơn đã gửi hôm nay có thể vẫn hiện tới mai.${staff?"":" Seller thấy phần đơn của shop mình ở tab Đi đơn."}</p></details>`}
 /* Thêm vào Trung tâm cảnh báo (22-alerts) – mỗi loại 1 cảnh báo, ghi số đơn. */
 function opsAlertsAdd(add){const L=opsItems();if(!L||!S.po?.at)return;const pod=L.filter(x=>x.src==="POD"),n=k=>pod.filter(x=>x.type===k).length;
-  if(n("late"))add("order","late:pod",n("late")>=5?"bad":"warn","Đơn POD trễ gửi hàng",`${n("late")} đơn POD quá ${OPS_T.podLate} ngày vẫn "Chờ gửi hàng" – xem tab Fulfillment › Cần xử lý ngay`,"fulfill",n("late"));
+  if(n("late"))add("order","late:pod",n("late")>=5?"bad":"warn","Đơn POD trễ gửi hàng",`${n("late")} đơn POD quá ${OPS_T.podLate} ngày chưa có tracking của xưởng – xem tab Fulfillment › Cần xử lý ngay`,"fulfill",n("late"));
   if(n("nofac"))add("order","nofac:pod",n("nofac")>=10?"warn":"info","Đơn POD chưa thấy ở xưởng",`${n("nofac")} đơn cốc/thảm/dép chờ gửi nhưng chưa có mã ở bảng xưởng nào`,"fulfill",n("nofac"));
   if(n("cancel"))add("order","cancel:pod","info","Đơn huỷ nhưng xưởng đã nhận",`${n("cancel")} đơn POD đã huỷ trên TikTok nhưng có ở bảng xưởng → báo xưởng huỷ / hoàn tiền`,"fulfill",n("cancel"))}
 Object.assign(ACT,{opsF:k=>{S.opsF=S.opsF===k?"":k;S.lim={};render()},
