@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.09c", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.09d", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -282,7 +282,7 @@ window.APP_CONFIG = {
   const cfg = window.APP_CONFIG || {};
   const $id = id => document.getElementById(id);
   const ready = cfg.supabaseUrl && cfg.supabaseAnonKey && !/DIEN_|YOUR_/.test(cfg.supabaseUrl + cfg.supabaseAnonKey);
-  const APP_SCRIPTS = ["01-config", "02-demo", "03-calc", "04-data", "05-pages", "06-kpi", "07-actions", "08-import", "09-staff", "11-backup", "12-web", "13-research", "14-attendance", "15-shell", "16-dropsheet", "17-podlark", "18-autolink", "19-thuchi", "20-overview", "21-podorders", "22-alerts", "23-media", "24-hub", "25-ffpod", "26-ffdrop", "27-perms", "28-cotikshops", "29-accounts", "30-dropfind", "31-winners", "32-topics", "10-boot"];
+  const APP_SCRIPTS = ["01-config", "02-demo", "03-calc", "04-data", "05-pages", "06-kpi", "07-actions", "08-import", "09-staff", "11-backup", "12-web", "13-research", "14-attendance", "15-shell", "16-dropsheet", "17-podlark", "18-autolink", "19-thuchi", "20-overview", "21-podorders", "22-alerts", "23-media", "24-hub", "25-ffpod", "26-ffdrop", "27-perms", "28-cotikshops", "29-accounts", "30-dropfind", "31-winners", "32-topics", "33-today", "10-boot"];
 
   /* ---------- Kho dữ liệu ---------- */
   function makeDb(sb) {
@@ -1789,9 +1789,10 @@ function rsEval(x,cfg=rsCfg()){const h=[...(x.hist||[])].filter(p=>p&&p.d).sort(
 /* ---------- Trang ---------- */
 function pgResearch(){
   if(!S.staff&&!S.rsSub&&S.db){S.rsSub=1;S.db.doc("settings/research").onSnapshot(s=>{S.rsCfgDoc=s.exists?s.data():null;render()},()=>{})}
+  if(S.rsView==="today"&&typeof tdView==="function")return tdView();
   if(S.rsView==="drop")return dropView();
-  if(S.rsView==="win"&&typeof winView==="function")return winView();
-  if(S.rsView==="topic"&&typeof tpView==="function")return tpView();
+  if(S.rsView==="win"&&!S.staff&&typeof winView==="function")return winView();
+  if(S.rsView==="topic"&&!S.staff&&typeof tpView==="function")return tpView();
   if(S.rsView!=="track")return rsDayView();
   const cfg=rsCfg(),all=(V().research||[]).filter(x=>x.source!=="auto"||(x.status&&x.status!=="watch")||x.ownerId||x.pinned).map(x=>({...x,_e:rsEval(x,cfg)})),F=S.rf,q=F.q.trim().toLowerCase();
   const cnt=k=>all.filter(x=>x._e.tag===k&&x.status!=="skip").length;
@@ -1997,7 +1998,7 @@ Object.assign(ACT,{
 
 /* ===== Xem gợi ý theo ngày (đọc thẳng feed.json do Claude cập nhật mỗi sáng) =====
    Mỗi ngày một trang: Hot đa sàn → Cốc → Thảm → Dép → POD khác → Tin hot. Bấm "Theo dõi" để đưa vào Danh sách đang theo dõi. */
-S.rsView="day";S.rd={day:"",cat:"",q:""};S.rdFeed=null;let rdBusy=false,rdAt=0;
+S.rsView="today";S.rd={day:"",cat:"",q:""};S.rdFeed=null;let rdBusy=false,rdAt=0;
 const RD_SECS=[["tt","🔥 Đang win trên TikTok – mẫu bán chạy 14 ngày qua của các shop trong hệ thống"],["mine","🎯 Mẫu tương tự đang bán tốt (Etsy – chỉ giữ mẫu có người mua 24h, ≥10 giỏ hàng hoặc Bestseller)"],["hot","🔥 Hot đa sàn – tiềm năng TikTok",x=>/^\[Hot đa sàn\]/.test(x.name)],["Cốc 30-40oz","☕ Cốc 30–40oz"],["Thảm","🟫 Thảm"],["Dép clog","🩴 Dép clog & charm"],["POD khác","🎁 POD khác"],["Tin hot","📰 Tin hot nước Mỹ"]];
 const rdSec=x=>/^\[Đang win TikTok\]/.test(x.name)?"tt":/^\[Giống mẫu mình bán\]/.test(x.name)?"mine":/^\[Hot đa sàn\]/.test(x.name)?"hot":x.category;
 /* Mẫu "Giống mẫu mình bán": Claude đọc Etsy bằng Chrome mỗi sáng theo kiểu × ngách của mẫu win (Cotik + SimpleHub), lưu ở settings/feedX {days:{ngày:[mục]}} (không đưa lên GitHub). */
@@ -2019,11 +2020,12 @@ async function rdLoad(force){const url=String(S.rsCfgDoc?.feedUrl||window.APP_CO
     const f=await r.json();S.rdFeed={items:(Array.isArray(f)?f:f.items||[]).filter(x=>x&&x.name),date:f.date||"",updated:f.updated||""};S.rdErr=""}
   catch(e){S.rdErr="Chưa đọc được danh sách gợi ý ("+(e.message||e)+")."}
   finally{rdBusy=false;if(S.tab==="sanpham")render()}}
-const rsViewTabs=()=>`<div class="actions" style="margin-bottom:10px"><div class="seg">
-  <button class="btn sm ${S.rsView==="day"?"pri":"ghost"}" data-act="rsView" data-id="day">Gợi ý theo ngày</button>
-  <button class="btn sm ${S.rsView==="track"?"pri":"ghost"}" data-act="rsView" data-id="track">Đang theo dõi</button>
-  <button class="btn sm ${S.rsView==="drop"?"pri":"ghost"}" data-act="rsView" data-id="drop">🚚 Hàng Drop (SHEIN/Temu)</button>
-  ${S.staff?"":`<button class="btn sm ${S.rsView==="win"?"pri":"ghost"}" data-act="rsView" data-id="win">🏆 Sản phẩm win</button><button class="btn sm ${S.rsView==="topic"?"pri":"ghost"}" data-act="rsView" data-id="topic">📈 Chủ đề</button>`}</div></div>`;
+/* Tab gọn (giám đốc yêu cầu 09/12/2026 "khá nhiều mục, tối ưu để nhân viên dễ dùng"): 3 tab chính + 1 tab Phân tích cho giám đốc; tab con chỉ hiện khi cần. */
+const rsViewTabs=()=>{const v=S.rsView,grp=v==="today"?"today":["day","track"].includes(v)?"sug":v==="drop"?"drop":"ana";
+  const b=(id,l,on)=>`<button class="btn sm ${on?"pri":"ghost"}" data-act="rsView" data-id="${id}">${l}</button>`;
+  const sub=grp==="sug"?`<div class="seg" style="margin-top:6px">${b("day","Theo ngày",v==="day")}${b("track","Đang theo dõi",v==="track")}</div>`
+    :grp==="ana"?`<div class="seg" style="margin-top:6px">${b("topic","📈 Chủ đề",v==="topic")}<button class="btn sm ${v==="win"&&S.win?.tab!=="idea"?"pri":"ghost"}" data-act="rsWin" data-id="rank">🏆 Mẫu đã bán</button><button class="btn sm ${v==="win"&&S.win?.tab==="idea"?"pri":"ghost"}" data-act="rsWin" data-id="idea">💡 Mẫu mới đang thử</button></div>`:"";
+  return`<div style="margin-bottom:10px"><div class="seg">${b("today","✅ Việc hôm nay",grp==="today")}${b("day","🔎 Gợi ý sản phẩm",grp==="sug")}${b("drop","🚚 Hàng Drop",grp==="drop")}${S.staff?"":b("topic","📊 Phân tích",grp==="ana")}</div>${sub}</div>`};
 function rdDayLabel(d){const t=today();return d===t?"Hôm nay":d===addDays(t,-1)?"Hôm qua":fmtD(d).slice(0,5)}
 function rdCard(x,tracked){const tt=String(x.name).replace(/^\[Hot đa sàn\]\s*/,""),nm=rsUrl(x.link)?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(tt)} ↗</a>`:esc(tt);
   const pic=rsUrl(x.img)?`<a href="${esc(rsUrl(x.link)?x.link:x.img)}" target="_blank" rel="noopener" class="rs-pic"><img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('rs-nopic');this.remove()"></a>`:`<span class="rs-pic rs-nopic"></span>`;
@@ -4005,7 +4007,7 @@ document.addEventListener("input",e=>{const t=e.target;
    gắn kiểu sản phẩm + ngách chung; mẫu dính thương hiệu/nhân vật thì gợi ý làm bản chủ đề chung. Chỉ đọc số liệu của công ty mình. */
 S.win={per:"60",src:"all",type:""};
 const WIN_TYPES=[["Dép clog",/clog|slipper|slide|shoe|dép/i],["Cốc / tumbler",/tumbler|mug|cup|\d+\s?oz|cốc/i],["Thảm",/rug|mat\b|doormat|carpet|thảm/i],["Áo / hoodie",/hoodie|sweat|shirt|tee|áo/i],["Cờ / banner",/flag|banner|cờ/i],["Trang trí Noel",/ornament|stocking|wreath|garland|tree skirt/i]];
-const WIN_NICHE=[["Noel",/christmas|xmas|santa|noel|reindeer|elf|snowman|gingerbread|grinch|rudolph|frosty/i],["Halloween / kinh dị",/halloween|horror|spooky|gothic|skull|witch|coraline|scream/i],["Săn bắn / camo",/hunt|deer|buck|camo|antler|duck/i],["Câu cá / nông trại",/fish|bass|farm|tractor|cow|chicken/i],["Thú cưng",/dog|cat|puppy|kitten|paw|pet/i],["Game / retro",/game|gamer|retro|80s|90s|arcade|neon|gta|thundercats|lion-?o/i],["Đồ uống",/soda|pepper|energy|drink|coffee|beer/i],["Thể thao",/football|nfl|baseball|basketball|soccer|tide|crimson|team/i],["Gia đình / mẹ",/mom|mama|dad|grandma|family|nana/i],["Quái vật / phim",/godzilla|monster|kaiju|movie|anniversary/i],["Hoa / nữ tính",/flower|floral|rose|sunflower|butterfly|pink/i]];
+const WIN_NICHE=[["Noel",/christmas|xmas|santa|noel|reindeer|elf|snowman|gingerbread|grinch|rudolph|frosty/i],["Halloween / kinh dị",/halloween|horror|spooky|gothic|skull|witch|coraline|scream/i],["Săn bắn / camo",/hunt|\bdeer\b|\bbucks?\b|camo|antler|\bducks?\b/i],["Câu cá / nông trại",/fish|\bbass\b|farm|tractor|\bcows?\b|chicken/i],["Thú cưng",/\bdogs?\b|\bcats?\b|puppy|kitten|\bpaws?\b|\bpets?\b/i],["Game / retro",/game|gamer|retro|80s|90s|arcade|neon|gta|thundercats|lion-?o/i],["Đồ uống",/soda|pepper|energy|drink|coffee|beer/i],["Thể thao",/football|nfl|baseball|basketball|soccer|tide|crimson|team/i],["Gia đình / mẹ",/\bmom\b|\bmama\b|\bdad\b|grandma|family|\bnana\b/i],["Quái vật / phim",/godzilla|monster|kaiju|movie|anniversary/i],["Hoa / nữ tính",/flower|floral|rose|sunflower|butterfly|pink/i]];
 const winName=n=>{n=String(n||"");const m=n.match(/shein\.com\/([^?]+?)(?:-p-\d+.*)?(?:\.html)?$/i);return m?m[1].replace(/-/g," "):n};
 const winType=n=>(WIN_TYPES.find(([,r])=>r.test(n))||["Khác"])[0];
 const winNiches=n=>WIN_NICHE.filter(([,r])=>r.test(n)).map(([k])=>k);
@@ -4035,7 +4037,7 @@ function winHint(g){const t=[];
 let winBusy=false;
 async function winLoad(){if(winBusy||(S.po?.at&&S.ds?.at))return;winBusy=true;try{await Promise.all([S.po?.at?0:poLoad(true),S.ds?.at?0:dsLoad()])}catch(e){}winBusy=false;if(S.tab==="sanpham"&&S.rsView==="win")render()}
 function winView(){if(S.staff)return rsViewTabs()+`<div class="empty">Chỉ giám đốc xem được mục này.</div>`;winLoad();
-  const wtabs=`<div class="actions" style="margin-bottom:10px"><div class="seg"><button class="btn sm ${S.win.tab!=="idea"?"pri":"ghost"}" data-act="winTab" data-id="rank">Xếp hạng mẫu đã bán</button><button class="btn sm ${S.win.tab==="idea"?"pri":"ghost"}" data-act="winTab" data-id="idea">💡 Mẫu mới đang thử <b>${wiList().length}</b></button></div></div>`;
+  const wtabs=``,_old=`<div class="actions" style="margin-bottom:10px"><div class="seg"><button class="btn sm ${S.win.tab!=="idea"?"pri":"ghost"}" data-act="winTab" data-id="rank">Xếp hạng mẫu đã bán</button><button class="btn sm ${S.win.tab==="idea"?"pri":"ghost"}" data-act="winTab" data-id="idea">💡 Mẫu mới đang thử <b>${wiList().length}</b></button></div></div>`;
   if(S.win.tab==="idea")return`${rsViewTabs()}<div class="sec-h"><div><h2>💡 Mẫu mới đang thử</h2><p>Mẫu tự thiết kế dựa trên mẫu win của mình + xu hướng Mỹ. Theo dõi từ lúc làm đến khi có đơn.</p></div></div>${wtabs}${wiView()}`;
   let L=winGroups();const types=[...new Set(L.map(g=>g.type))];if(S.win.type)L=L.filter(g=>g.type===S.win.type);
   window.winSeeds=L.slice(0,10).map(g=>({type:g.type,niches:g.niches,query:g.q,safe:!g.ip}));
@@ -4087,7 +4089,7 @@ function wiView(){const L=wiList(),f=S.win.wst||"";const cnt=k=>L.filter(x=>(x.s
     <label class="small muted" style="display:block;margin-top:6px">Ngày đăng <input type="date" class="inp" data-wi="start" data-i="${i}" value="${esc(x.start||"")}"></label></td>
     <td class="num"><b>${c.n}</b> / ${c.n7}</td><td class="num">${c.sh||"—"}</td>
     <td style="min-width:220px"><div class="small" style="max-height:72px;overflow:auto">${esc(x.p||"")}</div><button class="btn sm" data-act="wiCopy" data-id="${i}" style="margin-top:4px">Chép câu lệnh</button></td></tr>`).join("")}</tbody></table></div>`}</div>`}
-Object.assign(ACT,{wiSt:v=>{S.win.wst=v;render()},winTab:v=>{S.win.tab=v;render()},
+Object.assign(ACT,{rsWin:v=>{S.rsView="win";S.win.tab=v;render()},wiSt:v=>{S.win.wst=v;render()},winTab:v=>{S.win.tab=v;render()},
   wiCopy:v=>{const x=wiList()[+v];if(!x)return;try{navigator.clipboard.writeText(x.p||"").then(()=>toast("Đã chép câu lệnh"),()=>toast("Không chép được – bôi đen để chép"))}catch(e){toast("Không chép được – bôi đen để chép")}}});
 document.addEventListener("change",e=>{const t=e.target,k=t.dataset?.wi;if(!k||S.staff)return;const list=wiList().map(x=>({...x})),x=list[+t.dataset.i];if(!x)return;
   x[k]=t.value.trim();if(k==="st"&&t.value==="dang"&&!x.start)x.start=today();wiSave(list)});
@@ -4156,6 +4158,51 @@ function tpView(){if(S.staff)return rsViewTabs()+`<div class="empty">Chỉ giám
 Object.assign(ACT,{tpGrp:v=>{S.tp.grp=v;render()},tpOpen:v=>{S.tp.open=S.tp.open===v?"":v;render()}});
 document.addEventListener("change",e=>{if(e.target.id==="tpType"){S.tp.type=e.target.value;render()}});
 document.addEventListener("keydown",e=>{if(e.target.id==="tpQ"&&e.key==="Enter"){S.tp.q=e.target.value.trim();render()}});
+
+</script>
+<script type="text/plain" id="src-33-today">
+/* 33 – ✅ VIỆC HÔM NAY (giám đốc yêu cầu 09/12/2026: "tối ưu lại, làm để nhân viên dễ dùng hơn, thấy khá nhiều mục").
+   Một trang duy nhất cho seller mở mỗi sáng: 4 khối, mỗi khối tối đa 5–6 thẻ, thẻ nào cũng có "làm gì".
+   Giám đốc thấy số liệu đầy đủ; nhân viên đọc bản tóm tắt ref/research do web giám đốc tự đăng (không có số đơn/SimpleHub). */
+S.rsPub=null;let rsPubSub=false,rsPubLast="";
+function tdTopics(){if(!S.staff&&typeof tpData==="function"){try{return tpData().filter(g=>g.grp==="cohoi"||g.st==="new").slice(0,6).map(tdTopicPub)}catch(e){return[]}}return S.rsPub?.topics||[]}
+function tdTopicPub(g){const top=Object.values(g.top).sort((a,b)=>b.n14-a.n14);const im=(g.etsy.find(x=>x.img)||{}).img||(top.find(x=>x.img)||{}).img||"";
+  const q=[(typeof WIN_EN!=="undefined"&&WIN_EN[g.niche])||"",(typeof WIN_TEN!=="undefined"&&WIN_TEN[g.type])||""].filter(Boolean).join(" ")||g.niche;
+  return{niche:g.niche,type:g.type,st:g.st,grp:g.grp,growth:g.p14?Math.round(g.growth*100):null,comp:g.ct,img:im,q,ex:top.slice(0,3).map(x=>String(x.name).slice(0,50)),ets:g.etsy.slice(0,3).map(x=>({n:String(x.name).replace(/^\[[^\]]+\]\s*/,"").slice(0,60),l:x.link,i:x.img||""}))}}
+function tdIdeas(){const L=!S.staff?(S.wiDoc?.list||[]):(S.rsPub?.ideas||[]);return L.filter(x=>["cho","lam"].includes(x.st||"cho"))}
+function tdNews(){const t=today(),y=addDays(t,-1);const L=(S.rdFeed?.items||[]).filter(x=>x.category==="Tin hot"&&(x.day===t||x.day===y)&&(+x.score||0)>=3&&!/KHÔNG LÀM/.test(x.name));return L.sort((a,b)=>(b.day||"").localeCompare(a.day||"")||(+b.score||0)-(+a.score||0)).slice(0,5)}
+function tdEtsy(){const days=!S.staff?(S.fxDoc?.days||{}):{x:S.rsPub?.etsy||[]};const k=Object.keys(days).sort().pop();let L=days[k]||[];if(!S.staff&&typeof fxDedup==="function")L=fxDedup(L);return L.slice().sort((a,b)=>(+b.sig||0)-(+a.sig||0)).slice(0,6)}
+/* Web giám đốc tự đăng bản tóm tắt cho nhân viên (không số đơn, không số SimpleHub) */
+function tdPublish(){if(S.staff||S.demo||!S.db)return;let pub;try{pub={topics:tdTopics(),ideas:(S.wiDoc?.list||[]).filter(x=>["cho","lam","dang"].includes(x.st||"cho")).slice(0,20).map(x=>({id:x.id,t:x.t,k:x.k,when:x.when||"",p:x.p||"",kw:x.kw||"",st:x.st||"cho",who:x.who||"",why:String(x.why||"").replace(/\d[\d.,]*\s*(đơn|orders?)/gi,"nhiều đơn")})),
+    etsy:tdEtsy().map(x=>({name:x.name,price:x.price||"",link:x.link,img:x.img||"",carts:x.carts||0,bought24:x.bought24||0,mine:x.mine||"",category:x.category||"",note:x.note||""}))}}catch(e){return}
+  const s=JSON.stringify(pub);if(s===rsPubLast||!pub.topics.length&&!pub.etsy.length)return;rsPubLast=s;S.db.doc("ref/research").set({...pub,at:Date.now()}).catch(()=>{})}
+function tdView(){if(S.staff&&!rsPubSub&&S.db){rsPubSub=true;S.db.doc("ref/research").onSnapshot(s=>{S.rsPub=s.exists?s.data():null;if(S.tab==="sanpham")render()},()=>{})}
+  if(!S.staff){if(typeof winLoad==="function")winLoad();setTimeout(tdPublish,1500)}
+  rdLoad(false);
+  const me=S.staff?(V().staff||[]).find(s=>s.uid===S.uid)?.name||"":"";const T=tdTopics(),I=tdIdeas(),N=tdNews(),E=tdEtsy();
+  const card=(img,body)=>`<div class="panel" style="padding:10px;margin:0;display:flex;gap:10px;align-items:flex-start">${img?`<img src="${esc(img)}" loading="lazy" referrerpolicy="no-referrer" style="width:84px;height:84px;object-fit:cover;border-radius:8px;flex:none">`:""}<div style="min-width:0;flex:1">${body}</div></div>`;
+  const grid=h=>`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px">${h}</div>`;
+  const sec=(ic,t,sub,h,empty)=>`<div style="margin:18px 0 8px"><h3 style="margin:0">${ic} ${t}</h3><div class="small muted">${sub}</div></div>${h||`<div class="empty" style="padding:14px">${empty}</div>`}`;
+  const enc=encodeURIComponent;
+  const topicH=grid(T.map(g=>card(g.img,`<b>${esc(g.niche)} × ${esc(g.type)}</b> <span class="pill ${g.st==="new"?"p-acc":"p-good"}">${g.st==="new"?"Mới nổi":"Đang tăng"}${g.growth!=null?" "+(g.growth>=0?"+":"")+g.growth+"%":""}</span>
+    <div class="small" style="margin:4px 0">Cạnh tranh ${g.comp<=35?"thấp":g.comp<=60?"vừa":"cao"} → nên làm <b>2–3 mẫu tự vẽ</b> chủ đề này.${g.ex?.length?`<br><span class="muted">Mẫu đang bán: ${esc(g.ex.join(" · "))}</span>`:""}</div>
+    <div class="actions" style="gap:4px;flex-wrap:wrap"><a class="btn sm" target="_blank" rel="noopener" href="https://www.etsy.com/search?q=${enc(g.q)}">Xem Etsy</a><a class="btn sm" target="_blank" rel="noopener" href="https://www.tiktok.com/search?q=${enc(g.q)}">Xem TikTok</a></div>`)).join(""));
+  const ideaH=grid(I.slice(0,6).map((x,i)=>card("",`<b>${esc(x.t)}</b> ${me&&x.who&&x.who.toLowerCase().includes(me.split(" ").pop().toLowerCase())?'<span class="pill p-acc">Việc của bạn</span>':x.who?`<span class="small muted">· ${esc(x.who)}</span>`:'<span class="pill p-warn">Chưa ai nhận</span>'}
+    <div class="small muted">${esc(x.k||"")}${x.when?" · "+esc(x.when):""}</div><div class="small" style="margin:4px 0">${esc(String(x.why||"").slice(0,160))}</div>
+    <button class="btn sm" data-act="tdCopy" data-id="${esc(x.id||"")}">📋 Chép câu lệnh AI</button>${x.kw?`<span class="small muted"> · đặt tên có: ${esc(String(x.kw).split("|")[0].replace(/[\\^$.*+?()[\]{}]/g," ").replace(/\s+/g," ").trim())}</span>`:""}`)).join(""));
+  const newsH=grid(N.map(x=>{const n=String(x.note||"");const g=k=>(n.match(new RegExp(k+":\\s*([^\\n]+)"))||[])[1]||"";
+    return card("",`<b>${esc(String(x.name).replace(/ · .*$/,""))}</b> <span class="pill ${/RỦI RO/.test(x.name)?"p-warn":"p-good"}">${"★".repeat(+x.score||0)}</span>
+    <div class="small" style="margin:4px 0">${g("🛍️ Sản phẩm nên làm")?`<b>Làm:</b> ${esc(g("🛍️ Sản phẩm nên làm"))}<br>`:""}${g("⏰ Hạn đăng")?`<b>Hạn:</b> ${esc(g("⏰ Hạn đăng"))}<br>`:""}${g("⚠️ Tránh")?`<span class="muted"><b>Tránh:</b> ${esc(g("⚠️ Tránh"))}</span>`:""}</div>
+    <a class="small" href="#" data-act="tdNews" data-id="${esc(x.name)}">Xem chi tiết →</a>`)}).join(""));
+  const etsyH=grid(E.map(x=>card(x.img,`<a href="${esc(x.link)}" target="_blank" rel="noopener"><b>${esc(String(x.name).replace(/^\[[^\]]+\]\s*/,"").slice(0,70))}</b></a>
+    <div class="small">${esc(x.price||"")}${x.bought24?` · <b>${x.bought24} người mua 24h</b>`:""}${x.carts?` · ${x.carts} giỏ`:""}</div><div class="small muted">Giống loại mình bán: ${esc(x.mine||x.category||"")} → học bố cục/kiểu, tự vẽ lại.</div>`)).join(""));
+  return`${rsViewTabs()}<div class="sec-h"><div><h2>✅ Việc hôm nay</h2><p>Mở trang này mỗi sáng là đủ: chọn <b>1 chủ đề</b> + <b>1 mẫu mới</b> để làm, xem tin nóng còn hạn, tham khảo mẫu đang bán tốt. Muốn xem thêm thì vào “Gợi ý sản phẩm”.</p></div></div>
+  ${sec("💎","Chủ đề nên làm tuần này","Đang tăng đơn, cạnh tranh chưa cao (tính từ đơn thật của hệ thống)",T.length?topicH:"","Chưa có dữ liệu chủ đề – giám đốc mở web để cập nhật.")}
+  ${sec("💡","Mẫu mới cần làm","Mẫu Claude đề xuất, đang chờ người làm. Chép câu lệnh → tạo hình AI → tự chỉnh → đăng với tên có từ khoá",I.length?ideaH:"","Không có mẫu đang chờ.")}
+  ${sec("🔥","Tin nóng còn hạn","Chỉ làm chủ đề chung – không tên, logo, nhân vật",N.length?newsH:"","Hôm nay chưa có tin nóng mới.")}
+  ${sec("🎯","Mẫu tham khảo đang bán tốt","Có người mua/giỏ hàng thật trên Etsy, cùng loại hàng mình làm",E.length?etsyH:"","Hôm nay chưa có mẫu tham khảo mới.")}`}
+Object.assign(ACT,{tdCopy:v=>{const x=tdIdeas().find(i=>i.id===v);if(!x)return;try{navigator.clipboard.writeText(x.p||"").then(()=>toast("Đã chép câu lệnh"),()=>toast("Không chép được – bôi đen để chép"))}catch(e){toast("Không chép được")}},
+  tdNews:v=>{S.rsView="day";S.rd.cat="Tin hot";S.rd.q=String(v).replace(/^\[[^\]]+\]\s*/,"").replace(/ · .*$/,"").slice(0,30);render()}});
 
 </script>
 <script type="text/plain" id="src-10-boot">
