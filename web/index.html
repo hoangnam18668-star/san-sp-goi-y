@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.09e", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.09f", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -282,7 +282,7 @@ window.APP_CONFIG = {
   const cfg = window.APP_CONFIG || {};
   const $id = id => document.getElementById(id);
   const ready = cfg.supabaseUrl && cfg.supabaseAnonKey && !/DIEN_|YOUR_/.test(cfg.supabaseUrl + cfg.supabaseAnonKey);
-  const APP_SCRIPTS = ["01-config", "02-demo", "03-calc", "04-data", "05-pages", "06-kpi", "07-actions", "08-import", "09-staff", "11-backup", "12-web", "13-research", "14-attendance", "15-shell", "16-dropsheet", "17-podlark", "18-autolink", "19-thuchi", "20-overview", "21-podorders", "22-alerts", "23-media", "24-hub", "25-ffpod", "26-ffdrop", "27-perms", "28-cotikshops", "29-accounts", "30-dropfind", "31-winners", "32-topics", "33-today", "10-boot"];
+  const APP_SCRIPTS = ["01-config", "02-demo", "03-calc", "04-data", "05-pages", "06-kpi", "07-actions", "08-import", "09-staff", "11-backup", "12-web", "13-research", "14-attendance", "15-shell", "16-dropsheet", "17-podlark", "18-autolink", "19-thuchi", "20-overview", "21-podorders", "22-alerts", "23-media", "24-hub", "25-ffpod", "26-ffdrop", "27-perms", "28-cotikshops", "29-accounts", "30-dropfind", "31-winners", "32-topics", "33-today", "34-ops", "10-boot"];
 
   /* ---------- Kho dữ liệu ---------- */
   function makeDb(sb) {
@@ -1751,6 +1751,11 @@ setInterval(runRepeats, 3000);
    rồi gắn nhãn: Đang hot / Tiềm năng / Đang giảm / Theo dõi. Seller đề xuất và cập nhật số; giám đốc duyệt bán thử. */
 
 const RS_STAT={watch:["Đang theo dõi","p-mute"],test:["Đang bán thử","p-acc"],selling:["Đã đưa vào bán","p-good"],skip:["Bỏ qua","p-bad"]};
+/* Gợi ý bước tiếp theo cho mục đang theo dõi (học Watchlist của NOVA: mạnh lên → làm, yếu đi → bỏ, lâu không có số → kiểm tra lại). */
+const rsNext=(x,e)=>{if(x.status==="skip")return"";if(x.status==="test")return"Đang bán thử – sau 7 ngày xem số đơn";if(x.status==="selling")return"Đã bán – theo dõi lãi";
+  const d=e.last?.d?dayDiff(e.last.d,today()):null;
+  return e.tag==="hot"?"👉 Mạnh lên – giao bán thử ngay":e.tag==="pot"?"👉 Đang lên – làm 2–3 mẫu thử":e.tag==="down"?"👉 Yếu đi – nên chuyển Bỏ qua"
+    :e.tag==="nodata"?"Chưa có số – bấm “Cập nhật số”":d!=null&&d>=7?`${d} ngày chưa có số mới – cập nhật hoặc bỏ`:"Chờ thêm số (tự đọc lại mỗi sáng)"};
 const RS_TAG={hot:["Đang hot","p-bad"],pot:["Tiềm năng","p-good"],down:["Đang giảm","p-warn"],watch:["Theo dõi","p-mute"],nodata:["Chưa có số","p-mute"]};
 const RS_SRC={kalodata:"Kalodata",auto:"Gợi ý tự động",tiktok:"Lướt TikTok",other:"Khác"};
 /* Tiêu chí mặc định; giám đốc chỉnh ở cuối tab */
@@ -1813,7 +1818,7 @@ function pgResearch(){
       <td class="n">${isNum(l.sold)?(l.src==="feed"?"≈ ":"")+int(l.sold):"—"}<span class="sub">${l.d?fmtD(l.d):"chưa có số"}${l.src==="feed"?` · ${int(Math.round(l.sold/(+cfg.days||7)))}/ngày`:""}</span></td>
       <td class="n">${gp}</td>
       <td class="n">${isNum(l.videos)?int(l.videos):"—"}</td><td class="n">${isNum(l.creators)?int(l.creators):"—"}</td>
-      <td><span class="pill ${tg[1]}">${tg[0]}</span></td>
+      <td><span class="pill ${tg[1]}">${tg[0]}</span><span class="sub" style="white-space:normal;max-width:180px">${esc(rsNext(x,e))}</span></td>
       <td>${S.staff?`<span class="pill ${st[1]}">${st[0]}</span>`:`<select class="inp" data-rs="${esc(x.id)}" style="width:auto;min-height:30px;padding:2px 6px">${opt(Object.entries(RS_STAT).map(([k,v])=>[k,v[0]]),x.status||"watch")}</select>`}
         ${x.ownerId?`<span class="sub">${esc(staffName(x.ownerId))}</span>`:""}</td>
       <td style="white-space:nowrap;text-align:right"><button class="btn sm" data-act="rsSnap" data-id="${esc(x.id)}">Cập nhật số</button>
@@ -3168,7 +3173,7 @@ function poMerge(fac){const R=S.prDoc||{},shops=R.shops||[],prods=R.prods||[],o=
     const cl=!f&&!cg&&c&&kind&&!cm?S.po.cloth?.[date+"|"+kind]:null,clCost=cg?+cg[0]:cm?cm.price:cl&&cl.n?Math.round(cl.fee/cl.n*100)/100:0;
     const rev=c&&!bad?+c[0]||0:0,cost=f?Math.round((f.cost+f.ship)*100)/100:clCost,shop=c?dsShopFix(shops[+c[4]]||"")||shops[+c[4]]||"(chưa rõ shop)":"(chưa rõ shop)";
     out.push({date,shop,order:id,prod:(c?prods[+c[5]]||f?.sku||"":f?.sku||"").replace(/^From Affiliate - [\d.]+%\s*/i,""),sku:f?.sku||"",kind:f?.kind||"",qty:f?.qty||1,cost,rev,costV:cost*fx,revV:rev*fx,profit:(rev-cost)*fx,
-      status:st,bad,track:f?.track||"",pend:rev>0&&!cost,norev:!c&&!!f,nocost:!cost,estCost:(!!f?.est||!!clCost)&&!cg,estDay:!!clCost&&!cm&&!cg,cgSrc:cg?cg[1]:"",estCat:cm?`báo giá xưởng: ${cm.prod.slice(0,40)} · ${cm.size}`:"",fpay:f?.pay||""})}
+      status:st,bad,track:f?.track||"",pend:rev>0&&!cost,norev:!c&&!!f,nocost:!cost,estCost:(!!f?.est||!!clCost)&&!cg,estDay:!!clCost&&!cm&&!cg,cgSrc:cg?cg[1]:"",stc:c?c[2]:"",inFac:!!f||!!cg,fac:f?"Xưởng cốc/thảm (bảng Google)":cg?(String(cg[1]||"")||"Xưởng dép"):cm?"Xưởng áo (theo báo giá)":cl?(kind==="dep"?"Xưởng dép (phí ngày)":"Xưởng áo (phí ngày)"):"",pk:f?.kind==="Cốc"?"coc":f?.kind==="Thảm"?"tham":kind||(/tumbler|mug|cup\b/i.test(pn)?"coc":""),estCat:cm?`báo giá xưởng: ${cm.prod.slice(0,40)} · ${cm.size}`:"",fpay:f?.pay||""})}
   return out.sort((a,b)=>a.date<b.date?1:-1)}
 const poRowsAll=()=>{if(!S.po.at&&!S.po.busy)setTimeout(()=>poLoad(true),0);const k=(S.prDoc?.at||"")+"|"+S.po.at+"|"+(S.tcDoc?.at||"")+"|"+Object.keys(S.po.cloth||{}).length+"|"+(S.pcDoc?.at||"")+"|"+(S.cgDoc?.at||"")+"|"+Object.keys(S.po.len||{}).length;if(S.po.at&&S.po._k!==k){S.po.rows=poMerge(S.po.fac);S.po._k=k}return S.po.rows};
 const poSellerOf=shop=>{const n=dsShopFix(shop);for(const p of Object.values(S.podDoc?.months||{}).reverse())for(const s of p.shops||[])if(dsShopFix(s.name)===n&&s.seller)return s.seller;return""};
@@ -3245,7 +3250,7 @@ const alSum=(rows,f)=>rows.reduce((a,r)=>a+(+f(r)||0),0);
 function alOrders(){const out=[],staff=V().staff||[];
   for(const r of S.ds.rows||[]){const id=dsSellerId(r.shop);out.push({src:"Drop",date:r.date,shop:r.shop,order:r.order,seller:id?(staff.find(x=>x.id===id)?.name||""):"",rev:+r.rev||0,revV:+r.revV||0,profit:+r.profit||0,full:!r.pend,bad:!!r.bad,track:r.track})}
   const po=typeof poRowsAll==="function"&&S.prDoc?poRowsAll():[];
-  for(const r of po)out.push({src:"POD",date:r.date,shop:r.shop,order:r.order,seller:poSellerOf(r.shop),rev:r.rev,revV:r.revV,profit:r.profit,full:!r.pend&&!r.nocost&&!r.norev,bad:r.bad,prod:r.prod,track:r.track||(/Đang giao|Đã giao|Hoàn tất/.test(r.status||"")?"cotik":""),nocost:r.rev>0&&r.nocost});
+  for(const r of po)out.push({src:"POD",date:r.date,shop:r.shop,order:r.order,seller:poSellerOf(r.shop),rev:r.rev,revV:r.revV,profit:r.profit,full:!r.pend&&!r.nocost&&!r.norev,bad:r.bad,prod:r.prod,track:r.track||(/Đang giao|Đã giao|Hoàn tất/.test(r.status||"")?"cotik":""),nocost:r.rev>0&&r.nocost,fac:r.fac||"",stc:r.stc||"",inFac:!!r.inFac,pk:r.pk||""});
   return out}
 function alCompute(){if(S.staff)return[];const A=[],td=today(),m=td.slice(0,7),add=(g,id,sev,title,detail,tab,num)=>A.push({g,id,sev,title,detail,tab,num});
   const O=alOrders(),live=O.filter(r=>!r.bad);
@@ -3263,6 +3268,7 @@ function alCompute(){if(S.staff)return[];const A=[],td=today(),m=td.slice(0,7),a
   if(late)add("order","late:drop",late>=10?"bad":"warn","Đơn Drop chậm gửi",`${late} đơn quá 3 ngày chưa có mã vận đơn (tracking)`,"fulfill",late);
   const nc=live.filter(r=>r.nocost&&r.date.startsWith(m)).length;
   if(nc)add("order","nocost:"+m,nc>=30?"warn":"info","Đơn POD chưa có giá vốn",`${nc} đơn POD ${fmtM(m).toLowerCase()} có giá bán nhưng chưa có giá xưởng → lãi chưa tính được`,"banhang",nc);
+  try{if(typeof opsAlertsAdd==="function")opsAlertsAdd(add)}catch(e){}
   let badRows=0;try{badRows=dsIssueRows(S.ds.rows||[],()=>true).filter(r=>r.issues.some(i=>i[0]==="err")).length}catch(e){}
   if(badRows)add("order","dsbad",badRows>=20?"warn":"info","Bảng Drop nhập sai",`${badRows} dòng trong bảng đơn Drop nhân viên nhập sai/thiếu`,"dondrop",badRows);
   /* 4) Mẫu dính thương hiệu/nhân vật bán trong 14 ngày */
@@ -3607,7 +3613,8 @@ function hubPerf(){if(S.staff||typeof alOrders!=="function")return"";const t=tod
   return`<details class="panel" open style="margin-bottom:14px"><summary style="cursor:pointer"><b>Hiệu suất seller & nguồn hàng</b> <span class="small muted">· 30 ngày gần nhất, Drop + POD</span></summary>
     <div class="tbl" style="margin-top:10px"><table>${th("Seller")}<tbody>${agg(r=>r.seller).map(row).join("")}</tbody></table></div>
     <div class="tbl" style="margin-top:10px"><table>${th("Nguồn hàng")}<tbody>${agg(src).map(row).join("")}</tbody></table></div>
-    <p class="hint">Lãi % chỉ tính đơn đủ số liệu (KPI seller ≥ ${KPI_MARGIN*100}%). Chậm gửi = chưa có tracking sau 3 ngày (Drop) / 4 ngày (POD). Huỷ tính trên tổng đơn.</p></details>`}
+    <div class="tbl" style="margin-top:10px"><table>${th("🏭 Xưởng (POD)")}<tbody>${agg(r=>r.src==="Drop"?"":r.fac||(r.inFac?"":"Chưa thấy ở xưởng nào")).filter(([k])=>k!=="(chưa rõ)").map(row).join("")}</tbody></table></div>
+    <p class="hint">Bảng Xưởng (học NOVA): đơn POD chia theo xưởng thật – bảng Google cốc/thảm, Lenful/CompassUp (dép), báo giá xưởng áo. "Chưa thấy ở xưởng nào" = đơn POD chưa khớp mã ở bảng xưởng nào → cần hỏi seller gửi xưởng nào. Lãi % chỉ tính đơn đủ số liệu (KPI seller ≥ ${KPI_MARGIN*100}%). Chậm gửi = chưa có tracking sau 3 ngày (Drop) / 4 ngày (POD). Huỷ tính trên tổng đơn.</p></details>`}
 
 </script>
 <script type="text/plain" id="src-25-ffpod">
@@ -4218,6 +4225,56 @@ Object.assign(ACT,{tdCopy:v=>{const x=tdIdeas().find(i=>i.id===v);if(!x)return;t
   tdNews:v=>{S.rsView="day";S.rd.cat="Tin hot";S.rd.q=String(v).replace(/^\[[^\]]+\]\s*/,"").replace(/ · .*$/,"").slice(0,30);render()}});
 
 </script>
+<script type="text/plain" id="src-34-ops">/* 34-ops.js · "⚠ Cần xử lý ngay" – học cảnh báo đơn của NOVA Fulfill (giám đốc duyệt 09/12/2026).
+   Tính từ dữ liệu đã có, không ai phải nhập:
+   - POD: Cotik "Chờ gửi hàng" ≥ 2 ngày (sắp trễ) / ≥ 4 ngày (trễ).
+   - POD cốc/thảm/dép: Cotik "Chờ gửi hàng" ≥ 1 ngày nhưng chưa thấy mã đơn ở bảng xưởng nào (có thể quên gửi xưởng).
+   - POD: đơn đã huỷ trên TikTok nhưng xưởng đã nhận → báo xưởng huỷ / hoàn tiền.
+   - Drop: quá 3 ngày chưa có tracking.
+   Giám đốc thấy tất cả (tab Fulfillment). Seller thấy đơn shop của mình (tab Đi đơn) qua my/<uid>.urg – chỉ mã đơn, shop, tên sản phẩm, số ngày; KHÔNG có tiền, KHÔNG có thông tin khách. */
+const OPS_T={podWarn:2,podLate:4,dropLate:3};
+const OPS_TYPE={late:["Trễ gửi hàng","p-bad",3],soon:["Sắp trễ","p-warn",2],nofac:["Chưa thấy ở xưởng","p-warn",2],cancel:["Huỷ nhưng xưởng đã nhận","p-acc",1]};
+S.opsF="";
+function opsItems(){if(S.staff||typeof alOrders!=="function")return null;const td=today(),from=addDays(td,-30),out=[],seen=new Set();
+  let O;try{O=alOrders()}catch(e){return null}
+  const push=(r,type,msg)=>{const k=r.src+r.order+type;if(seen.has(k))return;seen.add(k);
+    out.push({src:r.src,order:String(r.order||""),shop:r.shop||"",seller:r.seller||"",prod:String(r.prod||"").slice(0,90),date:r.date,days:dayDiff(r.date,td),type,msg})};
+  for(const r of O){if(!r.date||r.date<from||r.date>td||!r.order)continue;const d=dayDiff(r.date,td);
+    if(r.src==="Drop"){if(!r.bad&&!r.track&&d>=OPS_T.dropLate)push(r,"late",`Drop: ${d} ngày chưa có tracking`);continue}
+    if(r.bad){if(r.inFac)push(r,"cancel","Đơn huỷ trên TikTok nhưng đã có ở bảng xưởng → báo xưởng huỷ / hoàn tiền");continue}
+    if(r.stc!=="S")continue;
+    if(d>=OPS_T.podLate)push(r,"late",`${d} ngày vẫn "Chờ gửi hàng" trên Cotik`);
+    else if(d>=OPS_T.podWarn)push(r,"soon",`${d} ngày "Chờ gửi hàng" – gửi trong ${OPS_T.podLate-d} ngày nữa`);
+    if(d>=1&&!r.inFac&&["coc","tham","dep"].includes(r.pk))push(r,"nofac",`Chưa thấy mã đơn ở bảng xưởng ${r.pk==="dep"?"dép (Lenful/CompassUp)":"cốc/thảm"} – kiểm tra đã gửi xưởng chưa`)}
+  return out.sort((a,b)=>OPS_TYPE[b.type][2]-OPS_TYPE[a.type][2]||b.days-a.days)}
+/* Cho từng nhân viên: seller chỉ đơn shop mình (Drop theo chủ shop, POD theo tên seller ở bảng POD), quản lý xem tất cả. */
+function opsForStaff(s){if(!S.po?.at||!S.ds?.at)return undefined;const L=opsItems();if(!L)return undefined;
+  const last=String(s.name||"").trim().split(/\s+/).pop().toLowerCase();
+  const mine=s.role==="manager"?L:L.filter(x=>x.src==="Drop"?dsSellerId(x.shop)===s.id:String(x.seller||"").trim().split(/\s+/).pop().toLowerCase()===last&&!!last);
+  return{at:today(),items:mine.slice(0,80).map(({src,order,shop,prod,date,days,type,msg})=>({src,order,shop,prod,date,days,type,msg}))}}
+function opsPanel(){let L,staff=!!S.staff;
+  if(staff){const u=S.my?.urg;if(!u)return"";L=(u.items||[]).map(x=>({...x,days:dayDiff(x.date,today())}))}
+  else{L=opsItems();if(!L)return"";if(!S.po?.at)return`<div class="panel" style="margin-bottom:14px"><b>⚠ Cần xử lý ngay</b> <span class="small muted">· đang đọc đơn POD…</span></div>`}
+  const cnt=k=>L.filter(x=>x.type===k).length,list=L.filter(x=>!S.opsF||x.type===S.opsF),shown=list.slice(0,lim("ops"));
+  const head=`<b>⚠ Cần xử lý ngay</b> <span class="small muted">· ${L.length?`${L.length} đơn`:"không có đơn nào"}${staff&&S.my?.urg?.at?` · cập nhật ${fmtD(S.my.urg.at)}`:""}</span>`;
+  if(!L.length)return`<div class="panel" style="margin-bottom:14px">${head} <span class="pill p-good">✓ Ổn</span></div>`;
+  return`<details class="panel" open style="margin-bottom:14px;border-left:4px solid var(--bad)"><summary style="cursor:pointer">${head}</summary>
+    <div class="kpis" style="margin-top:10px">${Object.entries(OPS_TYPE).map(([k,v])=>`<div class="kpi" style="cursor:pointer;${S.opsF===k?"outline:2px solid var(--acc,#2563eb)":""}" data-act="opsF" data-id="${k}"><span class="lb">${v[0]}</span><span class="v ${k==="late"?"dn":""}">${cnt(k)}</span><span class="s">${S.opsF===k?"đang lọc – bấm lại để bỏ":"bấm để lọc"}</span></div>`).join("")}</div>
+    <div class="tbl"><table><thead><tr><th>Việc</th><th>Mã đơn</th><th>Shop</th>${staff?"":"<th>Seller</th>"}<th>Sản phẩm</th><th class="n">Ngày đặt</th><th></th></tr></thead><tbody>
+    ${shown.map(x=>`<tr><td><span class="pill ${OPS_TYPE[x.type][1]}">${OPS_TYPE[x.type][0]}</span><span class="sub" style="white-space:normal;max-width:320px">${esc(x.msg)}</span></td>
+      <td><span class="small">${esc(x.src)}</span> <b>${esc(x.order)}</b></td><td>${esc(x.shop)}</td>${staff?"":`<td>${esc(x.seller||"—")}</td>`}<td class="small" style="max-width:260px">${esc(x.prod)}</td>
+      <td class="n">${fmtD(x.date)}<span class="sub">${x.days} ngày</span></td><td><button class="btn sm ghost" data-act="opsCopy" data-id="${esc(x.order)}">Chép mã</button></td></tr>`).join("")}</tbody></table></div>${moreBtn("ops",shown.length,list.length)}
+    <p class="hint">Ngưỡng: POD "Chờ gửi hàng" ≥ ${OPS_T.podWarn} ngày là sắp trễ, ≥ ${OPS_T.podLate} ngày là trễ; Drop ≥ ${OPS_T.dropLate} ngày chưa tracking. Số liệu Cotik cập nhật mỗi tối nên đơn đã gửi hôm nay có thể vẫn hiện tới mai.${staff?"":" Seller thấy phần đơn của shop mình ở tab Đi đơn."}</p></details>`}
+/* Thêm vào Trung tâm cảnh báo (22-alerts) – mỗi loại 1 cảnh báo, ghi số đơn. */
+function opsAlertsAdd(add){const L=opsItems();if(!L||!S.po?.at)return;const pod=L.filter(x=>x.src==="POD"),n=k=>pod.filter(x=>x.type===k).length;
+  if(n("late"))add("order","late:pod",n("late")>=5?"bad":"warn","Đơn POD trễ gửi hàng",`${n("late")} đơn POD quá ${OPS_T.podLate} ngày vẫn "Chờ gửi hàng" – xem tab Fulfillment › Cần xử lý ngay`,"fulfill",n("late"));
+  if(n("nofac"))add("order","nofac:pod",n("nofac")>=10?"warn":"info","Đơn POD chưa thấy ở xưởng",`${n("nofac")} đơn cốc/thảm/dép chờ gửi nhưng chưa có mã ở bảng xưởng nào`,"fulfill",n("nofac"));
+  if(n("cancel"))add("order","cancel:pod","info","Đơn huỷ nhưng xưởng đã nhận",`${n("cancel")} đơn POD đã huỷ trên TikTok nhưng có ở bảng xưởng → báo xưởng huỷ / hoàn tiền`,"fulfill",n("cancel"))}
+Object.assign(ACT,{opsF:k=>{S.opsF=S.opsF===k?"":k;S.lim={};render()},
+  opsCopy:v=>{try{navigator.clipboard.writeText(v).then(()=>toast("Đã chép mã đơn "+v),()=>toast("Không chép được – bôi đen để chép"))}catch(e){toast("Không chép được – bôi đen để chép")}}});
+/* Khi đơn POD/Drop đọc xong trên máy giám đốc → gửi phần đơn của từng nhân viên (my/<uid>.urg). */
+let opsPubKey="";setInterval(()=>{if(S.staff||!S.db||!S.po?.at||!S.ds?.at||typeof schedulePublish!=="function")return;const k=S.po.at+"|"+S.ds.at;if(k!==opsPubKey){opsPubKey=k;schedulePublish()}},30000);
+</script>
 <script type="text/plain" id="src-10-boot">
 /* 10-boot.js · Vẽ trang, điều hướng tab và kết nối kho dữ liệu (giám đốc / nhân viên). Luôn tải file này cuối cùng */
 /* ============ Render ============ */
@@ -4232,11 +4289,11 @@ function doRender(){
     if(!STAFF_TABS.some(t=>t[0]===S.tab))S.tab="congviec";
     if((S.tab==="sanpham"&&!canResearch())||(S.tab==="media"&&!canMedia())||(S.tab==="didon"&&!canDon()))S.tab="congviec";
     const stl=STAFF_TABS.filter(t=>(t[0]!=="sanpham"||canResearch())&&(t[0]!=="media"||canMedia())&&(t[0]!=="didon"||canDon()));$("#tabs").innerHTML=S.my?navHtml(stl,STAFF_GROUPS):"";setPageTitle(stl);
-    const g=staffGate();$("#main").innerHTML=g||({congviec:pgTasks,chamcong:pgStaffAtt,kpi:pgStaffKPI,nop:pgStaffSubmit,sanpham:pgResearch,media:pgMedia,didon:()=>`<div class="sec-h"><div><h2>Đi đơn</h2><p>Đơn cần xử lý của ${S.my?.role==="seller"?"các shop bạn phụ trách":"công ty"} – không hiện số tiền.</p></div></div>`+ffPanel()}[S.tab]||pgTasks)();
+    const g=staffGate();$("#main").innerHTML=g||({congviec:pgTasks,chamcong:pgStaffAtt,kpi:pgStaffKPI,nop:pgStaffSubmit,sanpham:pgResearch,media:pgMedia,didon:()=>`<div class="sec-h"><div><h2>Đi đơn</h2><p>Đơn cần xử lý của ${S.my?.role==="seller"?"các shop bạn phụ trách":"công ty"} – không hiện số tiền.</p></div></div>`+(typeof opsPanel==="function"?opsPanel():"")+ffPanel()}[S.tab]||pgTasks)();
     const drop=$("#drop");if(drop){drop.ondragover=e=>{e.preventDefault();drop.classList.add("over")};drop.ondragleave=()=>drop.classList.remove("over");drop.ondrop=e=>{e.preventDefault();drop.classList.remove("over");handleFile(e.dataTransfer.files[0])}}
     return}
   renderFilters();const AUTO_TABS=["media","tongquan","canhbao","dondrop","banhang","sanpham","chiphi","dongtien","caidat"];$(".filters").hidden=AUTO_TABS.includes(S.tab)||!oldHas();
-  const pg={canhbao:()=>pgAlerts(),tongquan:()=>pgAutoOverview()+oldBox(pgOverview(),"Báo cáo từ file TikTok"),banhang:()=>pgPodOrders()+`<details class="panel" style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Sản lượng & phí theo bảng Lark FULLFILLMENT CỐC <span class="small muted">(bấm để mở)</span></summary><div style="margin-top:10px">${podPanel()}</div></details>`+oldBox(pgSales(),"Nhập file đơn TikTok"),dondrop:pgDrop,kho:()=>(isFF()?prodAutoPanel()+podProfitPanel()+oldBox(pgStock(),"Sản phẩm nhập tay"):pgStock()),sanpham:pgResearch,media:pgMedia,fulfill:()=>ffPanel()+hubPerf()+ffAutoPanel()+oldBox(pgFulfill(),"Đối tác, ví, sự cố nhập tay"),nhaphang:pgPurch,caidat:()=>`<div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 8px">Nguồn dữ liệu – phần nào tự động, phần nào chưa</h3>${ovSources()}</div>
+  const pg={canhbao:()=>pgAlerts(),tongquan:()=>pgAutoOverview()+oldBox(pgOverview(),"Báo cáo từ file TikTok"),banhang:()=>pgPodOrders()+`<details class="panel" style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Sản lượng & phí theo bảng Lark FULLFILLMENT CỐC <span class="small muted">(bấm để mở)</span></summary><div style="margin-top:10px">${podPanel()}</div></details>`+oldBox(pgSales(),"Nhập file đơn TikTok"),dondrop:pgDrop,kho:()=>(isFF()?prodAutoPanel()+podProfitPanel()+oldBox(pgStock(),"Sản phẩm nhập tay"):pgStock()),sanpham:pgResearch,media:pgMedia,fulfill:()=>(typeof opsPanel==="function"?opsPanel():"")+ffPanel()+hubPerf()+ffAutoPanel()+oldBox(pgFulfill(),"Đối tác, ví, sự cố nhập tay"),nhaphang:pgPurch,caidat:()=>`<div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 8px">Nguồn dữ liệu – phần nào tự động, phần nào chưa</h3>${ovSources()}</div>
     <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 6px">Gọn giao diện</h3>
       <p class="small">${(()=>{const h=TABS.filter(([k])=>tabEmpty(k));return h.length?`Trang đang ẩn vì chưa có dữ liệu: ${h.map(([k,l])=>`<a href="#${k}">${esc(l)}</a>`).join(" · ")}. Khi có dữ liệu (thêm nhân sự, chấm công, tài nguyên) trang sẽ tự hiện lại.`:"Không có trang nào đang ẩn."})()}</p>
       <p class="small">Phần nhập tay cũ (nhập file TikTok, chi phí/shop/đối tác nhập tay, thanh lọc kỳ cũ) ${oldHas()&&!S.showOld?"đang hiện vì còn dữ liệu cũ.":S.showOld?"đang bật hiện.":"đang ẩn vì không dùng – số liệu đã tự động."}</p>
@@ -4306,6 +4363,7 @@ async function publish(){if(pubBusy){schedulePublish();return}pubBusy=true;
       if(["media","seller","manager"].includes(s.role))my.videos=(D.videos||[]).filter(x=>x.staffId===s.id).sort((a,b)=>String(b.made||"").localeCompare(String(a.made||""))).slice(0,150).map(x=>{const{_e,_inbox,_mine,_by,...r}=x;return JSON.parse(JSON.stringify(r))});
       my.perm={san:permOf(s,"san"),don:permOf(s,"don")};
       {const f=ffForStaff(s,S.myDocs[s.uid]?.ff);if(f)my.ff=f}
+      if(typeof opsForStaff==="function"&&(my.perm.don||["seller","manager"].includes(s.role))){const u=opsForStaff(s);if(u)my.urg=u;else if(S.myDocs[s.uid]?.urg)my.urg=S.myDocs[s.uid].urg}
       if(my.perm.san){my.research=(D.research||[]).map(x=>{const{_e,_inbox,_mine,...r}=x;return JSON.parse(JSON.stringify(r))});my.rsCfg=Object.fromEntries(Object.keys(RS_DEF).map(k=>[k,(S.rsCfgDoc||{})[k]??RS_DEF[k]]))}
       if(stable(my)!==stable(S.myDocs[s.uid]||{}))await S.db.doc("my/"+s.uid).set(my)}}
   catch(e){}finally{pubBusy=false}}
