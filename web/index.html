@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.09d", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.09e", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -1791,8 +1791,8 @@ function pgResearch(){
   if(!S.staff&&!S.rsSub&&S.db){S.rsSub=1;S.db.doc("settings/research").onSnapshot(s=>{S.rsCfgDoc=s.exists?s.data():null;render()},()=>{})}
   if(S.rsView==="today"&&typeof tdView==="function")return tdView();
   if(S.rsView==="drop")return dropView();
-  if(S.rsView==="win"&&!S.staff&&typeof winView==="function")return winView();
-  if(S.rsView==="topic"&&!S.staff&&typeof tpView==="function")return tpView();
+  if(S.rsView==="win"&&typeof winView==="function")return winView();
+  if(S.rsView==="topic"&&typeof tpView==="function")return tpView();
   if(S.rsView!=="track")return rsDayView();
   const cfg=rsCfg(),all=(V().research||[]).filter(x=>x.source!=="auto"||(x.status&&x.status!=="watch")||x.ownerId||x.pinned).map(x=>({...x,_e:rsEval(x,cfg)})),F=S.rf,q=F.q.trim().toLowerCase();
   const cnt=k=>all.filter(x=>x._e.tag===k&&x.status!=="skip").length;
@@ -2025,7 +2025,7 @@ const rsViewTabs=()=>{const v=S.rsView,grp=v==="today"?"today":["day","track"].i
   const b=(id,l,on)=>`<button class="btn sm ${on?"pri":"ghost"}" data-act="rsView" data-id="${id}">${l}</button>`;
   const sub=grp==="sug"?`<div class="seg" style="margin-top:6px">${b("day","Theo ngày",v==="day")}${b("track","Đang theo dõi",v==="track")}</div>`
     :grp==="ana"?`<div class="seg" style="margin-top:6px">${b("topic","📈 Chủ đề",v==="topic")}<button class="btn sm ${v==="win"&&S.win?.tab!=="idea"?"pri":"ghost"}" data-act="rsWin" data-id="rank">🏆 Mẫu đã bán</button><button class="btn sm ${v==="win"&&S.win?.tab==="idea"?"pri":"ghost"}" data-act="rsWin" data-id="idea">💡 Mẫu mới đang thử</button></div>`:"";
-  return`<div style="margin-bottom:10px"><div class="seg">${b("today","✅ Việc hôm nay",grp==="today")}${b("day","🔎 Gợi ý sản phẩm",grp==="sug")}${b("drop","🚚 Hàng Drop",grp==="drop")}${S.staff?"":b("topic","📊 Phân tích",grp==="ana")}</div>${sub}</div>`};
+  return`<div style="margin-bottom:10px"><div class="seg">${b("today","✅ Việc hôm nay",grp==="today")}${b("day","🔎 Gợi ý sản phẩm",grp==="sug")}${b("drop","🚚 Hàng Drop",grp==="drop")}${b("topic","📊 Phân tích",grp==="ana")}</div>${sub}</div>`};
 function rdDayLabel(d){const t=today();return d===t?"Hôm nay":d===addDays(t,-1)?"Hôm qua":fmtD(d).slice(0,5)}
 function rdCard(x,tracked){const tt=String(x.name).replace(/^\[Hot đa sàn\]\s*/,""),nm=rsUrl(x.link)?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(tt)} ↗</a>`:esc(tt);
   const pic=rsUrl(x.img)?`<a href="${esc(rsUrl(x.link)?x.link:x.img)}" target="_blank" rel="noopener" class="rs-pic"><img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('rs-nopic');this.remove()"></a>`:`<span class="rs-pic rs-nopic"></span>`;
@@ -4019,7 +4019,8 @@ function winRows(){const out=[],td=today(),from=S.win.per==="all"?"2000-01-01":a
   if(S.win.src!=="drop"){try{(poRowsAll()||[]).forEach(r=>{if(r.bad||!r.date||r.date<from)return;out.push({src:"POD",date:r.date,prod:r.prod||"",shop:r.shop||"",rev:+r.rev||0,cost:+r.cost||0})})}catch(e){}}
   if(S.win.src!=="pod"){(S.ds?.rows||[]).forEach(r=>{if(r.bad||!r.date||r.date<from||/cancel|refund|hủy|huỷ/i.test(r.status||""))return;out.push({src:"Drop",date:r.date,prod:r.prod||"",shop:r.shop||"",rev:+r.rev||0,cost:+r.cost||0})})}
   return out}
-function winGroups(){const td=today(),a14=addDays(td,-13),b14=addDays(td,-27),G={};
+function winGroups(){if(S.staff){if(typeof anaSub==="function")anaSub();let L=(S.rsAna?.win||[]).map(g=>({...g,m:null,rev:null}));return L}
+  const td=today(),a14=addDays(td,-13),b14=addDays(td,-27),G={};
   winRows().forEach(r=>{if(/^[A-Z0-9]{5,12}$/.test(String(r.prod).trim()))return;r.prod=winName(r.prod);const k=winKey(r.prod);if(!k)return;const g=G[k]=G[k]||{key:k,name:r.prod,src:new Set(),shops:new Set(),n:0,rev:0,cost:0,full:0,fr:0,n14:0,p14:0,last:""};
     g.n++;g.src.add(r.src);g.shops.add(r.shop);if(r.rev>0&&r.cost>0){g.full++;g.fr+=r.rev;g.cost+=r.cost}g.rev+=r.rev;if(r.date>=a14)g.n14++;else if(r.date>=b14)g.p14++;if(r.date>g.last)g.last=r.date});
   if(["all","sh"].includes(S.win.src)&&S.shDoc?.items)S.shDoc.items.forEach(x=>{const k="sh:"+(x.design||winKey(x.name));G[k]={key:winKey(x.name),name:x.name,img:x.img||"",src:new Set(["SimpleHub"]),shops:{size:x.shops||1},n:x.n||0,rev:x.rev||0,cost:0,full:0,fr:0,n14:x.n14||0,p14:x.p14||0,last:S.shDoc.to||"",sh:true}});
@@ -4035,8 +4036,8 @@ function winHint(g){const t=[];
   else if(g.p14>=3&&g.tr<=-0.5)t.push("Đang giảm – chuyển sang mẫu mới cùng ngách.");
   return t.join(" ")}
 let winBusy=false;
-async function winLoad(){if(winBusy||(S.po?.at&&S.ds?.at))return;winBusy=true;try{await Promise.all([S.po?.at?0:poLoad(true),S.ds?.at?0:dsLoad()])}catch(e){}winBusy=false;if(S.tab==="sanpham"&&S.rsView==="win")render()}
-function winView(){if(S.staff)return rsViewTabs()+`<div class="empty">Chỉ giám đốc xem được mục này.</div>`;winLoad();
+async function winLoad(){if(S.staff)return;if(winBusy||(S.po?.at&&S.ds?.at))return;winBusy=true;try{await Promise.all([S.po?.at?0:poLoad(true),S.ds?.at?0:dsLoad()])}catch(e){}winBusy=false;if(S.tab==="sanpham"&&S.rsView==="win")render()}
+function winView(){if(!S.staff)winLoad();
   const wtabs=``,_old=`<div class="actions" style="margin-bottom:10px"><div class="seg"><button class="btn sm ${S.win.tab!=="idea"?"pri":"ghost"}" data-act="winTab" data-id="rank">Xếp hạng mẫu đã bán</button><button class="btn sm ${S.win.tab==="idea"?"pri":"ghost"}" data-act="winTab" data-id="idea">💡 Mẫu mới đang thử <b>${wiList().length}</b></button></div></div>`;
   if(S.win.tab==="idea")return`${rsViewTabs()}<div class="sec-h"><div><h2>💡 Mẫu mới đang thử</h2><p>Mẫu tự thiết kế dựa trên mẫu win của mình + xu hướng Mỹ. Theo dõi từ lúc làm đến khi có đơn.</p></div></div>${wtabs}${wiView()}`;
   let L=winGroups();const types=[...new Set(L.map(g=>g.type))];if(S.win.type)L=L.filter(g=>g.type===S.win.type);
@@ -4046,7 +4047,7 @@ function winView(){if(S.staff)return rsViewTabs()+`<div class="empty">Chỉ giá
     <td>${i+1}</td><td>${g.img?`<img src="${esc(g.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:56px;height:56px;object-fit:cover;border-radius:8px;float:left;margin-right:10px">`:""}<b>${esc(g.name.replace(/….*$/,"").slice(0,70))}</b><div class="small muted">${esc(g.type)}${g.niches.length?" · "+esc(g.niches.join(", ")):""} · ${esc(g.src)} · ${g.shopN} shop</div>
       ${g.ip?`<span class="pill p-bad">Dính thương hiệu</span> `:""}${g.tr>=0.5&&g.n14>=3?`<span class="pill p-good">Đang lên</span> `:""}${g.m!=null&&g.m<0.4?`<span class="pill p-warn">Lãi &lt;40%</span>`:""}
       <div class="small" style="margin-top:4px">${winHint(g)}</div></td>
-    <td class="num">${int(g.n)}</td><td class="num">${g.n14} <span class="small muted">/ ${g.p14}</span></td><td class="num">${usd(g.rev,0)}</td><td class="num">${g.m==null?"—":pct(g.m)}</td>
+    <td class="num">${int(g.n)}</td><td class="num">${g.n14} <span class="small muted">/ ${g.p14}</span></td><td class="num">${g.rev==null?"—":usd(g.rev,0)}</td><td class="num">${g.m==null?"—":pct(g.m)}</td>
     <td><div class="actions" style="flex-wrap:wrap;gap:4px"><a class="btn sm" target="_blank" rel="noopener" href="https://www.etsy.com/search?q=${enc(g.q)}&order=most_relevant">Etsy</a><a class="btn sm" target="_blank" rel="noopener" href="https://www.amazon.com/s?k=${enc(g.q)}">Amazon</a><a class="btn sm" target="_blank" rel="noopener" href="https://www.tiktok.com/search?q=${enc(g.q)}">TikTok</a></div><div class="small muted">“${esc(g.q)}”</div></td></tr>`;
   const sum=(k)=>L.reduce((s,g)=>s+g[k],0),byType={};L.forEach(g=>{byType[g.type]=byType[g.type]||[0,0];byType[g.type][0]+=g.n;byType[g.type][1]+=g.n14});
   return`${rsViewTabs()}<div class="sec-h"><div><h2>🏆 Sản phẩm win của mình</h2><p>Xếp hạng mẫu đã bán (POD từ Cotik + giá xưởng, Drop từ bảng đơn) theo số đơn × % lãi × đà tăng 14 ngày. SimpleHub (Nova Global) là số 30 ngày gần nhất${S.shDoc?.at?`, cập nhật ${esc(String(S.shDoc.to||""))}`:""}, chưa có giá vốn nên % lãi để trống. Mỗi mẫu có kiểu + ngách và nút tìm mẫu tương tự trên Etsy/Amazon/TikTok; mẫu dính thương hiệu chỉ học kiểu + ngách. Gợi ý mỗi sáng cũng dùng 10 mẫu đầu bảng này làm “hạt giống”.</p></div></div>
@@ -4065,9 +4066,9 @@ document.addEventListener("change",e=>{const t=e.target;if(t.id==="winPer"){S.wi
    Danh sách ở settings/winIdeas; Claude thêm mẫu mới mỗi thứ Hai, giám đốc/leader đổi trạng thái tại đây.
    Số đơn của từng mẫu tự đếm từ đơn POD + Drop (Cotik) và SimpleHub theo từ khoá của mẫu. */
 const WI_ST=[["cho","Chờ làm","p-mute"],["lam","Đang thiết kế","p-warn"],["dang","Đã đăng – đang đo","p-acc"],["tot","Bán tốt – nhân thêm","p-good"],["dung","Dừng","p-bad"]];
-const wiList=()=>(S.wiDoc?.list||[]);
+const wiList=()=>S.staff?(S.rsAna?.ideas||[]):(S.wiDoc?.list||[]);
 function wiRe(kw){try{return kw?new RegExp(kw,"i"):null}catch(e){return null}}
-function wiCount(x){const re=wiRe(x.kw);if(!re)return{n:0,n7:0,sh:0};const from=x.start||addDays(today(),-30),d7=addDays(today(),-6);let n=0,n7=0;
+function wiCount(x){if(S.staff)return x._c||{n:0,n7:0,sh:0};const re=wiRe(x.kw);if(!re)return{n:0,n7:0,sh:0};const from=x.start||addDays(today(),-30),d7=addDays(today(),-6);let n=0,n7=0;
   const rows=[];try{(poRowsAll()||[]).forEach(r=>{if(!r.bad)rows.push(r)})}catch(e){}(S.ds?.rows||[]).forEach(r=>{if(!r.bad)rows.push(r)});
   rows.forEach(r=>{if(r.date>=from&&re.test(r.prod||"")){n++;if(r.date>=d7)n7++}});
   const sh=(S.shDoc?.items||[]).filter(i=>re.test(i.name||"")).reduce((s,i)=>s+(i.n14||0),0);return{n,n7,sh}}
@@ -4079,12 +4080,12 @@ function wiVerdict(x,c){if(x.st!=="dang"||!x.start)return"";const d=Math.round((
 async function wiSave(list){const doc={...(S.wiDoc||{}),list,at:Date.now()};try{await S.db.doc("settings/winIdeas").set(doc);S.wiDoc=doc;toast("Đã lưu");render()}catch(e){toast("Không lưu được, thử lại.")}}
 function wiView(){const L=wiList(),f=S.win.wst||"";const cnt=k=>L.filter(x=>(x.st||"cho")===k).length;
   const rows=L.map((x,i)=>({x,i,c:wiCount(x)})).filter(o=>!f||(o.x.st||"cho")===f);
-  const les=(S.wiDoc?.lessons||[]).slice(0,5);
+  const les=((S.staff?S.rsAna:S.wiDoc)?.lessons||[]).slice(0,5);
   return`${les.length?`<div class="panel" style="margin-bottom:12px"><b>📒 Sổ học của seller Claude</b><div class="small muted" style="margin-bottom:6px">Mỗi sáng rút ra 1 điều từ số bán hôm qua để mẫu sau tốt hơn.</div>${les.map(l=>`<div style="margin:4px 0"><span class="small muted">${esc(fmtD(l.d||""))}</span> · ${esc(l.text||"")}</div>`).join("")}</div>`:""}<div class="panel"><div class="small muted" style="margin-bottom:10px">Mỗi sáng Claude (vai seller) thêm 1–2 mẫu, thứ Hai thêm 5 mẫu – nghiên cứu số bán (Cotik + SimpleHub) và xu hướng Mỹ rồi thêm mẫu mới vào đây${S.wiDoc?.at?` · cập nhật ${esc(fmtD(ymd(new Date(S.wiDoc.at))))}`:""}. Quy tắc: đăng xong đo 7 ngày – từ 10 đơn thì nhân biến thể, dưới 3 đơn thì dừng. Số đơn đếm theo từ khoá trong tên sản phẩm, nên đặt tên đúng từ khoá khi đăng.</div>
   <div class="chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"><button class="chip ${!f?"on":""}" data-act="wiSt" data-id="">Tất cả <b>${L.length}</b></button>${WI_ST.map(([k,l])=>`<button class="chip ${f===k?"on":""}" data-act="wiSt" data-id="${k}">${l} <b>${cnt(k)}</b></button>`).join("")}</div>
   ${!rows.length?`<div class="empty" style="padding:20px">Chưa có mẫu nào${f?" ở trạng thái này":""}.</div>`:`<div class="scroll"><table class="tbl"><thead><tr><th>Mẫu</th><th>Trạng thái · người làm</th><th class="num">Đơn Cotik<br><span class="small muted">từ ngày đăng / 7 ngày</span></th><th class="num">SimpleHub<br><span class="small muted">14 ngày</span></th><th>Câu lệnh AI</th></tr></thead><tbody>
   ${rows.map(({x,i,c})=>`<tr><td style="min-width:260px"><b>${esc(x.t)}</b><div class="small muted">${esc(x.k||"")}${x.when?" · "+esc(x.when):""}${x.wk?" · tuần "+esc(x.wk):""}</div><div class="small" style="margin-top:4px">${esc(x.why||"")}</div>${wiVerdict(x,c)}</td>
-    <td style="min-width:190px"><select class="inp" data-wi="st" data-i="${i}">${WI_ST.map(([k,l])=>`<option value="${k}" ${(x.st||"cho")===k?"selected":""}>${l}</option>`).join("")}</select>
+    <td style="min-width:190px"><select class="inp" data-wi="st" data-i="${i}" ${S.staff?"disabled":""}>${WI_ST.map(([k,l])=>`<option value="${k}" ${(x.st||"cho")===k?"selected":""}>${l}</option>`).join("")}</select>
     <input class="inp" data-wi="who" data-i="${i}" placeholder="Seller phụ trách" value="${esc(x.who||"")}" style="margin-top:6px">
     <label class="small muted" style="display:block;margin-top:6px">Ngày đăng <input type="date" class="inp" data-wi="start" data-i="${i}" value="${esc(x.start||"")}"></label></td>
     <td class="num"><b>${c.n}</b> / ${c.n7}</td><td class="num">${c.sh||"—"}</td>
@@ -4105,7 +4106,8 @@ document.addEventListener("change",e=>{const t=e.target,k=t.dataset?.wi;if(!k||S
    Trạng thái: Mới nổi / Đang tăng (≥+15%) / Đi ngang / Đang giảm (≤−10%); nhóm: Cơ hội, Bão hoà, Suy giảm. */
 S.tp={type:"",grp:"",q:"",open:""};
 const TP_GROWTH=0.15,TP_DROP=-0.10;
-function tpData(){const td=today(),a14=addDays(td,-13),b14=addDays(td,-27),T={};
+function tpData(){if(S.staff){anaSub();return(S.rsAna?.topics||[]).map(g=>({...g,designs:{size:g.dN},shops:{size:g.sN},top:Object.fromEntries((g.top||[]).map((x,i)=>[i,x])),etsy:g.etsy||[]}))}
+  const td=today(),a14=addDays(td,-13),b14=addDays(td,-27),T={};
   const key=(n,t)=>n+"|"+t;const get=(n,t)=>T[key(n,t)]=T[key(n,t)]||{niche:n,type:t,n14:0,p14:0,n30:0,designs:new Set(),shops:new Set(),top:{},etsy:[],news:0};
   const add=(name,o)=>{const t=winType(name);const ns=winNiches(name);(ns.length?ns:["Chung"]).forEach(n=>{const g=get(n,t);g.n14+=o.n14||0;g.p14+=o.p14||0;g.n30+=o.n||0;g.designs.add(o.d||winKey(name));(o.shops||[]).forEach(s=>g.shops.add(s));
     const k=o.d||winKey(name);const x=g.top[k]=g.top[k]||{name,img:o.img||"",n14:0,n:0,src:o.src};x.n14+=o.n14||0;x.n+=o.n||0;if(!x.img&&o.img)x.img=o.img})};
@@ -4130,15 +4132,14 @@ function tpData(){const td=today(),a14=addDays(td,-13),b14=addDays(td,-27),T={};
   return L.sort((a,b)=>b.score-a.score)}
 const TP_ST={new:["Mới nổi","p-acc"],up:["Đang tăng","p-good"],flat:["Đi ngang","p-mute"],down:["Đang giảm","p-bad"]};
 const TP_GRP={cohoi:["💎 Cơ hội","p-good"],baohoa:["🧱 Bão hoà","p-warn"],suy:["📉 Suy giảm","p-bad"]};
-function tpView(){if(S.staff)return rsViewTabs()+`<div class="empty">Chỉ giám đốc xem được mục này.</div>`;
-  if(typeof winLoad==="function")winLoad();
+function tpView(){if(!S.staff){if(typeof winLoad==="function")winLoad();setTimeout(()=>typeof anaPublish==="function"&&anaPublish(),1500)}
   let L=tpData();const all=L.length,types=[...new Set(L.map(g=>g.type))];
   if(S.tp.type)L=L.filter(g=>g.type===S.tp.type);if(S.tp.grp)L=L.filter(g=>S.tp.grp===g.st||S.tp.grp===g.grp);
   if(S.tp.q){const q=S.tp.q.toLowerCase();L=L.filter(g=>(g.niche+" "+g.type+" "+Object.values(g.top).map(x=>x.name).join(" ")).toLowerCase().includes(q))}
   const box=(lb,v)=>`<div style="text-align:center;min-width:44px"><div class="small muted" style="font-size:11px">${lb}</div><div style="font-weight:700;background:var(--panel2,#f1f3f7);border-radius:6px;padding:2px 6px">${v==null?"—":v}</div></div>`;
   const detail=g=>{const tops=Object.values(g.top).sort((a,b)=>b.n14-a.n14||b.n-a.n).slice(0,6),et=g.etsy.slice(0,4);
     return`<tr><td colspan="8" style="background:var(--panel2,#f7f8fa)"><div class="small" style="margin-bottom:6px"><b>Mẫu đang bán của chủ đề này</b> (đơn 14 ngày / 30 ngày) – học kiểu + ngách, mẫu dính thương hiệu thì tự vẽ lại:</div>
-      <div style="display:flex;flex-wrap:wrap;gap:10px">${tops.map(x=>`<div style="width:170px">${x.img?`<img src="${esc(x.img)}" referrerpolicy="no-referrer" loading="lazy" style="width:170px;height:120px;object-fit:cover;border-radius:8px">`:""}<div class="small"><b>${esc(String(x.name).slice(0,60))}</b></div><div class="small muted">${x.n14} / ${x.n} đơn · ${esc(x.src||"")}${typeof poIP==="function"&&poIP(x.name)?' · <span class="pill p-bad">thương hiệu</span>':""}</div></div>`).join("")}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px">${tops.map(x=>`<div style="width:170px">${x.img?`<img src="${esc(x.img)}" referrerpolicy="no-referrer" loading="lazy" style="width:170px;height:120px;object-fit:cover;border-radius:8px">`:""}<div class="small"><b>${esc(String(x.name).slice(0,60))}</b></div><div class="small muted">${x.n14} / ${x.n} đơn · ${esc(x.src||"")}${(x.ip||typeof poIP==="function"&&poIP(x.name))?' · <span class="pill p-bad">thương hiệu</span>':""}</div></div>`).join("")}</div>
       ${et.length?`<div class="small" style="margin:10px 0 6px"><b>Mẫu tương tự đang bán tốt trên Etsy (7 ngày qua)</b></div><div style="display:flex;flex-wrap:wrap;gap:10px">${et.map(x=>`<a href="${esc(x.link)}" target="_blank" rel="noopener" style="width:170px;text-decoration:none;color:inherit">${x.img?`<img src="${esc(x.img)}" loading="lazy" style="width:170px;height:120px;object-fit:cover;border-radius:8px">`:""}<div class="small">${esc(String(x.name).replace(/^\[[^\]]+\]\s*/,"").slice(0,60))}</div><div class="small muted">${x.price||""}${x.bought24?` · ${x.bought24} mua 24h`:""}${x.carts?` · ${x.carts} giỏ`:""}</div></a>`).join("")}</div>`:""}
       <div class="actions" style="margin-top:8px">${(()=>{const q=[(typeof WIN_EN!=="undefined"&&WIN_EN[g.niche])||"",(typeof WIN_TEN!=="undefined"&&WIN_TEN[g.type])||""].filter(Boolean).join(" ")||g.niche;const e=encodeURIComponent(q);return`<a class="btn sm" target="_blank" rel="noopener" href="https://www.etsy.com/search?q=${e}">Etsy “${esc(q)}”</a><a class="btn sm" target="_blank" rel="noopener" href="https://www.tiktok.com/search?q=${e}">TikTok</a><a class="btn sm" target="_blank" rel="noopener" href="https://www.amazon.com/s?k=${e}">Amazon</a>`})()}</div></td></tr>`};
   const row=g=>`<tr data-act="tpOpen" data-id="${esc(g.niche+"|"+g.type)}" style="cursor:pointer"><td><b>${esc(g.niche)}</b><div class="small muted">${esc(g.type)} · US</div></td>
@@ -4154,7 +4155,7 @@ function tpView(){if(S.staff)return rsViewTabs()+`<div class="empty">Chỉ giám
     <input class="inp" id="tpQ" placeholder="Tìm chủ đề hoặc sản phẩm (Enter)" value="${esc(S.tp.q)}" style="max-width:260px"></div>
     ${!all?`<div class="empty" style="padding:20px">Đang đọc đơn POD/Drop và SimpleHub…</div>`:!L.length?`<div class="empty" style="padding:20px">Không có chủ đề khớp bộ lọc.</div>`:`
     <div class="scroll"><table class="tbl"><thead><tr><th>Chủ đề</th><th>Trạng thái</th><th>Chỉ số (0–100)</th><th class="num">Tăng trưởng</th><th class="num">Đơn 14 ngày / trước</th><th class="num">Mẫu</th><th class="num">Shop</th><th class="num">Mẫu Etsy tốt</th></tr></thead><tbody>${L.slice(0,60).map(row).join("")}</tbody></table></div>`}
-    <p class="hint">Đơn SimpleHub cập nhật 3 ngày/lần${S.shDoc?.to?` (gần nhất ${esc(fmtD(String(S.shDoc.to).slice(0,10)))})`:""}; đơn Cotik cập nhật mỗi sáng. Ngưỡng: tăng ≥ +15%, giảm ≤ −10% (giống cách Nova đo). Chủ đề cần ≥3 đơn trong 30 ngày mới hiện.</p></div>`}
+    <p class="hint">${S.staff&&S.rsAna?.at?`Bản phân tích cập nhật ${esc(fmtD(ymd(new Date(S.rsAna.at))))}. `:""}Đơn SimpleHub cập nhật 3 ngày/lần${(S.shDoc?.to||S.rsAna?.shTo)?` (gần nhất ${esc(fmtD(String(S.shDoc?.to||S.rsAna?.shTo).slice(0,10)))})`:""}; đơn Cotik cập nhật mỗi sáng. Ngưỡng: tăng ≥ +15%, giảm ≤ −10% (giống cách Nova đo). Chủ đề cần ≥3 đơn trong 30 ngày mới hiện.</p></div>`}
 Object.assign(ACT,{tpGrp:v=>{S.tp.grp=v;render()},tpOpen:v=>{S.tp.open=S.tp.open===v?"":v;render()}});
 document.addEventListener("change",e=>{if(e.target.id==="tpType"){S.tp.type=e.target.value;render()}});
 document.addEventListener("keydown",e=>{if(e.target.id==="tpQ"&&e.key==="Enter"){S.tp.q=e.target.value.trim();render()}});
@@ -4164,7 +4165,19 @@ document.addEventListener("keydown",e=>{if(e.target.id==="tpQ"&&e.key==="Enter")
 /* 33 – ✅ VIỆC HÔM NAY (giám đốc yêu cầu 09/12/2026: "tối ưu lại, làm để nhân viên dễ dùng hơn, thấy khá nhiều mục").
    Một trang duy nhất cho seller mở mỗi sáng: 4 khối, mỗi khối tối đa 5–6 thẻ, thẻ nào cũng có "làm gì".
    Giám đốc thấy số liệu đầy đủ; nhân viên đọc bản tóm tắt ref/research do web giám đốc tự đăng (không có số đơn/SimpleHub). */
-S.rsPub=null;let rsPubSub=false,rsPubLast="";
+S.rsPub=null;S.rsAna=null;let rsPubSub=false,rsPubLast="",rsAnaLast="";
+/* Phân tích mở cho seller (giám đốc yêu cầu 09/12/2026 "phần phân tích mở ra cho seller luôn"): web giám đốc đăng bản phân tích vào ref/analysis
+   (chủ đề, mẫu đã bán theo SỐ ĐƠN, mẫu mới đang thử). KHÔNG đăng doanh thu, % lãi, giá vốn. */
+function anaPublish(){if(S.staff||S.demo||!S.db||typeof tpData!=="function")return;let a;try{
+  const tops=tpData().slice(0,80).map(g=>({niche:g.niche,type:g.type,st:g.st,grp:g.grp,why:g.why,da:g.da,cau:g.cau,ct:g.ct,cy:g.cy,growth:g.growth,n14:g.n14,p14:g.p14,dN:g.designs.size,sN:g.shops.size,
+    top:Object.values(g.top).sort((a,b)=>b.n14-a.n14||b.n-a.n).slice(0,6).map(x=>({name:String(x.name).slice(0,120),img:x.img||"",n14:x.n14,n:x.n,src:x.src||""})),
+    etsy:g.etsy.slice(0,4).map(x=>({name:String(x.name).slice(0,120),link:x.link,img:x.img||"",price:x.price||"",bought24:x.bought24||0,carts:x.carts||0}))}));
+  const sw=[S.win.per,S.win.src];S.win.per="60";S.win.src="all";let W=[];try{W=winGroups().slice(0,60)}catch(e){}S.win.per=sw[0];S.win.src=sw[1];
+  const win=W.map(g=>({key:g.key,name:String(g.name).slice(0,140),img:g.img||"",type:g.type,niches:g.niches,src:g.src,shopN:g.shopN,n:g.n,n14:g.n14,p14:g.p14,tr:g.tr,q:g.q,ip:!!g.ip,score:g.score,last:g.last||""}));
+  const ideas=(S.wiDoc?.list||[]).map(x=>{let c={n:0,n7:0,sh:0};try{c=wiCount(x)}catch(e){}return{...x,_c:c}});
+  a={topics:tops,win,ideas,lessons:(S.wiDoc?.lessons||[]).slice(0,10),shTo:S.shDoc?.to||""}}catch(e){return}
+  const s=JSON.stringify(a);if(s===rsAnaLast||!a.topics.length)return;rsAnaLast=s;S.db.doc("ref/analysis").set({...a,at:Date.now()}).catch(()=>{})}
+function anaSub(){if(S.staff&&!S._anaSub&&S.db){S._anaSub=1;S.db.doc("ref/analysis").onSnapshot(s=>{S.rsAna=s.exists?s.data():null;if(S.tab==="sanpham")render()},()=>{})}}
 function tdTopics(){if(!S.staff&&typeof tpData==="function"){try{return tpData().filter(g=>g.grp==="cohoi"||g.st==="new").slice(0,6).map(tdTopicPub)}catch(e){return[]}}return S.rsPub?.topics||[]}
 function tdTopicPub(g){const top=Object.values(g.top).sort((a,b)=>b.n14-a.n14);const im=(g.etsy.find(x=>x.img)||{}).img||(top.find(x=>x.img)||{}).img||"";
   const q=[(typeof WIN_EN!=="undefined"&&WIN_EN[g.niche])||"",(typeof WIN_TEN!=="undefined"&&WIN_TEN[g.type])||""].filter(Boolean).join(" ")||g.niche;
@@ -4177,7 +4190,7 @@ function tdPublish(){if(S.staff||S.demo||!S.db)return;let pub;try{pub={topics:td
     etsy:tdEtsy().map(x=>({name:x.name,price:x.price||"",link:x.link,img:x.img||"",carts:x.carts||0,bought24:x.bought24||0,mine:x.mine||"",category:x.category||"",note:x.note||""}))}}catch(e){return}
   const s=JSON.stringify(pub);if(s===rsPubLast||!pub.topics.length&&!pub.etsy.length)return;rsPubLast=s;S.db.doc("ref/research").set({...pub,at:Date.now()}).catch(()=>{})}
 function tdView(){if(S.staff&&!rsPubSub&&S.db){rsPubSub=true;S.db.doc("ref/research").onSnapshot(s=>{S.rsPub=s.exists?s.data():null;if(S.tab==="sanpham")render()},()=>{})}
-  if(!S.staff){if(typeof winLoad==="function")winLoad();setTimeout(tdPublish,1500)}
+  if(!S.staff){if(typeof winLoad==="function")winLoad();setTimeout(()=>{tdPublish();anaPublish()},1500)}else anaSub();
   rdLoad(false);
   const me=S.staff?(V().staff||[]).find(s=>s.uid===S.uid)?.name||"":"";const T=tdTopics(),I=tdIdeas(),N=tdNews(),E=tdEtsy();
   const card=(img,body)=>`<div class="panel" style="padding:10px;margin:0;display:flex;gap:10px;align-items:flex-start">${img?`<img src="${esc(img)}" loading="lazy" referrerpolicy="no-referrer" style="width:84px;height:84px;object-fit:cover;border-radius:8px;flex:none">`:""}<div style="min-width:0;flex:1">${body}</div></div>`;
