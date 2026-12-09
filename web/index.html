@@ -4133,7 +4133,7 @@ function tpView(){if(S.staff)return rsViewTabs()+`<div class="empty">Chỉ giám
   let L=tpData();const all=L.length,types=[...new Set(L.map(g=>g.type))];
   if(S.tp.type)L=L.filter(g=>g.type===S.tp.type);if(S.tp.grp)L=L.filter(g=>S.tp.grp===g.st||S.tp.grp===g.grp);
   if(S.tp.q){const q=S.tp.q.toLowerCase();L=L.filter(g=>(g.niche+" "+g.type+" "+Object.values(g.top).map(x=>x.name).join(" ")).toLowerCase().includes(q))}
-  const cnt=k=>tpData.cache?0:0;const box=(lb,v)=>`<div style="text-align:center;min-width:44px"><div class="small muted" style="font-size:11px">${lb}</div><div style="font-weight:700;background:var(--panel2,#f1f3f7);border-radius:6px;padding:2px 6px">${v==null?"—":v}</div></div>`;
+  const box=(lb,v)=>`<div style="text-align:center;min-width:44px"><div class="small muted" style="font-size:11px">${lb}</div><div style="font-weight:700;background:var(--panel2,#f1f3f7);border-radius:6px;padding:2px 6px">${v==null?"—":v}</div></div>`;
   const detail=g=>{const tops=Object.values(g.top).sort((a,b)=>b.n14-a.n14||b.n-a.n).slice(0,6),et=g.etsy.slice(0,4);
     return`<tr><td colspan="8" style="background:var(--panel2,#f7f8fa)"><div class="small" style="margin-bottom:6px"><b>Mẫu đang bán của chủ đề này</b> (đơn 14 ngày / 30 ngày) – học kiểu + ngách, mẫu dính thương hiệu thì tự vẽ lại:</div>
       <div style="display:flex;flex-wrap:wrap;gap:10px">${tops.map(x=>`<div style="width:170px">${x.img?`<img src="${esc(x.img)}" referrerpolicy="no-referrer" loading="lazy" style="width:170px;height:120px;object-fit:cover;border-radius:8px">`:""}<div class="small"><b>${esc(String(x.name).slice(0,60))}</b></div><div class="small muted">${x.n14} / ${x.n} đơn · ${esc(x.src||"")}${typeof poIP==="function"&&poIP(x.name)?' · <span class="pill p-bad">thương hiệu</span>':""}</div></div>`).join("")}</div>
@@ -4142,9 +4142,9 @@ function tpView(){if(S.staff)return rsViewTabs()+`<div class="empty">Chỉ giám
   const row=g=>`<tr data-act="tpOpen" data-id="${esc(g.niche+"|"+g.type)}" style="cursor:pointer"><td><b>${esc(g.niche)}</b><div class="small muted">${esc(g.type)} · US</div></td>
     <td style="min-width:220px"><span class="pill ${TP_ST[g.st][1]}">${TP_ST[g.st][0]}</span>${g.grp?` <span class="pill ${TP_GRP[g.grp][1]}">${TP_GRP[g.grp][0]}</span>`:""}<div class="small muted" style="margin-top:3px">${esc(g.why)}</div></td>
     <td><div style="display:flex;gap:4px">${box("Chú ý",g.cy)}${box("Đà",g.da)}${box("Cầu",g.cau)}${box("C.tranh",g.ct)}</div></td>
-    <td class="num">${g.p14||g.n14?((g.growth>=9?"mới":((g.growth>=0?"+":"")+Math.round(g.growth*100)+"%"))):"—"}</td><td class="num">${g.n14}<span class="small muted"> / ${g.p14}</span></td>
+    <td class="num">${g.p14||g.n14?((!g.p14?"mới":((g.growth>=0?"+":"")+Math.round(g.growth*100)+"%"))):"—"}</td><td class="num">${g.n14}<span class="small muted"> / ${g.p14}</span></td>
     <td class="num">${g.designs.size}</td><td class="num">${g.shops.size}</td><td class="num">${g.etsy.length||"—"}</td></tr>${S.tp.open===g.niche+"|"+g.type?detail(g):""}`;
-  const cg=k=>tpData.last=0;const stc=k=>L.length;
+  
   return`${rsViewTabs()}<div class="sec-h"><div><h2>📈 Chủ đề đang theo dõi</h2><p>Mỗi chủ đề = ngách × kiểu hàng. Chỉ số 0–100 là thứ hạng so với các chủ đề khác (không phải %). <b>Cầu</b> = đơn 14 ngày (đơn thật Cotik + SimpleHub), <b>Đà</b> = tăng/giảm so với 14 ngày trước, <b>C.tranh</b> = số mẫu + shop đang bán, <b>Chú ý</b> = tin hot + mẫu Etsy có người mua. <b>💎 Cơ hội</b> = Đà cao, cạnh tranh vừa; <b>🧱 Bão hoà</b> = đông mẫu mà không còn tăng. Bấm 1 dòng để xem mẫu đang bán + mẫu Etsy.</p></div></div>
   <div class="panel"><div class="actions" style="flex-wrap:wrap;margin-bottom:10px">
     <select class="inp" id="tpType" style="width:auto"><option value="">Tất cả loại hàng</option>${types.map(t=>`<option ${S.tp.type===t?"selected":""}>${esc(t)}</option>`).join("")}</select>
