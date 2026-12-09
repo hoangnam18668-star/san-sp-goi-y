@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.09a", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.09b", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -1296,22 +1296,27 @@ function kpiModal(staffId){const D=V(),s=D.staff.find(x=>x.id===staffId);if(!s)r
    Luật (mặc định, chỉnh ở SAPA): mỗi tháng 12/2026, 01/2027, 02/2027 seller phải đạt ≥100% mục tiêu KPI của mình
    (lợi nhuận sau phí ≥ mốc cấp mục tiêu VÀ biên lợi nhuận > ngưỡng KPI). Đạt cả 3 tháng = được đi Sa Pa. */
 const SAPA={months:["2026-12","2027-01","2027-02"],title:"Thi đua đi Sa Pa",trip:"đầu tháng 3/2027"};
-function sapaEval(s,ctx){const ms=SAPA.months.map(m=>{if(m>curMonth())return{m,st:"future",pct:null};const e=sellerEval(s,m,ctx);
-    if(e.st===SST.nodata)return{m,st:m<curMonth()?"fail":"run",pct:0,e,why:e.why};
-    const pct=e.T?e.profit/e.T:0,ok=e.okM&&e.profit>=e.T,cur=m===curMonth(),projPct=e.T?(e.proj||0)/e.T:0;
-    return{m,e,pct,projPct,ok,st:ok?"ok":cur?(e.okM&&projPct>=1?"run":"risk"):"fail"}});
+/* Số liệu lấy từ đơn Cotik POD (doanh thu Earn − giá vốn xưởng), gán seller theo shop (bảng POD hằng tháng). */
+function sapaMonth(s,m){const key=String(s.name||"").trim().split(/\s+/).pop().toLowerCase(),from=m+"-01",to=[monthEnd(m),today()].sort()[0];
+  let rev=0,cost=0,n=0,wait=0;try{(poRowsAll()||[]).forEach(r=>{if(r.bad||r.date<from||r.date>to)return;const sel=String(poSellerOf(r.shop)||"").trim().split(/\s+/).pop().toLowerCase();if(sel!==key)return;n++;if(r.rev>0&&r.cost>0){rev+=r.rev;cost+=r.cost}else wait++})}catch(e){}
+  const T=SELLER_TIERS[Math.min(SELLER_TIERS.length-1,Math.max(1,+s.sellerTarget||1))][0],minM=(+ST().sellerMargin||40)/100,profit=rev-cost,margin=rev?profit/rev:0,okM=margin>minM;
+  const cur=m===curMonth(),f=cur?monthFrac(m):1,proj=cur&&f>0?profit/f:profit;return{T,minM,profit,margin,okM,proj,n,wait,gmv:rev}}
+function sapaEval(s){const ms=SAPA.months.map(m=>{if(m>curMonth())return{m,st:"future",pct:null};const e=sapaMonth(s,m);
+    if(!e.n)return{m,st:m<curMonth()?"fail":"run",pct:0,e:null,why:"Chưa có đơn POD gán cho seller này"};
+    const pct=e.T?e.profit/e.T:0,ok=e.okM&&e.profit>=e.T,cur=m===curMonth(),projPct=e.T?e.proj/e.T:0;
+    return{m,e,pct,projPct,ok,st:ok?(cur?"okrun":"ok"):cur?(e.okM&&projPct>=1?"run":"risk"):"fail"}});
   const fail=ms.some(x=>x.st==="fail"),done=ms.every(x=>x.st==="ok");
   return{s,ms,st:done?"win":fail?"out":ms.some(x=>x.st==="risk")?"risk":"keep"}}
 function sapaPanel(){if(S.staff)return"";const today_=today();if(today_>SAPA.months[2]+"-31")return"";
   const list=V().staff.filter(s=>s.role==="seller"&&s.status!=="off");if(!list.length)return"";
-  const ctx={c:{}};const ev=list.map(s=>sapaEval(s,ctx));const ord={win:0,keep:1,risk:2,out:3};ev.sort((a,b)=>ord[a.st]-ord[b.st]||((b.ms.find(x=>x.m===curMonth())?.pct||0)-(a.ms.find(x=>x.m===curMonth())?.pct||0)));
+  if(!S.po?.at&&typeof poLoad==="function")setTimeout(()=>poLoad().then(()=>{if(S.tab==="kpi")render()}),0);const ev=list.map(s=>sapaEval(s));const ord={win:0,keep:1,risk:2,out:3};ev.sort((a,b)=>ord[a.st]-ord[b.st]||((b.ms.find(x=>x.m===curMonth())?.pct||0)-(a.ms.find(x=>x.m===curMonth())?.pct||0)));
   const TAG={win:["🎉 Chắc suất Sa Pa","p-good"],keep:["🏔️ Đang giữ vé","p-acc"],risk:["⚠️ Nguy cơ trượt","p-warn"],out:["Đã trượt","p-bad"]};
-  const cell=x=>{if(x.st==="future")return`<td class="small muted">chưa tới</td>`;const e=x.e;if(!e||e.st===SST.nodata)return`<td class="small muted">${esc(x.why||"chưa có số")}</td>`;
+  const cell=x=>{if(x.st==="future")return`<td class="small muted">chưa tới</td>`;const e=x.e;if(!e)return`<td class="small muted">${esc(x.why||"chưa có số")}</td>`;
     const p=Math.round(x.pct*100),bar=Math.max(0,Math.min(100,p));const col=x.ok?"good":x.st==="run"?"accent":x.st==="risk"?"warn":"bad";
-    return`<td style="min-width:150px"><div class="meter"><i style="width:${bar}%;background:var(--${col})"></i></div><span class="sub"><b>${p}%</b> mốc · lãi ${usd(e.profit,0)}/${usd(e.T,0)} · biên ${pct(e.margin)}${e.okM?"":" ⚠ dưới ngưỡng"}${x.m===curMonth()&&!x.ok?` · ước cuối tháng ${Math.round(x.projPct*100)}%`:""}</span></td>`};
+    return`<td style="min-width:150px"><div class="meter"><i style="width:${bar}%;background:var(--${col})"></i></div><span class="sub"><b>${p}%</b> mốc · lãi gộp ${usd(e.profit,0)}/${usd(e.T,0)} · biên ${pct(e.margin)}${e.okM?"":" ⚠ dưới ngưỡng"} · ${e.n} đơn${e.wait?` (${e.wait} chờ giá vốn)`:""}${x.m===curMonth()&&!x.ok?` · ước cuối tháng ${Math.round(x.projPct*100)}%`:""}</span></td>`};
   const n=k=>ev.filter(e=>e.st===k).length;
   return`<div class="panel" style="border:2px solid var(--accent)"><div class="sec-h"><div><h3>🏔️ ${SAPA.title} · 12/2026 → 02/2027</h3>
-    <p class="hint">Seller đạt <b>≥100% mục tiêu KPI cả 3 tháng</b> (lợi nhuận sau phí ≥ mốc cấp mục tiêu và biên lợi nhuận trên ngưỡng KPI) được đi Sa Pa ${esc(SAPA.trip)}. Trượt 1 tháng là mất suất.</p></div></div>
+    <p class="hint">Seller đạt <b>≥100% mục tiêu KPI cả 3 tháng</b> (lãi gộp đơn POD Cotik ≥ mốc cấp mục tiêu và biên lãi trên ngưỡng KPI) được đi Sa Pa ${esc(SAPA.trip)}. Trượt 1 tháng là mất suất.</p></div></div>
     <div class="kpis">${["keep","risk","out","win"].map(k=>`<div class="kpi"><span class="lb">${TAG[k][0]}</span><span class="v">${n(k)}</span></div>`).join("")}</div>
     <div class="tbl"><table><thead><tr><th>Seller</th><th>Trạng thái</th>${SAPA.months.map(m=>`<th>${fmtM(m)}</th>`).join("")}</tr></thead><tbody>
     ${ev.map(r=>`<tr><td><b>${esc(r.s.name)}</b><span class="sub">mục tiêu ${esc(SELLER_TIERS[Math.min(SELLER_TIERS.length-1,Math.max(1,+r.s.sellerTarget||1))][1])}</span></td><td><span class="pill ${TAG[r.st][1]}">${TAG[r.st][0]}</span></td>${r.ms.map(cell).join("")}</tr>`).join("")}
