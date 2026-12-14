@@ -114,7 +114,7 @@ main.wrap{padding-block:20px 60px;display:grid;gap:18px;align-content:start}
 .kpi .v{font-family:var(--f-num);font-size:22px;font-weight:500;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi .s{font-size:12px;color:var(--muted)}
 .up{color:var(--good)} .dn{color:var(--bad)}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;min-width:0;display:grid;gap:12px;align-content:start}
+details.panel{display:block;max-width:100%;overflow:hidden}details.panel>summary~*{margin-top:10px}.panel{grid-template-columns:minmax(0,1fr);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;min-width:0;display:grid;gap:12px;align-content:start}
 .grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}
 .grid2e{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 @media (max-width:860px){.grid2,.grid2e{grid-template-columns:minmax(0,1fr)}}
@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.10b", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.14a", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -3856,7 +3856,7 @@ setInterval(()=>{if(!S.staff&&S.db&&(S.roster||[]).some(r=>r.email))rosterAuto()
    Web của giám đốc tự đồng bộ: nhân sự đã được xác nhận (có tài khoản, đang làm) → "staff"; tài khoản còn lại → "pending" (không đọc được gì). */
 S.members=null;S.memberSql=null;let memBusy=false;
 async function memberSync(){const sb=window.APP_SESSION?.sb;if(S.staff||!sb||S.demo||memBusy)return;memBusy=true;
-  try{const {data,error}=await sb.from("app_members").select("user_id,email,role,created_at");if(error)throw error;S.members=data||[];
+  try{const {data,error}=await sb.from("app_members").select("user_id,email,role,created_at");if(error)throw error;S.members=Array.isArray(data)?data:[];
     const ok=new Set((V().staff||[]).filter(s=>s.uid&&s.status!=="off").map(s=>s.uid));let ch=0;
     for(const m of S.members){if(m.role==="owner")continue;const want=ok.has(m.user_id)?"staff":"pending";if(m.role===want)continue;
       const r=await sb.rpc("app_member_set",{p_user:m.user_id,p_role:want});
@@ -4260,7 +4260,7 @@ function opsPanel(){let L,staff=!!S.staff;
   const head=`<b>⚠ Cần xử lý ngay</b> <span class="small muted">· ${L.length?`${L.length} đơn`:"không có đơn nào"}${staff&&S.my?.urg?.at?` · cập nhật ${fmtD(S.my.urg.at)}`:""}</span>`;
   if(!L.length)return`<div class="panel" style="margin-bottom:14px">${head} <span class="pill p-good">✓ Ổn</span></div>`;
   return`<details class="panel" open style="margin-bottom:14px;border-left:4px solid var(--bad)"><summary style="cursor:pointer">${head}</summary>
-    <div class="kpis" style="margin-top:10px">${Object.entries(OPS_TYPE).map(([k,v])=>`<div class="kpi" style="cursor:pointer;${S.opsF===k?"outline:2px solid var(--acc,#2563eb)":""}" data-act="opsF" data-id="${k}"><span class="lb">${v[0]}</span><span class="v ${k==="late"?"dn":""}">${cnt(k)}</span><span class="s">${S.opsF===k?"đang lọc – bấm lại để bỏ":"bấm để lọc"}</span></div>`).join("")}</div>
+    <div class="kpis" style="margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">${Object.entries(OPS_TYPE).map(([k,v])=>`<div class="kpi" style="cursor:pointer;${S.opsF===k?"outline:2px solid var(--acc,#2563eb)":""}" data-act="opsF" data-id="${k}"><span class="lb">${v[0]}</span><span class="v ${k==="late"?"dn":""}">${cnt(k)}</span><span class="s">${S.opsF===k?"đang lọc – bấm lại để bỏ":"bấm để lọc"}</span></div>`).join("")}</div>
     <div class="tbl"><table><thead><tr><th>Việc</th><th>Mã đơn</th><th>Shop</th>${staff?"":"<th>Seller</th>"}<th>Sản phẩm</th><th class="n">Ngày đặt</th><th></th></tr></thead><tbody>
     ${shown.map(x=>`<tr><td><span class="pill ${OPS_TYPE[x.type][1]}">${OPS_TYPE[x.type][0]}</span><span class="sub" style="white-space:normal;max-width:320px">${esc(x.msg)}</span></td>
       <td><span class="small">${esc(x.src)}</span> <b>${esc(x.order)}</b></td><td>${esc(x.shop)}</td>${staff?"":`<td>${esc(x.seller||"—")}</td>`}<td class="small" style="max-width:260px">${esc(x.prod)}</td>
