@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.14a", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.16a", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -3067,7 +3067,7 @@ function pgAutoOverview(){alNeedDrop();if(!S.tcDoc&&typeof tcLarkSync==="functio
   const AL=typeof alCompute==="function"?alSplit(alCompute()).active:[];
   return`<div class="sec-h"><div><h2>Tổng quan công ty</h2><p>Tự động gom từ bảng Drop, bảng POD, bảng Thu chi và Tiền về shop. Không cần nhập file. Bấm vào một ô để xem chi tiết.</p></div>
     <div class="actions"><select class="inp" id="ovM" style="width:auto">${months.map(x=>`<option value="${x}" ${x===m?"selected":""}>${fmtM(x)}</option>`).join("")}</select></div></div>
-  ${typeof ovBrief==="function"?ovBrief():""}${typeof hubDepts==="function"?hubDepts({spent:tcTr(spentQ),tk:usd(tkU,0),pl:P?(P.pl>=0?"+":"−")+tcTr(Math.abs(P.pl)):"–",plc:P?(P.pl>=0?"var(--good)":"var(--bad)"):""}):""}${typeof ovBrief==="function"?ovGoalPanel(m):""}
+  ${typeof ovBrief==="function"?ovBrief():""}${typeof ovJobs==="function"?ovJobs():""}${typeof hubDepts==="function"?hubDepts({spent:tcTr(spentQ),tk:usd(tkU,0),pl:P?(P.pl>=0?"+":"−")+tcTr(Math.abs(P.pl)):"–",plc:P?(P.pl>=0?"var(--good)":"var(--bad)"):""}):""}${typeof ovBrief==="function"?ovGoalPanel(m):""}${typeof ovWeekly==="function"?ovWeekly():""}
   ${P?`<div class="panel" style="margin-bottom:14px">${tcSay(`Từ ${fmtM(P.from).toLowerCase()} tới nay công ty đang <b style="color:${col(P.pl)}">${P.pl>=0?"LÃI":"LỖ"} ${tcTr(Math.abs(P.pl))}</b> (đã tính tiền còn trên shop sống).
     ${P.dieU?`Nếu ${usd(P.dieU)} kẹt ở shop die về đủ thì ${P.plD>=0?"lãi":"lỗ"} <b style="color:${col(P.plD)}">${tcTr(Math.abs(P.plD))}</b>.`:""}
     <a href="#dongtien" class="small">Xem cách tính →</a>`)}
@@ -3297,6 +3297,8 @@ function alSplit(A){const now=Date.now(),open=[],seen=[],hidden=[];
 const alCount=()=>{try{return S.staff?0:alSplit(alCompute()).open.filter(a=>a.sev!=="info").length}catch(e){return 0}};
 /* Điểm điều hành 0–100: trừ 12 điểm mỗi cảnh báo nghiêm trọng, 5 điểm mỗi cảnh báo thường (chưa xử lý) */
 const alScore=act=>{const g={};act.forEach(a=>{g[a.g]=(g[a.g]||0)+(a.sev==="bad"?12:a.sev==="warn"?5:0)});return Math.max(0,Math.round(100-Object.values(g).reduce((s,v)=>s+Math.min(25,v),0)))};
+async function alSetMany(L,patch){if(!L.length)return;const s={...(S.alDoc?.s||{})},at=new Date().toISOString();L.forEach(a=>{s[a.id]={...(s[a.id]||{}),...patch,title:a.title||"",at}});
+  const doc={s,log:S.alDoc?.log||[],at};await S.db.doc("settings/alertState").set(doc);S.alDoc=doc;toast(`Đã cập nhật ${L.length} cảnh báo`);render()}
 async function alSet(id,patch,a){const s={...(S.alDoc?.s||{})};s[id]={...(s[id]||{}),...patch,title:a?.title||s[id]?.title||"",at:new Date().toISOString()};
   const log=[...(S.alDoc?.log||[])];if(patch.st==="done")log.unshift({id,title:a?.title||"",detail:a?.detail||"",note:patch.note||"",at:new Date().toISOString()});
   const doc={s,log:log.slice(0,200),at:new Date().toISOString()};await S.db.doc("settings/alertState").set(doc);S.alDoc=doc;render()}
@@ -3313,7 +3315,7 @@ function pgAlerts(){if(typeof alNeedDrop==="function")alNeedDrop();const A=alCom
       <button class="btn sm ghost" data-act="alTask" data-id="${esc(a.id)}">Giao việc</button>
       <button class="btn sm" data-act="alDone" data-id="${esc(a.id)}">Đã xử lý</button>`:`<button class="btn sm ghost" data-act="alReopen" data-id="${esc(a.id)}">Mở lại</button>`}`:`<a class="btn sm ghost" href="#${a.tab}">Xem</a>`}</div></div>`};
   const groups=AL_GROUPS.map(([g,lb])=>{const it=list.filter(a=>a.g===g);if(!it.length)return"";
-    return`<div class="panel" style="margin-bottom:12px"><h3 style="margin:0 0 4px;display:flex;justify-content:space-between">${lb}<span class="small muted">${it.length} cảnh báo</span></h3>${it.map(row).join("")}</div>`}).join("");
+    return`<div class="panel" style="margin-bottom:12px"><h3 style="margin:0 0 4px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">${lb}<span class="small muted" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${it.length} cảnh báo${canAct()&&S.alView!=="hidden"&&it.length>=2?`<button class="btn sm ghost" data-act="alGrpSeen" data-id="${g}">Đã xem cả nhóm</button><button class="btn sm ghost" data-act="alGrpSnooze" data-id="${g}">Hoãn cả nhóm 24h</button>`:""}</span></h3>${it.map(row).join("")}</div>`}).join("");
   const log=(S.alDoc?.log||[]).slice(0,50);
   return`<div class="sec-h"><div><h2>Cảnh báo</h2><p>Web tự tìm vấn đề từ số liệu đã có. Mỗi vấn đề chỉ một cảnh báo; khi số thay đổi, cảnh báo tự cập nhật. Đã xử lý thì ẩn 7 ngày, còn vấn đề sẽ hiện lại.</p></div>
     <div class="actions"><div class="seg">${[["open",`Đang mở (${act.length})`],["hidden",`Đã xử lý/hoãn (${P.hidden.length})`],["log","Nhật ký xử lý"]].map(([k,l])=>`<button class="btn sm ${S.alView===k?"pri":"ghost"}" data-act="alView" data-id="${k}">${l}</button>`).join("")}</div></div></div>
@@ -3326,6 +3328,8 @@ function pgAlerts(){if(typeof alNeedDrop==="function")alNeedDrop();const A=alCom
 const alFind=id=>alCompute().find(a=>a.id===id)||{id,title:alSt(id)?.title||""};
 Object.assign(ACT,{alView:k=>{S.alView=k;render()},
   alSeen:id=>alSet(id,{st:"seen"},alFind(id)),
+  alGrpSeen:g=>alSetMany(alSplit(alCompute()).open.filter(a=>a.g===g),{st:"seen"}),
+  alGrpSnooze:g=>alSetMany(alSplit(alCompute()).active.filter(a=>a.g===g),{st:"snooze",until:Date.now()+864e5}),
   alSnooze:id=>alSet(id,{st:"snooze",until:Date.now()+864e5},alFind(id)),
   alReopen:id=>alSet(id,{st:"open",until:0},alFind(id)),
   alDone:id=>{const a=alFind(id);openForm({title:"Đã xử lý cảnh báo",sub:a.title,fields:[{k:"note",label:"Bạn đã làm gì? (lưu vào Nhật ký xử lý, có thể để trống)",type:"textarea",wide:1}],data:{},onSave:o=>alSet(id,{st:"done",until:Date.now()+7*864e5,note:String(o.note||"").trim().slice(0,300)},a)})},
@@ -4267,7 +4271,7 @@ function opsPanel(){let L,staff=!!S.staff;
       <td class="n">${fmtD(x.date)}<span class="sub">${x.days} ngày</span></td><td><button class="btn sm ghost" data-act="opsCopy" data-id="${esc(x.order)}">Chép mã</button></td></tr>`).join("")}</tbody></table></div>${moreBtn("ops",shown.length,list.length)}
     <p class="hint">Ngưỡng: POD chưa có tracking của xưởng ≥ ${OPS_T.podWarn} ngày là sắp trễ, ≥ ${OPS_T.podLate} ngày là trễ; Drop ≥ ${OPS_T.dropLate} ngày chưa tracking. Số liệu Cotik cập nhật mỗi tối nên đơn đã gửi hôm nay có thể vẫn hiện tới mai.${staff?"":" Seller thấy phần đơn của shop mình ở tab Đi đơn."}</p></details>`}
 /* Thêm vào Trung tâm cảnh báo (22-alerts) – mỗi loại 1 cảnh báo, ghi số đơn. */
-function opsAlertsAdd(add){const L=opsItems();if(!L||!S.po?.at)return;const pod=L.filter(x=>x.src==="POD"),n=k=>pod.filter(x=>x.type===k).length;
+function opsAlertsAdd(add){try{jobAlertsAdd(add)}catch(e){}const L=opsItems();if(!L||!S.po?.at)return;const pod=L.filter(x=>x.src==="POD"),n=k=>pod.filter(x=>x.type===k).length;
   if(n("late"))add("order","late:pod",n("late")>=5?"bad":"warn","Đơn POD trễ gửi hàng",`${n("late")} đơn POD quá ${OPS_T.podLate} ngày chưa có tracking của xưởng – xem tab Fulfillment › Cần xử lý ngay`,"fulfill",n("late"));
   if(n("nofac"))add("order","nofac:pod",n("nofac")>=10?"warn":"info","Đơn POD chưa thấy ở xưởng",`${n("nofac")} đơn cốc/thảm/dép chờ gửi nhưng chưa có mã ở bảng xưởng nào`,"fulfill",n("nofac"));
   if(n("cancel"))add("order","cancel:pod","info","Đơn huỷ nhưng xưởng đã nhận",`${n("cancel")} đơn POD đã huỷ trên TikTok nhưng có ở bảng xưởng → báo xưởng huỷ / hoàn tiền`,"fulfill",n("cancel"))}
@@ -4275,6 +4279,46 @@ Object.assign(ACT,{opsF:k=>{S.opsF=S.opsF===k?"":k;S.lim={};render()},
   opsCopy:v=>{try{navigator.clipboard.writeText(v).then(()=>toast("Đã chép mã đơn "+v),()=>toast("Không chép được – bôi đen để chép"))}catch(e){toast("Không chép được – bôi đen để chép")}}});
 /* Khi đơn POD/Drop đọc xong trên máy giám đốc → gửi phần đơn của từng nhân viên (my/<uid>.urg). */
 let opsPubKey="";setInterval(()=>{if(S.staff||!S.db||!S.po?.at||!S.ds?.at||typeof schedulePublish!=="function")return;const k=S.po.at+"|"+S.ds.at;if(k!==opsPubKey){opsPubKey=k;schedulePublish()}},30000);
+/* ===== 2026.12.16 – học từ Nova ===== */
+/* (1) VIỆC TỰ ĐỘNG CỦA CLAUDE: mỗi việc hẹn giờ + lần chạy cuối (đọc từ ngày cập nhật của dữ liệu nó ghi). Quá hạn → báo đỏ. */
+const JOB_T=v=>{const t=!v?0:typeof v==="number"?(v<1e11?v*1e3:v):(new Date(v).getTime()||0);return t>1.5e12?t:0},JOB_D=s=>s?(new Date(s+"T08:00:00+07:00").getTime()||0):0;
+function jobList(){const rs=S.rsCfgDoc||{};
+  return[["Tin hot & gợi ý sản phẩm","07:40 mỗi ngày",JOB_D(rs.feedDate),1.5,0,"sanpham"],
+    ["Hàng Drop SHEIN/Temu","07:40 mỗi ngày",JOB_D(S.dp?.data?.date),2,1,"sanpham"],
+    ["Đơn POD Cotik + giá vốn dép","08:10 mỗi ngày",JOB_T(S.prDoc?.at),1.5,1,"banhang"],
+    ["Tìm mẫu tương tự (Etsy, TikTok)","08:40 mỗi ngày",JOB_T(S.fxDoc?.at),1.5,1,"sanpham"],
+    ["Số bán SimpleHub","3 ngày/lần",JOB_T(S.shDoc?.at),3.5,1,"sanpham"],
+    ["Nghĩ mẫu mới","Thứ Hai 10:10",JOB_T(S.wiDoc?.at),8,1,"sanpham"]]
+  .map(([n,when,at,max,chrome,tab])=>{const age=at?(Date.now()-at)/864e5:null;return{n,when,at,max,chrome,tab,age,st:!at?"none":age>max?"late":"ok"}})}
+function ovJobs(){if(S.staff)return"";if(typeof dpLoad==="function"&&!S.dp?.data&&!S.dp?.busy&&!S.dp?.err)dpLoad(false).then(()=>{if(S.tab==="tongquan")render()}).catch(()=>{});
+  const L=jobList(),bad=L.filter(x=>x.st!=="ok"),ago=x=>!x.at?"chưa có":x.age<1?`${Math.max(1,Math.round(x.age*24))} giờ trước`:`${Math.floor(x.age)} ngày trước`;
+  const tbl=alTbl([["Việc"],["Lịch"],["Lần chạy cuối"],["Tình trạng"]],L.map(x=>`<tr><td><b>${x.n}</b>${x.chrome?` <span class="small muted" title="Cần máy giám đốc bật, Chrome mở">🖥</span>`:""}</td><td class="small">${x.when}</td><td class="small">${ago(x)}</td>
+    <td>${x.st==="ok"?`<span class="pill p-good">Đúng giờ</span>`:x.st==="none"?`<span class="pill p-warn">Chưa chạy</span>`:`<span class="pill p-bad">Trễ ${Math.floor(x.age)} ngày</span>`}</td></tr>`).join(""));
+  const hint=`<p class="hint">🖥 = việc Claude làm qua Chrome trên máy giám đốc. Bị trễ thường do máy tắt, Chrome đóng hoặc tiện ích Claude chưa đăng nhập – mở lại là lần hẹn sau tự chạy, không cần làm gì thêm.</p>`;
+  if(!bad.length)return`<details class="panel" style="margin-bottom:14px"><summary style="cursor:pointer"><b>🤖 Việc tự động của Claude</b> <span class="small muted">· ${L.length}/${L.length} việc chạy đúng giờ</span> <span class="pill p-good">✓ Ổn</span></summary>${tbl}${hint}</details>`;
+  return`<details class="panel" open style="margin-bottom:14px;border-left:4px solid var(--bad)"><summary style="cursor:pointer"><b>🤖 Việc tự động của Claude</b> <span class="small muted">· ${bad.length} việc trễ/chưa chạy: ${bad.map(x=>x.n).join(", ")}</span></summary>${tbl}${hint}</details>`}
+/* Thêm 1 cảnh báo gộp vào Trung tâm cảnh báo (các việc chưa có trong bảng Nguồn dữ liệu) */
+function jobAlertsAdd(add){const skip=/Tin hot|Đơn POD/,L=jobList().filter(x=>x.st==="late"&&!skip.test(x.n));if(!L.length)return;
+  add("data","jobs:late",L.some(x=>x.age>3)?"warn":"info","Việc tự động của Claude bị trễ",`${L.map(x=>`${x.n} (${Math.floor(x.age)} ngày)`).join(", ")} – thường do máy giám đốc tắt hoặc Chrome đóng. Xem ở Tổng quan › Việc tự động.`,"tongquan",L.length)}
+/* (3) LÃI LỖ THEO TUẦN – 12 tuần gần nhất (tuần bắt đầu thứ Hai). Chỉ giám đốc thấy. */
+const wkStart=d=>{const x=new Date(d+"T00:00:00");x.setDate(x.getDate()-(x.getDay()+6)%7);return ymd(x)};
+function weekRows(n){const cur=wkStart(today()),W=[];for(let i=0;i<(n||12);i++){const x=new Date(cur+"T00:00:00");x.setDate(x.getDate()-7*i);W.push(ymd(x))}
+  const B=Object.fromEntries(W.map(w=>[w,{w,o:new Set(),rev:0,revF:0,pF:0,miss:0,chi:0,tk:0}]));
+  for(const r of alOrders()){if(r.bad||!r.date)continue;const b=B[wkStart(r.date)];if(!b)continue;b.o.add(r.src+":"+r.order);b.rev+=+r.rev||0;if(r.full){b.revF+=+r.revV||0;b.pF+=+r.profit||0}else b.miss++}
+  if(typeof tcRows==="function")for(const r of tcRows()){if(r.dir>=0||TC_SKIP(r.cat)||!/^\d{4}-\d\d-\d\d/.test(r.date||""))continue;const b=B[wkStart(r.date)];if(b)b.chi+=tcQ(r)}
+  if(typeof poRows==="function")for(const r of poRows()){const b=B[wkStart(r.date)];if(b)b.tk+=+r.amt||0}
+  return W.map(w=>{const b=B[w];return{...b,orders:b.o.size,mg:b.revF?b.pF/b.revF:null}})}
+function ovWeekly(){if(S.staff)return"";let R=weekRows(12);if(!R.some(r=>r.orders))return"";while(R.length>2&&!R[R.length-1].orders&&!R[R.length-1].chi&&!R[R.length-1].tk)R=R.slice(0,-1);const td=today(),cur=wkStart(td);
+  const lbl=w=>{const e=new Date(w+"T00:00:00");e.setDate(e.getDate()+6);return`${w.slice(8)}/${w.slice(5,7)}–${pad(e.getDate())}/${pad(e.getMonth()+1)}`};
+  const ch=(a,b)=>!b?"":`<span class="sub" style="color:${a>=b?"var(--good)":"var(--bad)"}">${a>=b?"▲":"▼"}${Math.abs(Math.round((a-b)/b*100))}%</span>`;
+  const body=R.map((r,i)=>{const p=R[i+1];return`<tr${r.w===cur?' style="background:var(--accent-soft)"':""}><td><b>${lbl(r.w)}</b>${r.w===cur?`<span class="sub">đang chạy</span>`:""}</td>
+    <td class="n">${int(r.orders)}${p&&r.w!==cur?ch(r.orders,p.orders):""}</td><td class="n">${usd(r.rev,0)}${p&&r.w!==cur?ch(r.rev,p.rev):""}</td>
+    <td class="n">${r.revF?tcTr(r.pF):"–"}</td><td class="n" style="color:${r.mg==null?"":r.mg<.4?"var(--bad)":"var(--good)"}">${r.mg==null?"–":Math.round(r.mg*100)+"%"}</td>
+    <td class="n">${r.miss?`<span style="color:var(--warn)">${int(r.miss)}</span>`:"0"}</td><td class="n">${r.chi?tcTr(r.chi):"–"}</td><td class="n">${r.tk?usd(r.tk,0):"–"}</td></tr>`}).join("");
+  const last=R.slice(1,5),dn=last.filter((r,i)=>last[i+1]&&r.rev<last[i+1].rev).length;
+  return`<details class="panel" open style="margin-bottom:14px"><summary style="cursor:pointer"><b>📅 Lãi lỗ theo tuần</b> <span class="small muted">· 12 tuần gần nhất, Drop + POD${dn>=3?` · <b style="color:var(--bad)">doanh thu giảm ${dn} tuần liền</b>`:""}</span></summary>
+    ${alTbl([["Tuần (T2–CN)"],["Đơn",1],["Doanh thu",1],["Lãi gộp",1],["% lãi",1],["Chờ giá vốn",1],["Chi văn phòng",1],["TikTok trả về",1]],body)}
+    <p class="hint">Lãi gộp và % lãi chỉ tính đơn đã đủ giá vốn (đơn "chờ giá vốn" chưa tính). % lãi dưới 40% (KPI) tô đỏ. Chi văn phòng lấy từ bảng Thu chi, TikTok trả về lấy từ bảng Tiền về shop. Tuần đang chạy chưa so sánh doanh thu.</p></details>`}
 </script>
 <script type="text/plain" id="src-10-boot">
 /* 10-boot.js · Vẽ trang, điều hướng tab và kết nối kho dữ liệu (giám đốc / nhân viên). Luôn tải file này cuối cùng */
