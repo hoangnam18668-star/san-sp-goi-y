@@ -5,7 +5,12 @@
   "https://shop.tiktok.com/us/k/personalized-tumblers-with-names",
   "https://shop.tiktok.com/us/k/doormatmom",
   "https://shop.tiktok.com/us/k/custom-stainless-steel-tumblers",
-  "https://shop.tiktok.com/us/k/welcome-doormat"
+  "https://shop.tiktok.com/us/k/welcome-doormat",
+  "https://shop.tiktok.com/us/k/funny-doormat",
+  "https://shop.tiktok.com/us/k/winter-corcs",
+  "https://shop.tiktok.com/us/k/personalized-acrylic-tumblers",
+  "https://shop.tiktok.com/us/k/cute-door-mat",
+  "https://shop.tiktok.com/us/k/custom-christmas-doormat"
  ],
  "items": {
   "https://shop.tiktok.com/us/pdp/18oz-glass-cup-with-custom-design-bamboo-or-colored-lid-straw/1729419264084119783": {
@@ -1112,6 +1117,270 @@
     "2026-12-07": {
      "sold": 46,
      "price": 19.9,
+     "rating": 5.0
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/non-slip-door-mat-for-home-outdoor-use-anti-slip-design/1732549873107440261": {
+   "title": "HALF HOLY HALF HOOD doormat",
+   "page": "funny-doormat",
+   "firstSeen": "2026-12-23",
+   "h": {
+    "2026-12-23": {
+     "sold": 120,
+     "price": 9.99,
+     "rating": 3.5
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/hip-hop-cartoon-red-rug-retro-art-mat-multi-purpose-carpet/1732754533771219070": {
+   "title": "Hip-Hop cartoon red rug",
+   "page": "funny-doormat",
+   "firstSeen": "2026-12-23",
+   "h": {
+    "2026-12-23": {
+     "sold": 192,
+     "price": 8.18,
+     "rating": 4.9
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/funny-welcome-doormat-non-slip-soft-machine-washable/1732749956797534732": {
+   "title": "IKYFL Did You Call First doormat",
+   "page": "funny-doormat",
+   "firstSeen": "2026-12-23",
+   "h": {
+    "2026-12-23": {
+     "sold": 59,
+     "price": 9.89,
+     "rating": 3.9
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/door-mat-funny-rug-by-custom-18x30-inches-non-slip-multicolor/1730515672735453638": {
+   "title": "Customized humorous message mat 18x30",
+   "page": "funny-doormat",
+   "firstSeen": "2026-12-23",
+   "h": {
+    "2026-12-23": {
+     "sold": 30,
+     "price": 11.52,
+     "rating": 4.3
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/funny-doormat-entryway-welcome-mat-brown-23-7-x-15-7-inch/1730886414707560902": {
+   "title": "Before You Break Into My House mat",
+   "page": "funny-doormat",
+   "firstSeen": "2026-12-23",
+   "h": {
+    "2026-12-23": {
+     "sold": 29,
+     "price": 10.08,
+     "rating": 4.8
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/funny-meme-quote-floor-mat-non-slip-washable-home-decor/1732846042030248608": {
+   "title": "Funny meme quote floor mat",
+   "page": "funny-doormat",
+   "firstSeen": "2026-12-23",
+   "h": {
+    "2026-12-23": {
+     "sold": 70,
+     "price": 7.21,
+     "rating": 4.3
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/funny-introvert-doormat-anti-slip-washable-home-decor/1732469470318924471": {
+   "title": "You Dont Even Live Here introvert doormat",
+   "page": "funny-doormat",
+   "firstSeen": "2026-12-23",
+   "h": {
+    "2026-12-23": {
+     "sold": 538,
+     "price": 7.21,
+     "rating": 4.7
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/funny-heart-design-doormat-for-home-decor-indoor-outdoor/1732355823783809761": {
+   "title": "Heart retro funny doormat",
+   "page": "funny-doormat",
+   "firstSeen": "2026-12-23",
+   "h": {
+    "2026-12-23": {
+     "sold": 139,
+     "price": 15.9,
+     "rating": 4.2
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/funny-hello-mutha-door-mat-customizable-non-slip-indoor-outdoor/1732177281808831201": {
+   "title": "Hello Mutha loofah door mat customizable",
+   "page": "funny-doormat",
+   "firstSeen": "2026-12-23",
+   "h": {
+    "2026-12-23": {
+     "sold": 152,
+     "price": 15.9,
+     "rating": 4.5
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/flannel-doormat-with-meme-print-soft-non-slip-indoor-rug-funny-gifts-for-guys/1732735363540423626": {
+   "title": "Meme print flannel doormat",
+   "page": "funny-doormat",
+   "firstSeen": "2026-12-23",
+   "h": {
+    "2026-12-23": {
+     "sold": 37,
+     "price": 13.75,
+     "rating": 5.0
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/humorous-reminder-mat-durable-non-slip-entry-rug/1731956447022256822": {
+   "title": "Humorous knocking reminder mat",
+   "page": "funny-doormat",
+   "firstSeen": "2026-12-23",
+   "h": {
+    "2026-12-23": {
+     "sold": 78,
+     "price": 11.69,
+     "rating": 4.3
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/funny-christmas-door-mat-non-slip-durable-entrance-rug/1731765264123990433": {
+   "title": "Funny Christmas door mat",
+   "page": "funny-doormat",
+   "firstSeen": "2026-12-23",
+   "h": {
+    "2026-12-23": {
+     "sold": 13,
+     "price": 7.99,
+     "rating": 5.0
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/liber-tea-stainless-steel-tumblers-20-30-40-oz-laser-engraved-design/1729465331147576224": {
+   "title": "Liber-Tea laser engraved tumbler 20/30/40oz",
+   "page": "custom-stainless-steel-tumblers",
+   "firstSeen": "2026-12-23",
+   "h": {
+    "2026-12-23": {
+     "sold": 381,
+     "price": 15.99,
+     "rating": 4.9
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/mini-tumbler-shot-glasses-by-other-manufacturer-3oz-customizable-drinkware/1729385704871399567": {
+   "title": "Custom mini shot glass tumbler printed",
+   "page": "custom-stainless-steel-tumblers",
+   "firstSeen": "2026-12-23",
+   "h": {
+    "2026-12-23": {
+     "sold": 4000,
+     "price": 6.0,
+     "rating": 4.9
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/40oz-stainless-steel-tumbler-by-ecolux-with-handle-straw-coaster/1729587812647604918": {
+   "title": "Custom 40oz engraved tumbler handle",
+   "page": "custom-stainless-steel-tumblers",
+   "firstSeen": "2026-12-23",
+   "h": {
+    "2026-12-23": {
+     "sold": 40,
+     "price": 17.99,
+     "rating": null
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/candy-tumblers-by-hand-made-item-20-oz-stainless-steel-personalized-cups/1730535692406657411": {
+   "title": "Candy tumblers 20oz personalized",
+   "page": "custom-stainless-steel-tumblers",
+   "firstSeen": "2026-12-23",
+   "h": {
+    "2026-12-23": {
+     "sold": 5,
+     "price": 20.0,
+     "rating": null
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/fuzzy-lined-clogs-for-women-men-warm-winter-slippers/1732799210390393214": {
+   "title": "Fuzzy-lined clogs women men",
+   "page": "winter-corcs",
+   "firstSeen": "2026-12-23",
+   "h": {
+    "2026-12-23": {
+     "sold": 325,
+     "price": 20.79,
+     "rating": 4.4
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/fleece-lined-clogs-for-men-women-warm-winter-shoes/1732676190570582858": {
+   "title": "Fleece-lined clog slippers adjustable strap",
+   "page": "winter-corcs",
+   "firstSeen": "2026-12-23",
+   "h": {
+    "2026-12-23": {
+     "sold": 1600,
+     "price": 32.8,
+     "rating": 4.5
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/mens-fleece-lined-clog-slippers-warm-comfy-non-slip/1732849312325931413": {
+   "title": "Mens fleece-lined clog slippers plush",
+   "page": "winter-corcs",
+   "firstSeen": "2026-12-23",
+   "h": {
+    "2026-12-23": {
+     "sold": 98,
+     "price": 21.89,
+     "rating": 4.3
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/mens-winter-fleece-lined-clogs-waterproof-anti-slip/1732702883464843998": {
+   "title": "Mens winter fleece lined clogs slip-in",
+   "page": "winter-corcs",
+   "firstSeen": "2026-12-23",
+   "h": {
+    "2026-12-23": {
+     "sold": 40,
+     "price": 20.87,
+     "rating": 5.0
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/mens-winter-fleece-lined-hollow-out-shoes-warm-comfortable/1732558185273594845": {
+   "title": "Mens winter fleece lined hollow shoes",
+   "page": "winter-corcs",
+   "firstSeen": "2026-12-23",
+   "h": {
+    "2026-12-23": {
+     "sold": 45,
+     "price": 22.49,
+     "rating": 5.0
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/foamfam-thermal-water-resistant-clogs-for-men-boys-black/1732797011524489367": {
+   "title": "Foamfam mens thermal clog slippers",
+   "page": "winter-corcs",
+   "firstSeen": "2026-12-23",
+   "h": {
+    "2026-12-23": {
+     "sold": 38,
+     "price": 19.99,
      "rating": 5.0
     }
    }
