@@ -129,6 +129,11 @@
      "sold": 43,
      "price": 18.0,
      "rating": 4.4
+    },
+    "2026-12-24": {
+     "sold": 63,
+     "price": 18.0,
+     "rating": 4.4
     }
    }
   },
@@ -612,6 +617,11 @@
     "2026-11-28": {
      "sold": 7,
      "price": 25.34,
+     "rating": 5.0
+    },
+    "2026-12-24": {
+     "sold": 10,
+     "price": 35.69,
      "rating": 5.0
     }
    }
@@ -1130,6 +1140,11 @@
      "sold": 120,
      "price": 9.99,
      "rating": 3.5
+    },
+    "2026-12-24": {
+     "sold": 120,
+     "price": 9.99,
+     "rating": 3.5
     }
    }
   },
@@ -1142,6 +1157,11 @@
      "sold": 192,
      "price": 8.18,
      "rating": 4.9
+    },
+    "2026-12-24": {
+     "sold": 197,
+     "price": 7.06,
+     "rating": 4.9
     }
    }
   },
@@ -1152,6 +1172,11 @@
    "h": {
     "2026-12-23": {
      "sold": 59,
+     "price": 9.89,
+     "rating": 3.9
+    },
+    "2026-12-24": {
+     "sold": 60,
      "price": 9.89,
      "rating": 3.9
     }
@@ -1178,6 +1203,11 @@
      "sold": 29,
      "price": 10.08,
      "rating": 4.8
+    },
+    "2026-12-24": {
+     "sold": 29,
+     "price": 10.08,
+     "rating": 4.8
     }
    }
   },
@@ -1190,6 +1220,11 @@
      "sold": 70,
      "price": 7.21,
      "rating": 4.3
+    },
+    "2026-12-24": {
+     "sold": 74,
+     "price": 7.21,
+     "rating": 3.8
     }
    }
   },
@@ -1200,6 +1235,11 @@
    "h": {
     "2026-12-23": {
      "sold": 538,
+     "price": 7.21,
+     "rating": 4.7
+    },
+    "2026-12-24": {
+     "sold": 540,
      "price": 7.21,
      "rating": 4.7
     }
@@ -1226,6 +1266,11 @@
      "sold": 152,
      "price": 15.9,
      "rating": 4.5
+    },
+    "2026-12-24": {
+     "sold": 153,
+     "price": 15.9,
+     "rating": 4.5
     }
    }
   },
@@ -1235,6 +1280,11 @@
    "firstSeen": "2026-12-23",
    "h": {
     "2026-12-23": {
+     "sold": 37,
+     "price": 13.75,
+     "rating": 5.0
+    },
+    "2026-12-24": {
      "sold": 37,
      "price": 13.75,
      "rating": 5.0
@@ -1298,6 +1348,11 @@
      "sold": 40,
      "price": 17.99,
      "rating": null
+    },
+    "2026-12-24": {
+     "sold": 40,
+     "price": 17.99,
+     "rating": null
     }
    }
   },
@@ -1322,6 +1377,11 @@
      "sold": 325,
      "price": 20.79,
      "rating": 4.4
+    },
+    "2026-12-24": {
+     "sold": 325,
+     "price": 20.79,
+     "rating": 4.4
     }
    }
   },
@@ -1332,6 +1392,11 @@
    "h": {
     "2026-12-23": {
      "sold": 1600,
+     "price": 32.8,
+     "rating": 4.5
+    },
+    "2026-12-24": {
+     "sold": 1700,
      "price": 32.8,
      "rating": 4.5
     }
@@ -1346,6 +1411,11 @@
      "sold": 98,
      "price": 21.89,
      "rating": 4.3
+    },
+    "2026-12-24": {
+     "sold": 101,
+     "price": 21.89,
+     "rating": 4.3
     }
    }
   },
@@ -1355,6 +1425,11 @@
    "firstSeen": "2026-12-23",
    "h": {
     "2026-12-23": {
+     "sold": 40,
+     "price": 20.87,
+     "rating": 5.0
+    },
+    "2026-12-24": {
      "sold": 40,
      "price": 20.87,
      "rating": 5.0
@@ -1370,6 +1445,11 @@
      "sold": 45,
      "price": 22.49,
      "rating": 5.0
+    },
+    "2026-12-24": {
+     "sold": 45,
+     "price": 22.49,
+     "rating": 5.0
     }
    }
   },
@@ -1381,6 +1461,95 @@
     "2026-12-23": {
      "sold": 38,
      "price": 19.99,
+     "rating": 5.0
+    },
+    "2026-12-24": {
+     "sold": 39,
+     "price": 19.99,
+     "rating": 5.0
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/happy-place-doormat-for-bedroom-entrance-romantic-heart-design/1732355698789487329": {
+   "title": "Personalized lettering retro PVC doormat",
+   "page": "funny-doormat",
+   "firstSeen": "2026-12-24",
+   "h": {
+    "2026-12-24": {
+     "sold": 4400,
+     "price": 14.9,
+     "rating": 4.6
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/letter-pattern-non-slip-door-mat-by-home-essentials-for-living-room-bathroom/1729495792339685912": {
+   "title": "Letter pattern rectangular door mat",
+   "page": "funny-doormat",
+   "firstSeen": "2026-12-24",
+   "h": {
+    "2026-12-24": {
+     "sold": 10900,
+     "price": 16.75,
+     "rating": 4.4
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/good-luck-blessing-letter-entryway-mat-minimalist-rug/1732664639582016085": {
+   "title": "Good Luck crystal velvet doormat",
+   "page": "funny-doormat",
+   "firstSeen": "2026-12-24",
+   "h": {
+    "2026-12-24": {
+     "sold": 414,
+     "price": 10.39,
+     "rating": 4.5
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/door-mat-by-welcome-letter-cat-pattern-non-slip-indoor-outdoor-mat/1729747071110124356": {
+   "title": "Welcome letter & cat door mat",
+   "page": "funny-doormat",
+   "firstSeen": "2026-12-24",
+   "h": {
+    "2026-12-24": {
+     "sold": 2100,
+     "price": 20.98,
+     "rating": 4.5
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/summerwins-heart-design-door-mat-non-slip-indoors-outdoors/1732479036877476577": {
+   "title": "Summerwins alphabet heart doormat",
+   "page": "funny-doormat",
+   "firstSeen": "2026-12-24",
+   "h": {
+    "2026-12-24": {
+     "sold": 143,
+     "price": 15.9,
+     "rating": 5.0
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/personalized-20oz-stainless-steel-tumbler-leakproof-customizable/1732768311875113215": {
+   "title": "20oz personalized insulated tumbler",
+   "page": "custom-stainless-steel-tumblers",
+   "firstSeen": "2026-12-24",
+   "h": {
+    "2026-12-24": {
+     "sold": 35,
+     "price": 11.9,
+     "rating": 5.0
+    }
+   }
+  },
+  "https://shop.tiktok.com/us/pdp/to-my-brother-20oz-tumbler-best-brother-ever-design-insulated-travel-friendly-bpa-free-lid/1732803696314127287": {
+   "title": "To My Brother 20oz tumbler",
+   "page": "custom-stainless-steel-tumblers",
+   "firstSeen": "2026-12-24",
+   "h": {
+    "2026-12-24": {
+     "sold": 31,
+     "price": 12.11,
      "rating": 5.0
     }
    }
