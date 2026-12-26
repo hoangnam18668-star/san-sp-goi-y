@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.26e", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.26f", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -4436,6 +4436,74 @@ function ovWeekly(){if(S.staff)return"";let R=weekRows(12);if(!R.some(r=>r.order
   return`<details class="panel" open style="margin-bottom:14px"><summary style="cursor:pointer"><b>📅 Lãi lỗ theo tuần</b> <span class="small muted">· 12 tuần gần nhất, Drop + POD${dn>=3?` · <b style="color:var(--bad)">doanh thu giảm ${dn} tuần liền</b>`:""}</span></summary>
     ${alTbl([["Tuần (T2–CN)"],["Đơn",1],["Doanh thu",1],["Lãi gộp",1],["% lãi",1],["Chờ giá vốn",1],["Chi văn phòng",1],["TikTok trả về",1]],body)}
     <p class="hint">Lãi gộp và % lãi chỉ tính đơn đã đủ giá vốn (đơn "chờ giá vốn" chưa tính). % lãi dưới 40% (KPI) tô đỏ. Chi văn phòng lấy từ bảng Thu chi, TikTok trả về lấy từ bảng Tiền về shop. Tuần đang chạy chưa so sánh doanh thu.</p></details>`}
+/* ===== Học từ NOVA Fulfill & Seller (giám đốc 26/12/2026: "cái gì cần làm luôn đi") =====
+   ① Hóa đơn xưởng – đối chiếu: mình tự cộng giá xưởng các đơn POD đã gửi theo tháng, so với số xưởng báo → chênh lệch, đã trả, còn lại, chép gửi kế toán.
+   ② Đơn lỗi / hoàn tiền: ghi đơn lỗi (xưởng in lỗi, giao sai, hỏng…) – chi phí đơn, tiền xưởng hoàn, ai chịu; lỗ ròng trừ vào lãi tháng.
+   ③ Lãi lỗ so với cùng kỳ tháng trước + mẫu đang chững (bán tốt trước đây, 14 ngày nay không có đơn).
+   Dữ liệu lưu ở settings/ffInv (chỉ giám đốc). Không lưu thông tin khách. */
+S.invDoc=null;S.invSub=0;S.inv={m:""};
+function invNeed(){if(S.staff||!S.db||S.invSub)return;S.invSub=1;S.db.doc("settings/ffInv").onSnapshot(s=>{S.invDoc=s.exists?s.data():null;if(["fulfill","tongquan"].includes(S.tab))render()},()=>{})}
+async function invSave(patch){if(!guardWrite())return;const doc={...(S.invDoc||{}),...patch,at:Date.now()};try{await S.db.doc("settings/ffInv").set(doc);S.invDoc=doc;toast("Đã lưu")}catch(e){toast("Không lưu được, thử lại.")}}
+const invMonths=()=>{const t=today().slice(0,7),a=[t];for(let i=1;i<4;i++){const d=new Date(t+"-01T00:00:00");d.setMonth(d.getMonth()-i);a.push(ymd(d).slice(0,7))}return a};
+function invRows(m){let R=[];try{R=poRowsAll()||[]}catch(e){}const G={};
+  R.forEach(r=>{if(r.bad||!r.date||r.date.slice(0,7)!==m||!r.inFac||!r.fac)return;const g=G[r.fac]=G[r.fac]||{fac:r.fac,n:0,cost:0,est:0};g.n++;g.cost+=+r.cost||0;if(r.estCost)g.est++});
+  return Object.values(G).sort((a,b)=>b.cost-a.cost)}
+function invPanel(){if(S.staff)return"";invNeed();const ms=invMonths();if(!ms.includes(S.inv.m))S.inv.m=ms[0];const m=S.inv.m,L=invRows(m),B=S.invDoc?.m?.[m]||{};
+  const tot={n:0,cost:0,bill:0,paid:0,left:0};
+  const rows=L.map(g=>{const b=B[g.fac]||{},bill=+b.bill||0,paid=+b.paid||0,diff=bill?bill-g.cost:null,left=(bill||g.cost)-paid;tot.n+=g.n;tot.cost+=g.cost;tot.bill+=bill;tot.paid+=paid;tot.left+=left;
+    const warn=diff!=null&&Math.abs(diff)>Math.max(5,g.cost*0.01);
+    return`<tr><td><b>${esc(g.fac)}</b>${g.est?`<div class="small muted">${g.est} đơn giá ước tính</div>`:""}</td><td class="n">${int(g.n)}</td><td class="n">${usd(g.cost,2)}</td>
+      <td class="n"><input class="inp" type="number" step="0.01" data-inv="bill" data-f="${esc(g.fac)}" value="${bill||""}" placeholder="nhập" style="width:100px;text-align:right"></td>
+      <td class="n" style="${warn?"color:var(--bad);font-weight:700":""}">${diff==null?"—":(diff>0?"+":"")+usd(diff,2)}${warn?`<div class="small">${diff>0?"xưởng tính dư?":"xưởng tính thiếu?"}</div>`:""}</td>
+      <td class="n"><input class="inp" type="number" step="0.01" data-inv="paid" data-f="${esc(g.fac)}" value="${paid||""}" placeholder="0" style="width:100px;text-align:right"></td>
+      <td class="n"><b>${usd(left,2)}</b></td></tr>`}).join("");
+  return`<details class="panel" style="margin-bottom:14px"><summary style="cursor:pointer"><b>🧾 Hóa đơn xưởng – đối chiếu</b> <span class="small muted">· ${esc(m)} · mình ghi nhận ${usd(tot.cost,0)}${tot.left?` · còn phải trả ${usd(tot.left,0)}`:""}</span></summary>
+   <div class="actions" style="margin:10px 0;flex-wrap:wrap"><select class="inp" id="invM" style="width:auto">${ms.map(x=>`<option ${x===m?"selected":""}>${x}</option>`).join("")}</select><button class="btn sm" data-act="invCopy">📋 Chép gửi kế toán</button></div>
+   ${L.length?`<div class="scroll"><table class="tbl"><thead><tr><th>Xưởng</th><th class="n">Đơn</th><th class="n">Mình ghi nhận</th><th class="n">Xưởng báo</th><th class="n">Chênh lệch</th><th class="n">Đã trả</th><th class="n">Còn lại</th></tr></thead><tbody>${rows}
+   <tr><td><b>Tổng</b></td><td class="n"><b>${int(tot.n)}</b></td><td class="n"><b>${usd(tot.cost,2)}</b></td><td class="n">${tot.bill?usd(tot.bill,2):"—"}</td><td></td><td class="n">${usd(tot.paid,2)}</td><td class="n"><b>${usd(tot.left,2)}</b></td></tr></tbody></table></div>`:`<p class="small muted">Chưa có đơn POD đã gửi xưởng trong tháng ${esc(m)}.</p>`}
+   <p class="hint">“Mình ghi nhận” = tổng giá xưởng (gồm ship) của các đơn POD không huỷ đã thấy ở bảng/xưởng trong tháng. Nhập số tiền trên hóa đơn xưởng gửi và số đã chuyển khoản – chênh lệch hơn 1% sẽ tô đỏ để kiểm tra lại từng đơn.</p></details>`}
+/* ② Đơn lỗi / hoàn tiền */
+const RF_R=["Xưởng in lỗi","Giao sai / thiếu hàng","Hỏng khi vận chuyển","Khách hoàn / huỷ sau khi gửi xưởng","Khác"],RF_ST=[["cho","Chờ xử lý","p-warn"],["hoan","Xưởng đã hoàn","p-good"],["tuchoi","Xưởng từ chối","p-bad"],["cty","Công ty chịu","p-mute"]];
+const rfList=()=>S.invDoc?.refunds||[];
+function rfFind(id){id=String(id||"").trim();let R=[];try{R=alOrders()}catch(e){}return R.find(r=>String(r.order)===id)||null}
+function rfLoss(m){return rfList().filter(x=>(!m||String(x.date||"").slice(0,7)===m)&&x.st!=="hoan").reduce((s,x)=>s+Math.max(0,(+x.cost||0)-(+x.refund||0)),0)}
+function rfPanel(){if(S.staff)return"";invNeed();const L=rfList().slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))),m=today().slice(0,7),open=L.filter(x=>x.st==="cho").length;
+  return`<details class="panel" style="margin-bottom:14px"><summary style="cursor:pointer"><b>🔁 Đơn lỗi / hoàn tiền</b> <span class="small muted">· ${open} đang chờ xử lý · lỗ tháng này ${usd(rfLoss(m),2)}</span></summary>
+   <div class="actions" style="margin:10px 0;flex-wrap:wrap;gap:6px">
+    <input class="inp" id="rfO" placeholder="Mã đơn TikTok" style="width:190px"><select class="inp" id="rfR" style="width:auto">${RF_R.map(r=>`<option>${r}</option>`).join("")}</select>
+    <input class="inp" id="rfC" type="number" step="0.01" placeholder="Chi phí đơn $ (để trống = tự lấy)" style="width:200px"><input class="inp" id="rfN" placeholder="Ghi chú" style="width:180px"><button class="btn sm pri" data-act="rfAdd">+ Ghi đơn lỗi</button></div>
+   ${L.length?`<div class="scroll"><table class="tbl"><thead><tr><th>Ngày</th><th>Mã đơn · shop</th><th>Lý do</th><th class="n">Chi phí đơn</th><th class="n">Xưởng hoàn</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+   ${L.slice(0,lim("rf")).map(x=>`<tr><td>${esc(fmtD(x.date))}</td><td><b>${esc(x.order)}</b><div class="small muted">${esc(x.shop||"")}${x.seller?" · "+esc(x.seller):""}</div>${x.note?`<div class="small">${esc(x.note)}</div>`:""}</td><td>${esc(x.reason)}</td><td class="n">${usd(+x.cost||0,2)}</td>
+    <td class="n"><input class="inp" type="number" step="0.01" data-rf="refund" data-id="${esc(x.id)}" value="${x.refund||""}" placeholder="0" style="width:90px;text-align:right"></td>
+    <td><select class="inp" data-rf="st" data-id="${esc(x.id)}">${RF_ST.map(([k,l])=>`<option value="${k}" ${x.st===k?"selected":""}>${l}</option>`).join("")}</select></td><td><button class="btn sm ghost" data-act="rfDel" data-id="${esc(x.id)}">Xoá</button></td></tr>`).join("")}</tbody></table></div>${moreBtn("rf",Math.min(L.length,lim("rf")),L.length)}`:`<p class="small muted">Chưa có đơn lỗi nào. Khi xưởng in lỗi, giao sai hay hàng hỏng, ghi vào đây để lãi lỗ tính đúng và đòi xưởng hoàn tiền.</p>`}
+   <p class="hint">Lỗ ròng = chi phí đơn − tiền xưởng hoàn (trạng thái “Xưởng đã hoàn” không tính lỗ). Số này được trừ vào lãi ở phần “So với tháng trước” trên trang Tổng quan.</p></details>`}
+/* ③ Lãi lỗ so với cùng kỳ tháng trước + mẫu đang chững */
+function pnlCompare(){if(S.staff||typeof alOrders!=="function")return"";invNeed();let O;try{O=alOrders()}catch(e){return""}if(!O.length)return"";
+  const td=today(),day=+td.slice(8,10),m=td.slice(0,7),d0=new Date(m+"-01T00:00:00");d0.setMonth(d0.getMonth()-1);const pm=ymd(d0).slice(0,7),pEnd=pm+"-"+String(Math.min(day,28)).padStart(2,"0");
+  const agg=(f,t)=>{const e={n:0,rev:0,revV:0,p:0};O.forEach(r=>{if(r.bad||!r.date||r.date<f||r.date>t)return;e.n++;e.rev+=+r.rev||0;if(r.full){e.revV+=+r.revV||0;e.p+=+r.profit||0}});e.mg=e.revV?e.p/e.revV:null;return e};
+  const a=agg(m+"-01",td),b=agg(pm+"-01",pEnd),fx=typeof tcFxMap==="function"&&S.tcDoc?tcFxMap()._def:26600,la=rfLoss(m)*fx,lb=rfLoss(pm)*fx;
+  const ch=(x,y,isP)=>{if(!y)return"";const v=isP?(x-y)*100:(x-y)/Math.abs(y)*100;return` <span class="small" style="color:${v>=0?"var(--good,#16a34a)":"var(--bad)"}">${v>=0?"▲":"▼"} ${Math.abs(v).toFixed(isP?1:0)}${isP?" điểm":"%"}</span>`};
+  const row=(l,x,y,f,isP)=>`<tr><td>${l}</td><td class="n"><b>${f(x)}</b>${ch(x,y,isP)}</td><td class="n muted">${f(y)}</td></tr>`;
+  let slow=[];try{slow=winGroups().filter(g=>!g.sh&&g.n>=5&&g.n14===0).sort((x,y)=>y.n-x.n).slice(0,8)}catch(e){}
+  return`<div class="panel" style="margin-bottom:14px"><b>📊 Tháng này so với cùng kỳ tháng trước</b> <span class="small muted">· 01–${String(day).padStart(2,"0")} của ${esc(m)} so với 01–${pEnd.slice(8)} của ${esc(pm)} · POD + Drop</span>
+   <div class="scroll" style="margin-top:8px"><table class="tbl"><thead><tr><th>Khoản mục</th><th class="n">Tháng này</th><th class="n">Cùng kỳ tháng trước</th></tr></thead><tbody>
+   ${row("Đơn (không huỷ)",a.n,b.n,int)}${row("Doanh thu ($)",a.rev,b.rev,v=>usd(v,0))}${row("Lãi gộp (đơn đủ số liệu)",a.p,b.p,vnd)}${row("Lỗ đơn lỗi / hoàn tiền",-la,-lb,vnd)}${row("Lãi sau đơn lỗi",a.p-la,b.p-lb,vnd)}${row("Biên lãi gộp",a.mg??0,b.mg??0,pct,true)}</tbody></table></div>
+   ${slow.length?`<div style="margin-top:10px"><b>🧊 Mẫu đang chững</b> <span class="small muted">· từng bán ≥5 đơn trong 60 ngày nhưng 14 ngày nay không có đơn → làm biến thể mới hoặc dừng quảng cáo</span>
+   <div class="small" style="margin-top:4px">${slow.map(g=>`• ${esc(g.name.replace(/….*$/,"").slice(0,70))} <span class="muted">(${g.n} đơn, lần cuối ${esc(fmtD(g.last))})</span>`).join("<br>")}</div></div>`:""}
+   <p class="hint">Lãi gộp chỉ tính đơn đã có đủ giá bán và giá xưởng. Biên lãi tháng này thấp hơn KPI 40% thì xem bảng hiệu suất seller ở tab Fulfillment.</p></div>`}
+Object.assign(ACT,{invCopy:()=>{const m=S.inv.m,L=invRows(m),B=S.invDoc?.m?.[m]||{};const t=[`ĐỐI CHIẾU HÓA ĐƠN XƯỞNG ${m}`,"Xưởng | Đơn | Mình ghi nhận ($) | Xưởng báo ($) | Chênh lệch | Đã trả | Còn lại"];
+    L.forEach(g=>{const b=B[g.fac]||{},bill=+b.bill||0,paid=+b.paid||0;t.push(`${g.fac} | ${g.n} | ${g.cost.toFixed(2)} | ${bill?bill.toFixed(2):"-"} | ${bill?(bill-g.cost).toFixed(2):"-"} | ${paid.toFixed(2)} | ${((bill||g.cost)-paid).toFixed(2)}`)});
+    try{navigator.clipboard.writeText(t.join("\n")).then(()=>toast("Đã chép – dán vào Zalo/Excel gửi kế toán"),()=>toast("Không chép được"))}catch(e){toast("Không chép được")}},
+  rfAdd:()=>{const o=document.getElementById("rfO")?.value.trim();if(!/^\d{10,}$/.test(o||""))return toast("Nhập đúng mã đơn TikTok (chỉ số).");if(rfList().some(x=>x.order===o))return toast("Đơn này đã được ghi.");
+    const r=rfFind(o),cIn=+document.getElementById("rfC")?.value||0;let cost=cIn;if(!cost&&r){try{const p=(poRowsAll()||[]).find(x=>x.order===o);cost=p?+p.cost||0:0}catch(e){}}
+    const x={id:"rf"+Date.now(),date:today(),order:o,shop:r?.shop||"",seller:r?.seller||"",reason:document.getElementById("rfR")?.value||"Khác",cost:Math.round(cost*100)/100,refund:0,st:"cho",note:(document.getElementById("rfN")?.value||"").trim().slice(0,200)};
+    invSave({refunds:[x,...rfList()]})},
+  rfDel:id=>{if(!confirmDel())return;invSave({refunds:rfList().filter(x=>x.id!==id)})}});
+const confirmDel=()=>window.confirm("Xoá đơn lỗi này?");
+document.addEventListener("change",e=>{const t=e.target;if(S.staff)return;
+  if(t.id==="invM"){S.inv.m=t.value;render();return}
+  if(t.dataset?.inv){const m=S.inv.m,M={...(S.invDoc?.m||{})},B={...(M[m]||{})},f=t.dataset.f;B[f]={...(B[f]||{}),[t.dataset.inv]:Math.round((+t.value||0)*100)/100};M[m]=B;invSave({m:M});return}
+  if(t.dataset?.rf){const L=rfList().map(x=>x.id===t.dataset.id?{...x,[t.dataset.rf]:t.dataset.rf==="refund"?Math.round((+t.value||0)*100)/100:t.value}:x);invSave({refunds:L})}});
 </script>
 <script type="text/plain" id="src-10-boot">
 /* 10-boot.js · Vẽ trang, điều hướng tab và kết nối kho dữ liệu (giám đốc / nhân viên). Luôn tải file này cuối cùng */
@@ -4455,7 +4523,7 @@ function doRender(){
     const drop=$("#drop");if(drop){drop.ondragover=e=>{e.preventDefault();drop.classList.add("over")};drop.ondragleave=()=>drop.classList.remove("over");drop.ondrop=e=>{e.preventDefault();drop.classList.remove("over");handleFile(e.dataTransfer.files[0])}}
     return}
   renderFilters();const AUTO_TABS=["media","tongquan","canhbao","dondrop","banhang","sanpham","chiphi","dongtien","caidat"];$(".filters").hidden=AUTO_TABS.includes(S.tab)||!oldHas();
-  const pg={canhbao:()=>pgAlerts(),tongquan:()=>pgAutoOverview()+oldBox(pgOverview(),"Báo cáo từ file TikTok"),banhang:()=>pgPodOrders()+`<details class="panel" style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Sản lượng & phí theo bảng Lark FULLFILLMENT CỐC <span class="small muted">(bấm để mở)</span></summary><div style="margin-top:10px">${podPanel()}</div></details>`+oldBox(pgSales(),"Nhập file đơn TikTok"),dondrop:pgDrop,kho:()=>(isFF()?prodAutoPanel()+podProfitPanel()+oldBox(pgStock(),"Sản phẩm nhập tay"):pgStock()),sanpham:pgResearch,media:pgMedia,fulfill:()=>(typeof opsPanel==="function"?opsPanel():"")+ffPanel()+hubPerf()+ffAutoPanel()+oldBox(pgFulfill(),"Đối tác, ví, sự cố nhập tay"),nhaphang:pgPurch,caidat:()=>`<div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 8px">Nguồn dữ liệu – phần nào tự động, phần nào chưa</h3>${ovSources()}</div>
+  const pg={canhbao:()=>pgAlerts(),tongquan:()=>pgAutoOverview()+(typeof pnlCompare==="function"?pnlCompare():"")+oldBox(pgOverview(),"Báo cáo từ file TikTok"),banhang:()=>pgPodOrders()+`<details class="panel" style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Sản lượng & phí theo bảng Lark FULLFILLMENT CỐC <span class="small muted">(bấm để mở)</span></summary><div style="margin-top:10px">${podPanel()}</div></details>`+oldBox(pgSales(),"Nhập file đơn TikTok"),dondrop:pgDrop,kho:()=>(isFF()?prodAutoPanel()+podProfitPanel()+oldBox(pgStock(),"Sản phẩm nhập tay"):pgStock()),sanpham:pgResearch,media:pgMedia,fulfill:()=>(typeof opsPanel==="function"?opsPanel():"")+(typeof invPanel==="function"?invPanel()+rfPanel():"")+ffPanel()+hubPerf()+ffAutoPanel()+oldBox(pgFulfill(),"Đối tác, ví, sự cố nhập tay"),nhaphang:pgPurch,caidat:()=>`<div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 8px">Nguồn dữ liệu – phần nào tự động, phần nào chưa</h3>${ovSources()}</div>
     <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 6px">Gọn giao diện</h3>
       <p class="small">${(()=>{const h=TABS.filter(([k])=>tabEmpty(k));return h.length?`Trang đang ẩn vì chưa có dữ liệu: ${h.map(([k,l])=>`<a href="#${k}">${esc(l)}</a>`).join(" · ")}. Khi có dữ liệu (thêm nhân sự, chấm công, tài nguyên) trang sẽ tự hiện lại.`:"Không có trang nào đang ẩn."})()}</p>
       <p class="small">Phần nhập tay cũ (nhập file TikTok, chi phí/shop/đối tác nhập tay, thanh lọc kỳ cũ) ${oldHas()&&!S.showOld?"đang hiện vì còn dữ liệu cũ.":S.showOld?"đang bật hiện.":"đang ẩn vì không dùng – số liệu đã tự động."}</p>
