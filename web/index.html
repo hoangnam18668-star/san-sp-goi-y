@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.26c", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.26d", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -1794,7 +1794,9 @@ function rsEval(x,cfg=rsCfg()){const h=[...(x.hist||[])].filter(p=>p&&p.d).sort(
 /* ---------- Trang ---------- */
 function pgResearch(){
   if(!S.staff&&!S.rsSub&&S.db){S.rsSub=1;S.db.doc("settings/research").onSnapshot(s=>{S.rsCfgDoc=s.exists?s.data():null;render()},()=>{})}
-  if(S.rsView==="hunt"&&typeof huView==="function")return huView();
+  if(["hunt","tt"].includes(S.rsView)&&typeof huView==="function")return huView();
+  if(S.rsView==="news"&&typeof nwView==="function")return nwView();
+  if(["today","day","track","topic","win"].includes(S.rsView))S.rsView="hunt";if(S.rsView==="hunt")return huView();
   if(S.rsView==="today"&&typeof tdView==="function")return tdView();
   if(S.rsView==="drop")return dropView();
   if(S.rsView==="win"&&typeof winView==="function")return winView();
@@ -2028,12 +2030,10 @@ async function rdLoad(force){const url=String(S.rsCfgDoc?.feedUrl||window.APP_CO
   finally{rdBusy=false;if(S.tab==="sanpham")render()}}
 /* Tab gọn (giám đốc yêu cầu 09/12/2026 "khá nhiều mục, tối ưu để nhân viên dễ dùng"): 3 tab chính + 1 tab Phân tích cho giám đốc; tab con chỉ hiện khi cần. */
 const rsViewTabs=()=>{const v=S.rsView,b=(id,l,on)=>`<button class="btn sm ${on?"pri":"ghost"}" data-act="rsView" data-id="${id}">${l}</button>`;
-  /* Gọn lại (giám đốc 26/12: "nhiều phần quá làm gọn lại đi"): 3 mục chính, các mục khác gom vào "⋯" */
-  const extra=["today","track","topic","win"].includes(v),open=S.rsMore||extra;
-  const more=`<button class="btn sm ghost" data-act="rsMore" title="Mục khác">${open?"▴":"⋯"}</button>`;
-  const sub=open?`<div class="seg" style="margin-top:6px">${b("today","Việc hôm nay",v==="today")}${b("track","Đang theo dõi",v==="track")}${b("topic","Chủ đề",v==="topic")}<button class="btn sm ${v==="win"&&S.win?.tab!=="idea"?"pri":"ghost"}" data-act="rsWin" data-id="rank">Mẫu đã bán</button><button class="btn sm ${v==="win"&&S.win?.tab==="idea"?"pri":"ghost"}" data-act="rsWin" data-id="idea">Mẫu đang thử</button></div>`:"";
-  /* 26/12: "POD 1 cái, Drop 1 cái" → chỉ 2 mục chính; Tin hot nằm trong POD */
-  return`<div style="margin-bottom:10px"><div class="seg">${b("hunt","🎨 POD",["hunt","day"].includes(v))}${b("drop","🚚 Drop",v==="drop")}${more}</div>${sub}</div>`};
+  /* 26/12: chỉ 2 mục POD / Drop; POD chia 3 phần: mẫu đang bán tốt · tin hot · TikTok Shop US hot. Các mục khác tạm ẩn. */
+  const pod=["hunt","news","tt"].includes(v)||v!=="drop";
+  return`<div style="margin-bottom:10px"><div class="seg">${b("hunt","🎨 POD",pod)}${b("drop","🚚 Drop",v==="drop")}</div>
+  ${pod?`<div class="seg" style="margin-top:6px">${b("hunt","① Mẫu đang bán tốt",v==="hunt")}${b("news","② Tin hot",v==="news")}${b("tt","③ TikTok Shop US hot",v==="tt")}</div>`:""}</div>`};
 function rdDayLabel(d){const t=today();return d===t?"Hôm nay":d===addDays(t,-1)?"Hôm qua":fmtD(d).slice(0,5)}
 function rdCard(x,tracked){const tt=String(x.name).replace(/^\[Hot đa sàn\]\s*/,""),nm=rsUrl(x.link)?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(tt)} ↗</a>`:esc(tt);
   const pic=rsUrl(x.img)?`<a href="${esc(rsUrl(x.link)?x.link:x.img)}" target="_blank" rel="noopener" class="rs-pic"><img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('rs-nopic');this.remove()"></a>`:`<span class="rs-pic rs-nopic"></span>`;
@@ -4144,7 +4144,7 @@ function huRows(){const td=today(),out=[];
   if(S.hu.only==="new")L=L.filter(r=>r.isNew);if(S.hu.only==="up")L=L.filter(r=>r.up);if(S.hu.only==="safe")L=L.filter(r=>!r.ip);
   const k=S.hu.sort,R=r=>r.rate==null?-1:r.rate;
   return L.sort(k==="rate"?(a,b)=>R(b)-R(a):k==="total"?(a,b)=>b.total-a.total:(a,b)=>(b.isNew-a.isNew)||String(b.first||"").localeCompare(String(a.first||""))||R(b)-R(a))}
-function huView(){snapLoad();if(typeof rdLoad==="function")rdLoad(false);if(!S.staff)winLoad();
+function huView(){S.hu.src=S.rsView==="tt"?"tt":"mine";snapLoad();if(typeof rdLoad==="function")rdLoad(false);if(!S.staff)winLoad();
   const L=huRows(),top=L.slice(0,Math.max(60,lim("hu"))),busy=S.snap.busy||winBusy||S.po?.busy;
   const row=(r,i)=>`<tr><td style="min-width:240px">${r.img?`<img src="${esc(r.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="width:48px;height:48px;object-fit:cover;border-radius:8px;float:left;margin-right:8px">`:""}
       <b>${r.link?`<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.name.slice(0,70))}</a>`:esc(r.name.replace(/….*$/,"").slice(0,70))}</b>
@@ -4153,13 +4153,25 @@ function huView(){snapLoad();if(typeof rdLoad==="function")rdLoad(false);if(!S.s
     <td class="num"><b>${r.rate==null?"—":r.rate>=10?int(r.rate):r.rate.toFixed(1)}</b></td>
     <td class="num">${int(r.total)}</td>
     <td><button class="btn sm ${S.hu.open===String(i)?"pri":"ghost"}" data-act="huVar" data-id="${i}">🎨</button></td></tr>${S.hu.open===String(i)?huVarBox(r):""}`;
-  return`${rsViewTabs()}<div class="sec-h"><div><h2>🔥 POD đang ra đơn</h2><p>Hàng mới bán lên đầu · bấm 🎨 để lấy mẫu biến thể · <button class="btn sm ghost" data-act="rsView" data-id="day">📰 Tin hot hôm nay →</button></p></div></div>
+  return`${rsViewTabs()}<div class="sec-h"><div><h2>${S.hu.src==="tt"?"③ TikTok Shop US đang bán hot":"① Mẫu POD của mình đang bán tốt"}</h2><p>${S.hu.src==="tt"?"Sản phẩm thật trên TikTok Shop US, đo số đã bán mỗi sáng":"Đơn Cotik POD + SimpleHub, từ 3 đơn/14 ngày"} · hàng mới bán lên đầu · bấm 🎨 để lấy mẫu biến thể.</p></div></div>
   <div class="panel"><div class="actions" style="margin-bottom:8px;flex-wrap:wrap">
     <select class="inp" id="huSort" style="width:auto">${[["new","Mới nhất"],["rate","Đơn/ngày cao nhất"]].map(([k,l])=>`<option value="${k}" ${S.hu.sort===k?"selected":""}>${l}</option>`).join("")}</select>
     <input class="inp" id="huQ" placeholder="🔎 Tìm" value="${esc(S.hu.q)}" style="width:160px">${busy?`<span class="small muted">Đang tải…</span>`:""}</div>
     ${!L.length?`<div class="empty" style="padding:20px">${busy?"Đang tải…":"Chưa có sản phẩm nào ra đơn tốt."}</div>`:`
     <div class="scroll"><table class="tbl"><thead><tr><th>Sản phẩm</th><th>Bắt đầu bán</th><th class="num">Đơn/ngày</th><th class="num">Đã bán</th><th></th></tr></thead>
-    <tbody>${top.map(row).join("")}</tbody></table></div>${moreBtn("hu",top.length,L.length)}`}</div>`}
+    <tbody>${top.map(row).join("")}</tbody></table></div>${moreBtn("hu",top.length,L.length)}`}</div>${S.hu.src==="tt"?ttSrcPanel():""}`}
+/* ③ nguồn bên thứ 3 cho TikTok Shop US hot – chờ giám đốc chọn công cụ */
+function ttSrcPanel(){const c=S.rsCfgDoc?.ttSource||"";
+  return`<div class="panel" style="margin-top:10px"><b>🔌 Nguồn dữ liệu TikTok Shop US</b><div class="small muted" style="margin:4px 0 8px">Hiện tại: Claude tự đo số đã bán trên trang TikTok Shop mỗi sáng (miễn phí, chưa cần máy bật). ${c?`Đã chọn thêm: <b>${esc(c)}</b>.`:"Chưa gắn công cụ bên thứ 3."}</div>
+  <div class="small">Công cụ có thể gắn: <b>FastMoss</b>, <b>Kalodata</b>, <b>EchoTik</b>, <b>Shoplus</b> (bảng xếp hạng sản phẩm bán chạy, tăng trưởng 7/30 ngày). Cách gắn: anh đăng ký tài khoản và đăng nhập trên Chrome máy công ty → mỗi sáng Claude đọc bảng xếp hạng ngách cốc/thảm/dép và đưa vào bảng trên.</div></div>`}
+/* ② Tin hot – chỉ tin hot, chọn ngày */
+function nwView(){if(typeof rdLoad==="function")rdLoad(false);const F=S.rdFeed,items=(typeof rdItems==="function"?rdItems():[]).map((x,i)=>({...x,_i:String(i),day:String(x.day||F?.date||"").slice(0,10)})).filter(x=>x.category==="Tin hot");
+  const days=[...new Set(items.map(x=>x.day).filter(Boolean))].sort().reverse(),R=S.rd;if(!days.includes(R.nday))R.nday=days[0]||"";
+  const list=items.filter(x=>x.day===R.nday).sort((a,b)=>(+b.score||0)-(+a.score||0)),shown=list.slice(0,lim("nw"));
+  return`${rsViewTabs()}<div class="sec-h"><div><h2>② Tin hot → ý tưởng sản phẩm</h2><p>Phim, game, nhạc, sự kiện Mỹ · cập nhật mỗi sáng 7:40 · mỗi tin có sản phẩm nên làm, câu lệnh AI và điều cần tránh.</p></div></div>
+  ${!F?`<div class="panel"><p class="small muted">Đang tải…</p></div>`:`<div class="rd-days">${days.slice(0,7).map(d=>`<button class="btn sm ${d===R.nday?"pri":"ghost"}" data-act="nwDay" data-id="${d}">${rdDayLabel(d)} <span class="small">(${items.filter(x=>x.day===d).length})</span></button>`).join("")}</div>
+  <div class="panel">${list.length?`<div class="rd-grid rd-news">${shown.map(x=>rdCard(x,false)).join("")}</div>${moreBtn("nw",shown.length,list.length)}`:'<p class="small muted">Chưa có tin hot ngày này.</p>'}</div>`}`}
+Object.assign(ACT,{nwDay:d=>{S.rd.nday=d;S.lim={};render()}});
 Object.assign(ACT,{huOnly:v=>{S.hu.only=v;S.lim={};render()},rsMore:()=>{S.rsMore=!S.rsMore;render()}});
 document.addEventListener("change",e=>{const t=e.target;if(t.id==="huSort"){S.hu.sort=t.value;render()}if(t.id==="huSrc"){S.hu.src=t.value;S.lim={};render()}if(t.id==="huQ"){S.hu.q=t.value.trim();S.lim={};render()}});
 /* 🎨 BIẾN THỂ (giám đốc 26/12: "từ chủ đề đó phát triển tự tìm ra những hình ảnh tương tự cùng sp đấy – cùng chủ đề hay nhân vật
