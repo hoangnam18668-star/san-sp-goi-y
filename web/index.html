@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.26o", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.26p", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -4310,7 +4310,8 @@ function etPodView(){etLoad();const D=S.et.data,all=D?.pod||[],kinds=[...new Set
      <td><button class="btn sm ${S.hu.open===id?"pri":"ghost"}" data-act="huVar" data-id="${esc(id)}">🎨 Biến thể</button></td></tr>${S.hu.open===id?huVarBox(r):""}`};
   const sec=k=>{const L=all.filter(x=>x.kind===k),up=L.filter(x=>x.s7>=20&&etRatio(x)>=0.25).sort((a,b)=>etRatio(b)*Math.sqrt(b.s7)-etRatio(a)*Math.sqrt(a.s7)).slice(0,10),us=new Set(up.map(x=>x.id)),
       hot=L.filter(x=>!us.has(x.id)).sort((a,b)=>b.s7-a.s7).slice(0,30-up.length);if(!hot.length&&!up.length)return"";const first=k===kinds[0];
-    return`<details class="panel" style="margin-bottom:12px" ${first||S.et.pk?"open":""}><summary style="cursor:pointer"><b style="font-size:16px">${esc(k)}</b> <span class="small muted">· ${hot.length} đang bán chạy · ${up.length} có thể sẽ hot</span></summary>
+    return`<details class="panel" style="margin-bottom:12px" ${first||S.et.pk?"open":""}><summary style="cursor:pointer"><b style="font-size:16px">${k==="Dép"?"Dép clog in toàn thân (all-over print)":esc(k)}</b> <span class="small muted">· ${hot.length} đang bán chạy · ${up.length} có thể sẽ hot</span></summary>
+     ${k==="Dép"?`<div class="small" style="margin:6px 0">Kiểu dép clog in kín cả đôi theo chủ đề (kinh dị, săn bắn/camo, câu cá, thú cưng, nghề nghiệp, game…). Nhiều mẫu bán chạy đang dùng <b>nhân vật/thương hiệu</b> (gắn nhãn đỏ) – chỉ học <b>bố cục + chủ đề</b>, tự vẽ nhân vật/hoạ tiết riêng, không in tên, logo, khuôn mặt nhân vật.</div>`:""}
      <div class="scroll"><table class="tbl"><thead><tr><th>Sản phẩm</th><th class="num">Giá bán</th><th class="num">Bán 7 ngày</th><th class="num">Đã bán</th><th></th></tr></thead><tbody>
      ${up.length?`<tr><td colspan="5" class="small"><b>📈 Có thể sẽ hot – đang tăng tốc</b></td></tr>${up.map(x=>row(x,"up")).join("")}`:""}
      ${hot.length?`<tr><td colspan="5" class="small"><b>🔥 Đang bán chạy</b></td></tr>${hot.map(x=>row(x,"hot")).join("")}`:""}</tbody></table></div></details>`};
