@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.26q", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.26r", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -4143,7 +4143,7 @@ function huRows(){const td=today(),out=[];
     Object.entries(it).forEach(([link,v])=>{const d=Object.keys(v.h||{}).sort();if(!d.length)return;const L=v.h[d[d.length-1]],P=d.length>1?v.h[d[0]]:null;
       const total=+L.sold||0,span=P?Math.max(1,dayDiff(d[0],d[d.length-1])):0,rate=P?Math.max(0,(total-(+P.sold||0))/span):null;
       if(total<100&&!(rate>=3))return;const nm=v.title||"",ip=typeof poIP==="function"&&poIP(nm);
-      out.push({src:"TikTok US",name:nm,img:v.img||F[link]||"",link,first:v.firstSeen||d[0],firstLbl:"Theo dõi từ",rate,recent:rate==null?null:Math.round(rate*14),prev:null,total,price:L.price,
+      out.push({src:"TikTok US",name:nm,img:v.img||F[link]||"",link:ttToEt(link)||link,first:v.firstSeen||d[0],firstLbl:"Theo dõi từ",rate,recent:rate==null?null:Math.round(rate*14),prev:null,total,price:L.price,
         isNew:!!v.firstSeen&&v.firstSeen>=addDays(td,-20)&&total<1000,up:rate!=null&&rate>=5,ip,type:winType(nm),q:nm.split(/\s+/).slice(0,5).join(" ")})})}
   if(S.hu.src!=="mine"){etLoad();const seen=new Set(out.map(r=>String(r.link).split("/").pop()));(S.et.data?.pod||[]).forEach(x=>{if(seen.has(x.id))return;const ip=typeof poIP==="function"&&poIP(x.name);
       out.push({src:"TikTok US",name:x.name,img:x.img,link:x.link,first:x.day||S.et.data.date,firstLbl:"EchoTik",rate:(+x.s7||0)/7,recent:+x.s7||0,prev:null,total:+x.total||0,price:String(x.price||"").replace(/^\$/,""),
@@ -4322,6 +4322,17 @@ function etPodView(){etLoad();const D=S.et.data,all=D?.pod||[],kinds=[...new Set
   <div class="actions" style="margin-bottom:10px"><select class="inp" id="etPk" style="width:auto"><option value="">Tất cả ngách</option>${kinds.map(k=>`<option ${S.et.pk===k?"selected":""}>${esc(k)}</option>`).join("")}</select></div>
   ${ks.map(sec).join("")||`<div class="panel"><div class="empty" style="padding:20px">${D?"Chưa có mẫu.":"Đang tải…"}</div></div>`}`}
 document.addEventListener("change",e=>{if(e.target.id==="etPk"){S.et.pk=e.target.value;render()}});
+/* (26/12) 1) Mọi link TikTok Shop Mỹ (shop.tiktok.com/us/pdp/…/<mã>) bấm từ VN bị chuyển về trang chủ TikTok Shop VN → tự đổi sang trang sản phẩm EchoTik cùng mã.
+   2) Bấm vào ảnh sản phẩm (bảng, thẻ) → phóng to ảnh; bấm ra ngoài hoặc Esc để đóng. */
+const ttToEt=u=>{const m=String(u||"").match(/shop\.tiktok\.com\/(?:us\/)?(?:view\/product\/|pdp\/(?:[^/?#]*\/)?)(\d{15,20})/);return m?"https://echotik.live/products/"+m[1]:null};
+function zoomImg(src,href){let o=document.getElementById("zoomBox");if(!o){o=document.createElement("div");o.id="zoomBox";o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:zoom-out;padding:20px";o.addEventListener("click",e=>{if(!e.target.closest("a"))o.remove()});document.body.appendChild(o)}
+  const big=String(src).replace(/_thumbnail_\d+x\d*/,"").replace(/_\d+x\d+(\.\w+)$/,"$1");
+  o.innerHTML=`<img src="${esc(big)}" onerror="if(this.src!=='${esc(src)}')this.src='${esc(src)}'" referrerpolicy="no-referrer" style="max-width:92vw;max-height:84vh;object-fit:contain;border-radius:10px;background:#fff">${href?`<a href="${esc(href)}" target="_blank" rel="noopener" class="btn sm" style="margin-top:12px;background:#fff">Mở trang sản phẩm ↗</a>`:""}<div class="small" style="color:#ddd;margin-top:6px">Bấm ra ngoài hoặc Esc để đóng</div>`}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("zoomBox")?.remove()});
+document.addEventListener("click",e=>{if(S.tab!=="sanpham")return;const im=e.target.closest&&e.target.closest("img");
+  if(im&&im.closest(".tbl,.rd-card,.rd-grid,td")&&!im.closest("#zoomBox")){e.preventDefault();e.stopPropagation();const a=im.closest("a");let h=a?a.href:(im.closest("tr,.rd-card")?.querySelector("a[href^='http']")?.href||"");h=ttToEt(h)||h;zoomImg(im.currentSrc||im.src,h);return}
+  const a=e.target.closest&&e.target.closest("a[href]");if(a){const n=ttToEt(a.href);if(n)a.href=n}},true);
+(function(){const st=document.createElement("style");st.textContent=".tbl td img,.rd-card img{cursor:zoom-in}";document.head.appendChild(st)})();
 </script>
 <script type="text/plain" id="src-32-topics">
 /* 32 – 📈 CHỦ ĐỀ ĐANG THEO DÕI (giám đốc yêu cầu 09/12/2026, học từ bảng "Chủ đề trên TikTok Shop" của web Nova).
