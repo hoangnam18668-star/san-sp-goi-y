@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.26r", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.26s", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -1795,6 +1795,7 @@ function rsEval(x,cfg=rsCfg()){const h=[...(x.hist||[])].filter(p=>p&&p.d).sort(
 function pgResearch(){
   if(!S.staff&&!S.rsSub&&S.db){S.rsSub=1;S.db.doc("settings/research").onSnapshot(s=>{S.rsCfgDoc=s.exists?s.data():null;render()},()=>{})}
   if(S.rsView==="tt"&&typeof etPodView==="function")return etPodView();
+  if(S.rsView==="tt2"&&typeof etPod2View==="function")return etPod2View();
   if(S.rsView==="hunt"&&typeof huView==="function")return huView();
   if(S.rsView==="news"&&typeof nwView==="function")return nwView();
   if(S.rsView==="dtt"&&typeof etDropView==="function")return etDropView();
@@ -2037,7 +2038,7 @@ const rsViewTabs=()=>{const v=S.rsView,b=(id,l,on)=>`<button class="btn sm ${on?
   /* 26/12: chỉ 2 mục POD / Drop; POD chia 3 phần: mẫu đang bán tốt · tin hot · TikTok Shop US hot. Các mục khác tạm ẩn. */
   const dr=["drop","dtt","dsim","dsrc"].includes(v),pod=!dr;
   return`<div style="margin-bottom:10px"><div class="seg">${b("hunt","🎨 POD",pod)}${b("dtt","🚚 Drop",dr)}</div>
-  ${pod?`<div class="seg" style="margin-top:6px">${b("hunt","① Mẫu đang bán tốt",v==="hunt")}${b("news","② Tin hot",v==="news")}${b("tt","③ SP bán chạy trên sàn",v==="tt")}</div>`
+  ${pod?`<div class="seg" style="margin-top:6px">${b("hunt","① Mẫu đang bán tốt",v==="hunt")}${b("news","② Tin hot",v==="news")}${b("tt","③ SP bán chạy trên sàn",v==="tt")}${b("tt2","④ Hàng in khác",v==="tt2")}</div>`
    :`<div class="seg" style="margin-top:6px">${b("dtt","① SP bán chạy trên sàn",v==="dtt")}${b("dsrc","② Nguồn nhập nhiều sàn",v==="dsrc"||v==="drop")}${b("dsim","③ Tương tự mẫu đã bán",v==="dsim")}</div>`}</div>`};
 function rdDayLabel(d){const t=today();return d===t?"Hôm nay":d===addDays(t,-1)?"Hôm qua":fmtD(d).slice(0,5)}
 function rdCard(x,tracked){const tt=String(x.name).replace(/^\[Hot đa sàn\]\s*/,""),nm=rsUrl(x.link)?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(tt)} ↗</a>`:esc(tt);
@@ -4220,7 +4221,7 @@ S.et={data:null,at:0,busy:false,k:"",sub:0};
 /* Lưu ở ref/echotik (máy chủ công ty; seller đọc được; KHÔNG đưa lên GitHub công khai vì là dữ liệu trả phí của EchoTik). */
 /* Link TikTok Shop Mỹ mở từ Việt Nam bị chuyển về trang chủ TikTok Shop VN (giám đốc 26/12: "link không đúng sp") → link chính mở trang sản phẩm trên EchoTik (đã đăng nhập, xem đúng sp, số bán, video, shop); link TikTok giữ ở tlink (cần VPN Mỹ). */
 const etFix=x=>x&&x.id?{...x,tlink:"https://shop.tiktok.com/us/pdp/"+x.id,link:"https://echotik.live/products/"+x.id}:x;
-function etLoad(){if(S.et.sub||!S.db)return;S.et.sub=1;S.db.doc("ref/echotik").onSnapshot(s=>{const d=s.exists?s.data():null;S.et.data=d?{...d,pod:(d.pod||[]).map(etFix),drop:(d.drop||[]).map(etFix)}:null;if(S.tab==="sanpham")render()},()=>{})}
+function etLoad(){if(S.et.sub||!S.db)return;S.et.sub=1;S.db.doc("ref/echotik").onSnapshot(s=>{const d=s.exists?s.data():null;S.et.data=d?{...d,pod:(d.pod||[]).map(etFix),pod2:(d.pod2||[]).map(etFix),drop:(d.drop||[]).map(etFix)}:null;if(S.tab==="sanpham")render()},()=>{})}
 function etDropPanel(){etLoad();const D=S.et.data;if(!D?.drop?.length)return"";const kinds=[...new Set(D.drop.map(x=>x.kind))],L=D.drop.filter(x=>!S.et.k||x.kind===S.et.k);
   const enc=encodeURIComponent,q=x=>x.name.replace(/[^a-z0-9 ]/gi," ").split(/\s+/).filter(w=>w.length>2).slice(0,4).join(" ");
   return`<div class="panel" style="margin-bottom:14px"><b>🔥 ① Drop đang bán chạy trên sàn TikTok Shop US</b> <span class="small muted">· EchoTik ${esc(fmtD(D.date||""))} · xếp theo bán 7 ngày · mỗi mẫu có giá nhập tối đa để đạt lãi mục tiêu + nút tìm nguồn ở SHEIN, Temu, AliExpress, Amazon, Walmart, 1688</span>
@@ -4304,24 +4305,29 @@ function dsrcView(){etLoad();dsrcLoad();const D=S.dsrc.data,ET={};(S.et.data?.dr
 /* POD ③ theo ngách (giám đốc 26/12: "phần pod echotik lọc không tốt, làm thành ngách và nhiều lên"):
    ref/echotik.pod – mỗi ngách ~30 mẫu hàng in/cá nhân hoá: 📈 có thể sẽ hot (≥25% số bán trong 7 ngày, bán 7 ngày ≥20) + 🔥 đang bán chạy. Bấm 🎨 lấy câu lệnh làm biến thể. */
 const ETP_ORDER=["Cốc / tumbler","Thảm","Dép","Áo / hoodie","Trang trí / quà"];
-function etPodView(){etLoad();const D=S.et.data,all=D?.pod||[],kinds=[...new Set(all.map(x=>x.kind))].sort((a,b)=>(ETP_ORDER.indexOf(a)+99)%99-(ETP_ORDER.indexOf(b)+99)%99);
-  const row=(x,tag)=>{const id="p"+x.id,r={name:x.name,type:winType(x.name),ip:typeof poIP==="function"&&poIP(x.name),q:x.name.split(/\s+/).slice(0,5).join(" ")};
+const ETP2_ORDER=["Áo","Chăn / mền","Tranh","Cờ","Ornament","Tạp dề / khăn","Gối","Thảm tắm","Lịch / sổ","Móc khoá","Bánh xe / ô tô","Túi","Hộp / quà","Ốp / phụ kiện","Đèn / decor","Mũ","Bít tất"];
+function etPod2View(){return etPodView(2)}
+function etPodView(v2){etLoad();const D=S.et.data,F=v2?"pod2":"pod",ORD=v2?ETP2_ORDER:ETP_ORDER,PK=v2?"pk2":"pk",all=D?.[F]||[],kinds=[...new Set(all.map(x=>x.kind))].sort((a,b)=>(ORD.indexOf(a)+99)%99-(ORD.indexOf(b)+99)%99);
+  const row=(x,tag)=>{const id="p"+x.id,r={name:x.name,type:winType(x.name),ip:!!x.ip||(typeof poIP==="function"&&poIP(x.name)),q:x.name.split(/\s+/).slice(0,5).join(" ")};
     return`<tr><td style="min-width:240px">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="width:48px;height:48px;object-fit:cover;border-radius:8px;float:left;margin-right:8px">`:""}
       <b><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name.slice(0,70))}</a></b><div class="small muted">${tag==="up"?`📈 ${Math.round(etRatio(x)*100)}% số bán nằm trong 7 ngày qua`:`🔥 đã bán ${int(x.total)}`}${r.ip?' · <span style="color:#b91c1c">dính thương hiệu – chỉ học kiểu</span>':""}</div></td>
-     <td class="num">${esc(x.price)}</td><td class="num"><b>${int(x.s7)}</b></td><td class="num">${int(x.total)}</td>
+     <td class="num">${typeof x.price==="number"?"$"+x.price:esc(x.price)}</td><td class="num"><b>${int(x.s7)}</b></td><td class="num">${int(x.total)}</td>
      <td><button class="btn sm ${S.hu.open===id?"pri":"ghost"}" data-act="huVar" data-id="${esc(id)}">🎨 Biến thể</button></td></tr>${S.hu.open===id?huVarBox(r):""}`};
   const sec=k=>{const L=all.filter(x=>x.kind===k),up=L.filter(x=>x.s7>=20&&etRatio(x)>=0.25).sort((a,b)=>etRatio(b)*Math.sqrt(b.s7)-etRatio(a)*Math.sqrt(a.s7)).slice(0,10),us=new Set(up.map(x=>x.id)),
-      hot=L.filter(x=>!us.has(x.id)).sort((a,b)=>b.s7-a.s7).slice(0,30-up.length);if(!hot.length&&!up.length)return"";const first=k===kinds[0];
-    return`<details class="panel" style="margin-bottom:12px" ${first||S.et.pk?"open":""}><summary style="cursor:pointer"><b style="font-size:16px">${k==="Dép"?"Dép clog in toàn thân (all-over print)":k==="Cốc / tumbler"?"Cốc / tumbler 30–40oz in hình":esc(k)}</b> <span class="small muted">· ${hot.length} đang bán chạy · ${up.length} có thể sẽ hot</span></summary>
+      cap=k==="Cốc / tumbler"?80:30,hot=L.filter(x=>!us.has(x.id)).sort((a,b)=>b.s7-a.s7).slice(0,cap-up.length);if(!hot.length&&!up.length)return"";const first=k===kinds[0];
+    return`<details class="panel" style="margin-bottom:12px" ${first||S.et[PK]?"open":""}><summary style="cursor:pointer"><b style="font-size:16px">${k==="Dép"?"Dép clog in toàn thân (all-over print)":k==="Cốc / tumbler"?"Cốc / tumbler 30–40oz in hình":esc(k)}</b> <span class="small muted">· ${hot.length} đang bán chạy · ${up.length} có thể sẽ hot</span></summary>
      ${k==="Dép"?`<div class="small" style="margin:6px 0">Kiểu dép clog in kín cả đôi theo chủ đề (kinh dị, săn bắn/camo, câu cá, thú cưng, nghề nghiệp, game…). Nhiều mẫu bán chạy đang dùng <b>nhân vật/thương hiệu</b> (gắn nhãn đỏ) – chỉ học <b>bố cục + chủ đề</b>, tự vẽ nhân vật/hoạ tiết riêng, không in tên, logo, khuôn mặt nhân vật.</div>`:""}
      <div class="scroll"><table class="tbl"><thead><tr><th>Sản phẩm</th><th class="num">Giá bán</th><th class="num">Bán 7 ngày</th><th class="num">Đã bán</th><th></th></tr></thead><tbody>
      ${up.length?`<tr><td colspan="5" class="small"><b>📈 Có thể sẽ hot – đang tăng tốc</b></td></tr>${up.map(x=>row(x,"up")).join("")}`:""}
      ${hot.length?`<tr><td colspan="5" class="small"><b>🔥 Đang bán chạy</b></td></tr>${hot.map(x=>row(x,"hot")).join("")}`:""}</tbody></table></div></details>`};
-  const ks=S.et.pk?[S.et.pk]:kinds;
-  return`${rsViewTabs()}<div class="sec-h"><div><h2>③ Sản phẩm đang có lượt bán tốt trên sàn TikTok Shop US</h2><p>EchoTik${D?.date?` · ${esc(fmtD(D.date))}`:""} · hàng in / cá nhân hoá, chia theo ngách, mỗi ngách ~30 mẫu · đã loại hàng phôi trơn và thương hiệu · bấm 🎨 để lấy câu lệnh làm mẫu biến thể · bấm tên sản phẩm để mở trang EchoTik (đúng sản phẩm, số bán, video); trang TikTok Shop Mỹ chỉ mở đúng khi bật VPN Mỹ.</p></div></div>
+  const ks=S.et[PK]?[S.et[PK]]:kinds;
+  if(v2)return`${rsViewTabs()}<div class="sec-h"><div><h2>④ Hàng in khác có thể bán (ngoài cốc, thảm, dép)</h2><p>EchoTik${D?.date?` · ${esc(fmtD(D.date))}`:""} · các loại hàng in / cá nhân hoá đang có lượt bán trên TikTok Shop US: chăn, tranh, cờ, ornament, tạp dề, gối, thảm tắm, lịch, móc khoá, phụ kiện ô tô… · mỗi loại ~30 mẫu · bấm ảnh để phóng to, bấm 🎨 để lấy câu lệnh làm mẫu riêng · nhãn đỏ = dính thương hiệu/người nổi tiếng, chỉ học kiểu.</p></div></div>
+  <div class="actions" style="margin-bottom:10px"><select class="inp" id="etPk2" style="width:auto"><option value="">Tất cả loại hàng</option>${kinds.map(k=>`<option ${S.et.pk2===k?"selected":""}>${esc(k)}</option>`).join("")}</select></div>
+  ${ks.map(sec).join("")||`<div class="panel"><div class="empty" style="padding:20px">${D?"Chưa có mẫu.":"Đang tải…"}</div></div>`}`;
+  return`${rsViewTabs()}<div class="sec-h"><div><h2>③ Sản phẩm đang có lượt bán tốt trên sàn TikTok Shop US</h2><p>EchoTik${D?.date?` · ${esc(fmtD(D.date))}`:""} · hàng in / cá nhân hoá, chia theo ngách, mỗi ngách ~30 mẫu (cốc ~80) · đã loại hàng phôi trơn và thương hiệu · bấm 🎨 để lấy câu lệnh làm mẫu biến thể · bấm tên sản phẩm để mở trang EchoTik (đúng sản phẩm, số bán, video); trang TikTok Shop Mỹ chỉ mở đúng khi bật VPN Mỹ.</p></div></div>
   <div class="actions" style="margin-bottom:10px"><select class="inp" id="etPk" style="width:auto"><option value="">Tất cả ngách</option>${kinds.map(k=>`<option ${S.et.pk===k?"selected":""}>${esc(k)}</option>`).join("")}</select></div>
   ${ks.map(sec).join("")||`<div class="panel"><div class="empty" style="padding:20px">${D?"Chưa có mẫu.":"Đang tải…"}</div></div>`}`}
-document.addEventListener("change",e=>{if(e.target.id==="etPk"){S.et.pk=e.target.value;render()}});
+document.addEventListener("change",e=>{if(e.target.id==="etPk"){S.et.pk=e.target.value;render()}if(e.target.id==="etPk2"){S.et.pk2=e.target.value;render()}});
 /* (26/12) 1) Mọi link TikTok Shop Mỹ (shop.tiktok.com/us/pdp/…/<mã>) bấm từ VN bị chuyển về trang chủ TikTok Shop VN → tự đổi sang trang sản phẩm EchoTik cùng mã.
    2) Bấm vào ảnh sản phẩm (bảng, thẻ) → phóng to ảnh; bấm ra ngoài hoặc Esc để đóng. */
 const ttToEt=u=>{const m=String(u||"").match(/shop\.tiktok\.com\/(?:us\/)?(?:view\/product\/|pdp\/(?:[^/?#]*\/)?)(\d{15,20})/);return m?"https://echotik.live/products/"+m[1]:null};
