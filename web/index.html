@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.26n", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.26o", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -1794,7 +1794,8 @@ function rsEval(x,cfg=rsCfg()){const h=[...(x.hist||[])].filter(p=>p&&p.d).sort(
 /* ---------- Trang ---------- */
 function pgResearch(){
   if(!S.staff&&!S.rsSub&&S.db){S.rsSub=1;S.db.doc("settings/research").onSnapshot(s=>{S.rsCfgDoc=s.exists?s.data():null;render()},()=>{})}
-  if(["hunt","tt"].includes(S.rsView)&&typeof huView==="function")return huView();
+  if(S.rsView==="tt"&&typeof etPodView==="function")return etPodView();
+  if(S.rsView==="hunt"&&typeof huView==="function")return huView();
   if(S.rsView==="news"&&typeof nwView==="function")return nwView();
   if(S.rsView==="dtt"&&typeof etDropView==="function")return etDropView();
   if(S.rsView==="dsim"&&typeof dsimView==="function")return dsimView();
@@ -4297,6 +4298,27 @@ function dsrcView(){etLoad();dsrcLoad();const D=S.dsrc.data,ET={};(S.et.data?.dr
     <div class="rd-grid">${g.items.map(x=>card(x,mx)).join("")}</div>
     <div class="actions" style="margin-top:6px;flex-wrap:wrap;gap:4px"><span class="small muted">Xem thêm ở:</span>${ET_SRC.map(([l,u])=>`<a class="btn sm ghost" target="_blank" rel="noopener" href="${u(encodeURIComponent(g.k))}">${l}</a>`).join("")}</div></div>`}).join("")}
   <p class="hint">Danh sách SHEIN cũ: <button class="btn sm ghost" data-act="rsView" data-id="drop">mở</button></p>`}
+
+/* POD ③ theo ngách (giám đốc 26/12: "phần pod echotik lọc không tốt, làm thành ngách và nhiều lên"):
+   ref/echotik.pod – mỗi ngách ~30 mẫu hàng in/cá nhân hoá: 📈 có thể sẽ hot (≥25% số bán trong 7 ngày, bán 7 ngày ≥20) + 🔥 đang bán chạy. Bấm 🎨 lấy câu lệnh làm biến thể. */
+const ETP_ORDER=["Cốc / tumbler","Thảm","Dép","Áo / hoodie","Trang trí / quà"];
+function etPodView(){etLoad();const D=S.et.data,all=D?.pod||[],kinds=[...new Set(all.map(x=>x.kind))].sort((a,b)=>(ETP_ORDER.indexOf(a)+99)%99-(ETP_ORDER.indexOf(b)+99)%99);
+  const row=(x,tag)=>{const id="p"+x.id,r={name:x.name,type:winType(x.name),ip:typeof poIP==="function"&&poIP(x.name),q:x.name.split(/\s+/).slice(0,5).join(" ")};
+    return`<tr><td style="min-width:240px">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="width:48px;height:48px;object-fit:cover;border-radius:8px;float:left;margin-right:8px">`:""}
+      <b><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name.slice(0,70))}</a></b><div class="small muted">${tag==="up"?`📈 ${Math.round(etRatio(x)*100)}% số bán nằm trong 7 ngày qua`:`🔥 đã bán ${int(x.total)}`}${r.ip?' · <span style="color:#b91c1c">dính thương hiệu – chỉ học kiểu</span>':""}</div></td>
+     <td class="num">${esc(x.price)}</td><td class="num"><b>${int(x.s7)}</b></td><td class="num">${int(x.total)}</td>
+     <td><button class="btn sm ${S.hu.open===id?"pri":"ghost"}" data-act="huVar" data-id="${esc(id)}">🎨 Biến thể</button></td></tr>${S.hu.open===id?huVarBox(r):""}`};
+  const sec=k=>{const L=all.filter(x=>x.kind===k),up=L.filter(x=>x.s7>=20&&etRatio(x)>=0.25).sort((a,b)=>etRatio(b)*Math.sqrt(b.s7)-etRatio(a)*Math.sqrt(a.s7)).slice(0,10),us=new Set(up.map(x=>x.id)),
+      hot=L.filter(x=>!us.has(x.id)).sort((a,b)=>b.s7-a.s7).slice(0,30-up.length);if(!hot.length&&!up.length)return"";const first=k===kinds[0];
+    return`<details class="panel" style="margin-bottom:12px" ${first||S.et.pk?"open":""}><summary style="cursor:pointer"><b style="font-size:16px">${esc(k)}</b> <span class="small muted">· ${hot.length} đang bán chạy · ${up.length} có thể sẽ hot</span></summary>
+     <div class="scroll"><table class="tbl"><thead><tr><th>Sản phẩm</th><th class="num">Giá bán</th><th class="num">Bán 7 ngày</th><th class="num">Đã bán</th><th></th></tr></thead><tbody>
+     ${up.length?`<tr><td colspan="5" class="small"><b>📈 Có thể sẽ hot – đang tăng tốc</b></td></tr>${up.map(x=>row(x,"up")).join("")}`:""}
+     ${hot.length?`<tr><td colspan="5" class="small"><b>🔥 Đang bán chạy</b></td></tr>${hot.map(x=>row(x,"hot")).join("")}`:""}</tbody></table></div></details>`};
+  const ks=S.et.pk?[S.et.pk]:kinds;
+  return`${rsViewTabs()}<div class="sec-h"><div><h2>③ Sản phẩm đang có lượt bán tốt trên sàn TikTok Shop US</h2><p>EchoTik${D?.date?` · ${esc(fmtD(D.date))}`:""} · hàng in / cá nhân hoá, chia theo ngách, mỗi ngách ~30 mẫu · đã loại hàng phôi trơn và thương hiệu · bấm 🎨 để lấy câu lệnh làm mẫu biến thể.</p></div></div>
+  <div class="actions" style="margin-bottom:10px"><select class="inp" id="etPk" style="width:auto"><option value="">Tất cả ngách</option>${kinds.map(k=>`<option ${S.et.pk===k?"selected":""}>${esc(k)}</option>`).join("")}</select></div>
+  ${ks.map(sec).join("")||`<div class="panel"><div class="empty" style="padding:20px">${D?"Chưa có mẫu.":"Đang tải…"}</div></div>`}`}
+document.addEventListener("change",e=>{if(e.target.id==="etPk"){S.et.pk=e.target.value;render()}});
 </script>
 <script type="text/plain" id="src-32-topics">
 /* 32 – 📈 CHỦ ĐỀ ĐANG THEO DÕI (giám đốc yêu cầu 09/12/2026, học từ bảng "Chủ đề trên TikTok Shop" của web Nova).
