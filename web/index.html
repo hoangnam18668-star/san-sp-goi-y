@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.26a", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.26b", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -1794,6 +1794,7 @@ function rsEval(x,cfg=rsCfg()){const h=[...(x.hist||[])].filter(p=>p&&p.d).sort(
 /* ---------- Trang ---------- */
 function pgResearch(){
   if(!S.staff&&!S.rsSub&&S.db){S.rsSub=1;S.db.doc("settings/research").onSnapshot(s=>{S.rsCfgDoc=s.exists?s.data():null;render()},()=>{})}
+  if(S.rsView==="hunt"&&typeof huView==="function")return huView();
   if(S.rsView==="today"&&typeof tdView==="function")return tdView();
   if(S.rsView==="drop")return dropView();
   if(S.rsView==="win"&&typeof winView==="function")return winView();
@@ -2003,7 +2004,7 @@ Object.assign(ACT,{
 
 /* ===== Xem gợi ý theo ngày (đọc thẳng feed.json do Claude cập nhật mỗi sáng) =====
    Mỗi ngày một trang: Hot đa sàn → Cốc → Thảm → Dép → POD khác → Tin hot. Bấm "Theo dõi" để đưa vào Danh sách đang theo dõi. */
-S.rsView="today";S.rd={day:"",cat:"",q:""};S.rdFeed=null;let rdBusy=false,rdAt=0;
+S.rsView="hunt";S.rd={day:"",cat:"",q:""};S.rdFeed=null;let rdBusy=false,rdAt=0;
 const RD_SECS=[["tt","🔥 Đang win trên TikTok – mẫu bán chạy 14 ngày qua của các shop trong hệ thống"],["mine","🎯 Mẫu tương tự đang bán tốt (Etsy – chỉ giữ mẫu có người mua 24h, ≥10 giỏ hàng hoặc Bestseller)"],["hot","🔥 Hot đa sàn – tiềm năng TikTok",x=>/^\[Hot đa sàn\]/.test(x.name)],["Cốc 30-40oz","☕ Cốc 30–40oz"],["Thảm","🟫 Thảm"],["Dép clog","🩴 Dép clog & charm"],["POD khác","🎁 POD khác"],["Tin hot","📰 Tin hot nước Mỹ"]];
 const rdSec=x=>/^\[Đang win TikTok\]/.test(x.name)?"tt":/^\[Giống mẫu mình bán\]/.test(x.name)?"mine":/^\[Hot đa sàn\]/.test(x.name)?"hot":x.category;
 /* Mẫu "Giống mẫu mình bán": Claude đọc Etsy bằng Chrome mỗi sáng theo kiểu × ngách của mẫu win (Cotik + SimpleHub), lưu ở settings/feedX {days:{ngày:[mục]}} (không đưa lên GitHub). */
@@ -2026,11 +2027,13 @@ async function rdLoad(force){const url=String(S.rsCfgDoc?.feedUrl||window.APP_CO
   catch(e){S.rdErr="Chưa đọc được danh sách gợi ý ("+(e.message||e)+")."}
   finally{rdBusy=false;if(S.tab==="sanpham")render()}}
 /* Tab gọn (giám đốc yêu cầu 09/12/2026 "khá nhiều mục, tối ưu để nhân viên dễ dùng"): 3 tab chính + 1 tab Phân tích cho giám đốc; tab con chỉ hiện khi cần. */
-const rsViewTabs=()=>{const v=S.rsView,grp=v==="today"?"today":["day","track"].includes(v)?"sug":v==="drop"?"drop":"ana";
+const rsViewTabs=()=>{const v=S.rsView,grp=v==="hunt"?"hunt":v==="today"?"today":["day","track"].includes(v)?"sug":v==="drop"?"drop":"ana";
   const b=(id,l,on)=>`<button class="btn sm ${on?"pri":"ghost"}" data-act="rsView" data-id="${id}">${l}</button>`;
   const sub=grp==="sug"?`<div class="seg" style="margin-top:6px">${b("day","Theo ngày",v==="day")}${b("track","Đang theo dõi",v==="track")}</div>`
     :grp==="ana"?`<div class="seg" style="margin-top:6px">${b("topic","📈 Chủ đề",v==="topic")}<button class="btn sm ${v==="win"&&S.win?.tab!=="idea"?"pri":"ghost"}" data-act="rsWin" data-id="rank">🏆 Mẫu đã bán</button><button class="btn sm ${v==="win"&&S.win?.tab==="idea"?"pri":"ghost"}" data-act="rsWin" data-id="idea">💡 Mẫu mới đang thử</button></div>`:"";
-  return`<div style="margin-bottom:10px"><div class="seg">${b("today","✅ Việc hôm nay",grp==="today")}${b("day","🔎 Gợi ý sản phẩm",grp==="sug")}${b("drop","🚚 Hàng Drop",grp==="drop")}${b("topic","📊 Phân tích",grp==="ana")}</div>${sub}</div>`};
+  const hot=b("hunt","🔥 Sản phẩm đang ra đơn",v==="hunt");
+  if(v==="hunt"&&!S.rsMore)return`<div style="margin-bottom:10px"><div class="seg">${hot}<button class="btn sm ghost" data-act="rsMore">Mục khác ▾</button></div></div>`;
+  return`<div style="margin-bottom:10px"><div class="seg">${hot}${b("today","✅ Việc hôm nay",grp==="today")}${b("day","🔎 Gợi ý sản phẩm",grp==="sug")}${b("drop","🚚 Hàng Drop",grp==="drop")}${b("topic","📊 Phân tích",grp==="ana")}</div>${sub}</div>`};
 function rdDayLabel(d){const t=today();return d===t?"Hôm nay":d===addDays(t,-1)?"Hôm qua":fmtD(d).slice(0,5)}
 function rdCard(x,tracked){const tt=String(x.name).replace(/^\[Hot đa sàn\]\s*/,""),nm=rsUrl(x.link)?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(tt)} ↗</a>`:esc(tt);
   const pic=rsUrl(x.img)?`<a href="${esc(rsUrl(x.link)?x.link:x.img)}" target="_blank" rel="noopener" class="rs-pic"><img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('rs-nopic');this.remove()"></a>`:`<span class="rs-pic rs-nopic"></span>`;
@@ -4119,6 +4122,85 @@ Object.assign(ACT,{rsWin:v=>{S.rsView="win";S.win.tab=v;render()},wiSt:v=>{S.win
 document.addEventListener("change",e=>{const t=e.target,k=t.dataset?.wi;if(!k||S.staff)return;const list=wiList().map(x=>({...x})),x=list[+t.dataset.i];if(!x)return;
   x[k]=t.value.trim();if(k==="st"&&t.value==="dang"&&!x.start)x.start=today();wiSave(list)});
 
+/* 🔥 SẢN PHẨM ĐANG RA ĐƠN (giám đốc 26/12/2026: "làm lại phần Săn sản phẩm gọn lại, chỉ cần sp đã bán/đang bán có lượt bán tốt,
+   sắp xếp theo ngày… để biết được là sp mới và đang có biểu hiện ra đơn tốt").
+   Gộp 2 nguồn vào 1 bảng: (1) mẫu của mình (đơn Cotik POD/Drop + SimpleHub) và (2) sản phẩm thật trên TikTok Shop US
+   (tiktok_snap.json – Claude chụp số đã bán mỗi sáng). Chỉ giữ hàng ra đơn tốt; mặc định mới bắt đầu bán lên đầu. */
+S.hu={src:"all",sort:"new",only:"",q:""};S.snap={data:null,at:0,busy:false};
+const snapUrl=()=>String(S.rsCfgDoc?.feedUrl||window.APP_CONFIG?.feedUrl||"").trim().replace(/feed\.json(\?.*)?$/,"tiktok_snap.json");
+async function snapLoad(){const u=snapUrl();if(!rsUrl(u)||S.snap.busy||(S.snap.data&&Date.now()-S.snap.at<20*60e3))return;S.snap.busy=true;S.snap.at=Date.now();
+  try{const r=await fetch(u+"?t="+Date.now(),{cache:"no-store"});if(r.ok)S.snap.data=await r.json()}catch(e){}finally{S.snap.busy=false;if(S.tab==="sanpham")render()}}
+function huRows(){const td=today(),out=[];
+  if(S.hu.src!=="tt"){let W=[];try{W=winGroups()}catch(e){}
+    W.forEach(g=>{if((g.n14||0)<3)return;const days=g.age?Math.min(14,g.age):14,rate=(g.n14||0)/days;
+      out.push({src:"Của mình",name:g.name,img:g.img||"",link:"",first:g.first||null,firstLbl:"Bắt đầu bán",rate,recent:g.n14,prev:g.p14,total:g.n,isNew:!!g.isNew,up:g.tr>=0.5,ip:!!g.ip,type:g.type,q:g.q})})}
+  if(S.hu.src!=="mine"){const it=S.snap.data?.items||{},F={};(S.rdFeed?.items||[]).forEach(x=>{if(x.link&&x.img)F[x.link]=x.img});
+    Object.entries(it).forEach(([link,v])=>{const d=Object.keys(v.h||{}).sort();if(!d.length)return;const L=v.h[d[d.length-1]],P=d.length>1?v.h[d[0]]:null;
+      const total=+L.sold||0,span=P?Math.max(1,dayDiff(d[0],d[d.length-1])):0,rate=P?Math.max(0,(total-(+P.sold||0))/span):null;
+      if(total<100&&!(rate>=3))return;const nm=v.title||"",ip=typeof poIP==="function"&&poIP(nm);
+      out.push({src:"TikTok US",name:nm,img:v.img||F[link]||"",link,first:v.firstSeen||d[0],firstLbl:"Theo dõi từ",rate,recent:rate==null?null:Math.round(rate*14),prev:null,total,price:L.price,
+        isNew:!!v.firstSeen&&v.firstSeen>=addDays(td,-20)&&total<1000,up:rate!=null&&rate>=5,ip,type:winType(nm),q:nm.split(/\s+/).slice(0,5).join(" ")})})}
+  let L=out;const q=S.hu.q.toLowerCase();if(q)L=L.filter(r=>r.name.toLowerCase().includes(q));
+  if(S.hu.only==="new")L=L.filter(r=>r.isNew);if(S.hu.only==="up")L=L.filter(r=>r.up);if(S.hu.only==="safe")L=L.filter(r=>!r.ip);
+  const k=S.hu.sort,R=r=>r.rate==null?-1:r.rate;
+  return L.sort(k==="rate"?(a,b)=>R(b)-R(a):k==="total"?(a,b)=>b.total-a.total:(a,b)=>(b.isNew-a.isNew)||String(b.first||"").localeCompare(String(a.first||""))||R(b)-R(a))}
+function huView(){snapLoad();if(typeof rdLoad==="function")rdLoad(false);if(!S.staff)winLoad();
+  const L=huRows(),top=L.slice(0,Math.max(60,lim("hu"))),busy=S.snap.busy||winBusy||S.po?.busy,snapDay=Object.values(S.snap.data?.items||{}).reduce((m,v)=>Object.keys(v.h||{}).reduce((a,b)=>b>a?b:a,m),"");
+  const chip=(k,l,n)=>`<button class="chip ${S.hu.only===k?"on":""}" data-act="huOnly" data-id="${k}">${l}${n!=null?` <b>${n}</b>`:""}</button>`;
+  const enc=encodeURIComponent,row=(r,i)=>`<tr><td>${i+1}</td>
+    <td style="min-width:260px">${r.img?`<img src="${esc(r.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="width:56px;height:56px;object-fit:cover;border-radius:8px;float:left;margin-right:10px">`:""}
+      <b>${r.link?`<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.name.slice(0,80))} ↗</a>`:esc(r.name.replace(/….*$/,"").slice(0,80))}</b>
+      <div class="small muted">${esc(r.src)} · ${esc(r.type)}${r.price?` · $${esc(String(r.price))}`:""}</div>
+      ${r.isNew?`<span class="pill p-acc">🆕 Mới</span> `:""}${r.up?`<span class="pill p-good">📈 Đang lên</span> `:""}${r.ip?`<span class="pill p-bad">Dính thương hiệu – chỉ học kiểu</span>`:""}</td>
+    <td class="small">${r.first?`${esc(r.firstLbl)}<br><b>${esc(fmtD(r.first))}</b>`:"—"}</td>
+    <td class="num"><b>${r.rate==null?"—":r.rate>=10?int(r.rate):r.rate.toFixed(1)}</b>${r.rate==null?`<div class="small muted">cần thêm 1 ngày đo</div>`:""}</td>
+    <td class="num">${r.recent==null?"—":int(r.recent)}${r.prev!=null?` <span class="small muted">/ ${int(r.prev)}</span>`:""}</td>
+    <td class="num">${int(r.total)}</td>
+    <td><div class="actions" style="flex-wrap:wrap;gap:4px"><a class="btn sm ghost" target="_blank" rel="noopener" href="https://www.tiktok.com/search?q=${enc(r.q)}">TikTok</a><a class="btn sm ghost" target="_blank" rel="noopener" href="https://www.etsy.com/search?q=${enc(r.q)}">Etsy</a><button class="btn sm ${S.hu.open===String(i)?"pri":""}" data-act="huVar" data-id="${i}">🎨 Biến thể</button></div></td></tr>${S.hu.open===String(i)?huVarBox(r):""}`;
+  return`${rsViewTabs()}<div class="sec-h"><div><h2>🔥 Sản phẩm đang ra đơn</h2><p>Chỉ hiện sản phẩm <b>đã bán / đang bán có lượt bán tốt</b>: mẫu của mình (từ 3 đơn trong 14 ngày – Cotik POD/Drop + SimpleHub) và sản phẩm thật trên TikTok Shop US (từ 100 đã bán hoặc ≥3 đơn/ngày – Claude đo số đã bán mỗi sáng${snapDay?`, lần đo gần nhất ${esc(fmtD(snapDay))}`:""}). Mặc định <b>🆕 sản phẩm mới bắt đầu bán lên đầu</b>, rồi tới ngày gần nhất, cùng ngày thì ai ra nhiều đơn/ngày hơn đứng trước.</p></div></div>
+  <div class="panel"><div class="actions" style="margin-bottom:10px;flex-wrap:wrap">
+    <select class="inp" id="huSort" style="width:auto">${[["new","🆕 Mới bắt đầu bán trước"],["rate","Ra nhiều đơn/ngày nhất"],["total","Tổng đã bán nhiều nhất"]].map(([k,l])=>`<option value="${k}" ${S.hu.sort===k?"selected":""}>${l}</option>`).join("")}</select>
+    <select class="inp" id="huSrc" style="width:auto">${[["all","Tất cả nguồn"],["mine","Mẫu của mình"],["tt","TikTok Shop US (thị trường)"]].map(([k,l])=>`<option value="${k}" ${S.hu.src===k?"selected":""}>${l}</option>`).join("")}</select>
+    <div class="chips" style="display:flex;flex-wrap:wrap;gap:6px">${chip("","Tất cả")}${chip("new","🆕 Chỉ hàng mới")}${chip("up","📈 Đang lên")}${chip("safe","✅ Không dính thương hiệu")}</div>
+    <input class="inp" id="huQ" placeholder="🔎 Tìm (vd: doormat, clog, tumbler…)" value="${esc(S.hu.q)}" style="width:220px">${busy?`<span class="small muted">Đang tải…</span>`:""}</div>
+    ${!L.length?`<div class="empty" style="padding:20px">${busy?"Đang tải số bán…":"Chưa có sản phẩm nào đạt mức ra đơn tốt trong bộ lọc này."}</div>`:`
+    <div class="small muted" style="margin-bottom:8px">${L.length} sản phẩm · ${L.filter(r=>r.isNew).length} hàng mới · ${L.filter(r=>r.up).length} đang lên. “Đơn/ngày” của mẫu mình = đơn 14 ngày gần nhất ÷ số ngày; của TikTok = số đã bán tăng thêm ÷ số ngày giữa 2 lần đo.</div>
+    <div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>Sản phẩm</th><th>Ngày</th><th class="num">Đơn/ngày</th><th class="num">14 ngày<br><span class="small muted">/ 14 ngày trước</span></th><th class="num">Tổng đã bán</th><th>Tìm tương tự</th></tr></thead>
+    <tbody>${top.map(row).join("")}</tbody></table></div>${moreBtn("hu",top.length,L.length)}`}</div>`}
+Object.assign(ACT,{huOnly:v=>{S.hu.only=v;S.lim={};render()},rsMore:()=>{S.rsMore=!S.rsMore;render()}});
+document.addEventListener("change",e=>{const t=e.target;if(t.id==="huSort"){S.hu.sort=t.value;render()}if(t.id==="huSrc"){S.hu.src=t.value;S.lim={};render()}if(t.id==="huQ"){S.hu.q=t.value.trim();S.lim={};render()}});
+/* 🎨 BIẾN THỂ (giám đốc 26/12: "từ chủ đề đó phát triển tự tìm ra những hình ảnh tương tự cùng sp đấy – cùng chủ đề hay nhân vật
+   nhưng cảnh quay hay hình ảnh ăn mặc khác"). Với mỗi sản phẩm đang ra đơn: tạo 6 câu lệnh AI cùng chủ đề, đổi BỐI CẢNH + TRANG PHỤC + PHONG CÁCH,
+   kèm nút tìm ảnh tham khảo. Nhân vật/thương hiệu có bản quyền → thay bằng nhân vật TỰ TẠO cùng kiểu (không vẽ lại nhân vật gốc). */
+const HU_V={"Noel":["an original cheerful winter character",["cozy red knit sweater and scarf","plaid flannel shirt and beanie","vintage long winter coat","matching family pajamas"],["snowy cabin porch at night","christmas tree farm at sunset","hot cocoa by a crackling fireplace","sledding down a snowy hill"]],
+ "Halloween / kinh dị":["an original spooky character",["tattered black cloak","vintage gothic dress","retro 80s slasher-movie jacket","witch hat and boots"],["foggy cornfield at midnight","abandoned carnival","old haunted mansion hallway","full moon graveyard"]],
+ "Săn bắn / camo":["an original rugged deer hunter",["camo jacket and orange cap","flannel and hunting vest","winter parka with fur hood","vintage canvas coat"],["tree stand at dawn","frosty field with deer silhouettes","campfire at hunting camp","pickup truck on a back road"]],
+ "Câu cá / nông trại":["an original country fisherman",["bucket hat and fishing vest","denim overalls","rain jacket and waders","straw cowboy hat"],["misty lake at sunrise","old red barn","wooden dock at sunset","river with jumping bass"]],
+ "Thú cưng":["an original cute dog or cat",["tiny knitted sweater","bandana","superhero cape","cozy pajamas"],["sunny backyard","couch with blankets","snowy walk in the park","beach at sunset"]],
+ "Game / retro":["an original retro gamer character",["neon 80s windbreaker","pixel-art armor","hoodie and headphones","arcade staff uniform"],["neon arcade","synthwave city at night","8-bit fantasy castle","retro bedroom with CRT tv"]],
+ "Đồ uống":["an original drink mascot",["vintage diner uniform","summer beach outfit","cowboy outfit","winter sweater"],["retro soda shop","beach bar","desert road trip","snowy ski lodge"]],
+ "Thể thao":["an original sports fan character",["vintage varsity jacket","game day jersey with no team name","tailgate flannel","winter stadium parka"],["stadium lights at night","tailgate party","snowy field","backyard game"]],
+ "Gia đình / mẹ":["an original stylish mom character",["cozy cardigan","sunflower sundress","messy bun and denim jacket","matching mommy-and-me outfits"],["coffee shop morning","garden with flowers","family road trip","kitchen baking day"]],
+ "Hoa / nữ tính":["an original floral illustration",["boho dress","vintage tea-party outfit","denim and sneakers","flowy pastel gown"],["wildflower meadow","cottage garden","spring picnic","rainy window with flowers"]],
+ "Quái vật / phim":["an original giant monster",["no outfit, scaly armor","retro movie-poster style","wearing a tiny santa hat","cyberpunk armor"],["city skyline at night","stormy ocean","volcano island","snowy mountain town"]]};
+const HU_DEF=["an original character matching this product's theme",["cozy winter outfit","summer outfit","vintage western outfit","streetwear outfit"],["snowy night","sunny beach","desert at sunset","neon city at night"]];
+const HU_STYLE=["vintage poster illustration","watercolor","bold cartoon sticker style","retro 70s sunset style","realistic painted style","neon synthwave"];
+const HU_COWBOY=/cowboy|western|ranch|rodeo|outlaw/i;
+function huVariants(r){const nm=r.name||"";let k=(winNiches(nm)[0])||"";let V=HU_V[k]||HU_DEF;
+  if(HU_COWBOY.test(nm))V=["an original cowboy seen from behind or with hat shading the face",["long duster coat","poncho with tribal pattern","denim jacket and bandana","winter sheepskin coat"],["desert at golden hour","old western town street","campfire under the stars","snowy ranch fence"]];
+  const what=WIN_TEN[r.type]||"print product",out=[];
+  for(let i=0;i<6;i++){const o=V[1][i%V[1].length],s=V[2][(i+1)%V[2].length],st=HU_STYLE[i];
+    out.push(`${V[0]}, wearing ${o}, ${s}, ${st}, print design for a ${what}, no logos, no existing characters, no real people, no brand or title text`)}
+  return out}
+Object.assign(ACT,{huVar:v=>{S.hu.open=S.hu.open===v?"":v;render()},huCopy:t=>{try{navigator.clipboard.writeText(t).then(()=>toast("Đã chép câu lệnh"),()=>toast("Không chép được – bôi đen để chép"))}catch(e){toast("Không chép được")}}});
+function huVarBox(r){const enc=encodeURIComponent,base=r.q||r.name.split(/\s+/).slice(0,5).join(" ");
+  return`<tr><td></td><td colspan="6" style="background:var(--bg2,#f7f7fb)"><b>🎨 6 biến thể cùng chủ đề – đổi bối cảnh, trang phục, phong cách</b>
+   ${r.ip?`<div class="small" style="color:#b91c1c;margin:4px 0">Mẫu gốc dính thương hiệu/nhân vật có bản quyền → các câu lệnh dưới đây dùng <b>nhân vật tự tạo</b> cùng kiểu, không vẽ lại nhân vật gốc, không dùng tên/khuôn mặt người thật.</div>`:`<div class="small muted" style="margin:4px 0">Chép câu lệnh dán vào công cụ AI tạo ảnh của công ty, chọn 2–3 ảnh đẹp nhất để làm mẫu mới.</div>`}
+   <ol style="margin:6px 0 6px 18px">${huVariants(r).map(p=>`<li class="small" style="margin:4px 0">${esc(p)} <button class="btn sm ghost" data-act="huCopy" data-id="${esc(p)}">Chép</button></li>`).join("")}</ol>
+   <div class="actions" style="flex-wrap:wrap;gap:4px"><span class="small muted">Ảnh tham khảo:</span>
+    <a class="btn sm ghost" target="_blank" rel="noopener" href="https://www.pinterest.com/search/pins/?q=${enc(base+" design")}">Pinterest</a>
+    <a class="btn sm ghost" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${enc(base+" design ideas")}">Google Ảnh</a>
+    <a class="btn sm ghost" target="_blank" rel="noopener" href="https://www.etsy.com/search?q=${enc(base)}">Etsy</a></div></td></tr>`}
 </script>
 <script type="text/plain" id="src-32-topics">
 /* 32 – 📈 CHỦ ĐỀ ĐANG THEO DÕI (giám đốc yêu cầu 09/12/2026, học từ bảng "Chủ đề trên TikTok Shop" của web Nova).
