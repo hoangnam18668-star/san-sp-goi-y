@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.26g", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.26h", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -3993,7 +3993,7 @@ function dropView(){dpLoad(false);const D=S.dp.data,p=dpParams(),F=S.dp,q=F.q.tr
   const all=(D?.items||[]).filter(x=>x&&x.name),subs=[...new Set(all.filter(x=>x.category===F.cat&&x.sub).map(x=>x.sub))],last=all.reduce((m,x)=>x.day>m?x.day:m,""),nNew=all.filter(x=>x.day===last).length,list=all.filter(x=>(!F.fresh||x.day===last)&&(!F.cat||x.category===F.cat)&&(!F.sub||x.sub===F.sub)&&(!q||[x.name,x.nameEn].some(v=>String(v||"").toLowerCase().includes(q))));
   const secs=DP_CATS.map(c=>{const it=list.filter(x=>x.category===c).sort((a,b)=>(b.day||"").localeCompare(a.day||"")||dpSoldN(b.sold)-dpSoldN(a.sold)||(+b.rating||0)-(+a.rating||0));if(!it.length)return"";const sh=it.slice(0,lim("dp"+c));
     return`<div class="rd-sec"><h3>${esc(c)}</h3><span class="small muted">${it.length} mẫu · mẫu mới trước, rồi theo số đã bán</span></div><div class="rd-grid">${sh.map(x=>dpCard(x,p)).join("")}</div>${moreBtn("dp"+c,sh.length,it.length)}`}).join("");
-  return`${rsViewTabs()}${typeof etDropPanel==="function"?etDropPanel():""}<div class="sec-h"><div><h2>🚚 Drop đang bán chạy – SHEIN / Temu</h2><p>Sản phẩm <b>bán chạy</b>, <b>đánh giá ≥4.5★</b> trên sàn nhập hàng, dành cho shop Drop. Web tự tính giá bán TikTok tối thiểu để đạt lãi mục tiêu. ${D?.date?`Cập nhật: <b>${fmtD(D.date)}</b> · ${all.length} mẫu.`:""}</p></div>
+  return`${rsViewTabs()}${typeof etDropPanel==="function"?etDropPanel():""}<div class="sec-h"><div><h2>② Nguồn nhập bán chạy – SHEIN</h2><p>Sản phẩm <b>bán chạy</b>, <b>đánh giá ≥4.5★</b> trên sàn nhập hàng, dành cho shop Drop. Web tự tính giá bán TikTok tối thiểu để đạt lãi mục tiêu. ${D?.date?`Cập nhật: <b>${fmtD(D.date)}</b> · ${all.length} mẫu.`:""}</p></div>
     <div class="actions"><button class="btn sm ghost" data-act="dpReload">Tải lại</button></div></div>
     ${F.err?`<div class="card" style="color:#b91c1c">${esc(F.err)}</div>`:""}${D?.about?`<p class="hint">${esc(D.about)}</p>`:""}
     <div class="card" style="margin-bottom:12px"><div class="actions" style="flex-wrap:wrap;gap:8px;align-items:center">
@@ -4216,11 +4216,16 @@ S.et={data:null,at:0,busy:false,k:"",sub:0};
 function etLoad(){if(S.et.sub||!S.db)return;S.et.sub=1;S.db.doc("ref/echotik").onSnapshot(s=>{S.et.data=s.exists?s.data():null;if(S.tab==="sanpham")render()},()=>{})}
 function etDropPanel(){etLoad();const D=S.et.data;if(!D?.drop?.length)return"";const kinds=[...new Set(D.drop.map(x=>x.kind))],L=D.drop.filter(x=>!S.et.k||x.kind===S.et.k);
   const enc=encodeURIComponent,q=x=>x.name.replace(/[^a-z0-9 ]/gi," ").split(/\s+/).filter(w=>w.length>2).slice(0,4).join(" ");
-  return`<div class="panel" style="margin-bottom:14px"><b>🔥 Drop đang bán chạy trên sàn TikTok Shop US</b> <span class="small muted">· EchoTik ${esc(fmtD(D.date||""))} · xếp theo bán 7 ngày · tìm hàng giống trên SHEIN/Temu rồi đăng</span>
+  return`<div class="panel" style="margin-bottom:14px"><b>🔥 ① Drop đang bán chạy trên sàn TikTok Shop US</b> <span class="small muted">· EchoTik ${esc(fmtD(D.date||""))} · xếp theo bán 7 ngày · mỗi mẫu có giá nhập tối đa để đạt lãi mục tiêu + nút tìm nguồn ở SHEIN, Temu, AliExpress, Amazon, Walmart, 1688</span>
    <div class="chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"><button class="chip ${!S.et.k?"on":""}" data-act="etK" data-id="">Tất cả <b>${D.drop.length}</b></button>${kinds.map(k=>`<button class="chip ${S.et.k===k?"on":""}" data-act="etK" data-id="${esc(k)}">${esc(k)} <b>${D.drop.filter(x=>x.kind===k).length}</b></button>`).join("")}</div>
    <div class="rd-grid">${L.slice(0,lim("etd")).map(x=>`<div class="rd-card"><a class="rs-pic" href="${esc(x.link)}" target="_blank" rel="noopener"><img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('rs-nopic');this.remove()"></a>
     <div class="rd-b"><div class="rd-t"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)} ↗</a></div><div class="rd-m"><span class="pill p-mute">${esc(x.kind)}</span><span class="pill p-acc">${esc(x.price)}</span><span class="pill p-warn">bán 7 ngày ${int(x.s7)}</span><span class="pill p-good">đã bán ${int(x.total)}</span></div>
-    <div class="rd-a"><a class="btn sm" target="_blank" rel="noopener" href="https://us.shein.com/pdsearch/${enc(q(x))}/?sort=8">Tìm trên SHEIN</a><a class="btn sm ghost" target="_blank" rel="noopener" href="https://www.temu.com/search_result.html?search_key=${enc(q(x))}">Temu</a></div></div></div>`).join("")}</div>${moreBtn("etd",Math.min(L.length,lim("etd")),L.length)}</div>`}
+    ${etMax(x)?`<div class="rd-n">💰 Giá bán TikTok ~$${etLow(x).toFixed(2)} → <b>giá nhập tối đa $${etMax(x).toFixed(2)}</b> để lãi ${Math.round(dpParams().target*100)}% (đã trừ phí sàn ${Math.round(dpParams().fee*100)}%, ship $${dpParams().ship}, thuế ${Math.round(dpParams().tax*100)}%)</div>`:""}
+    <div class="rd-a"><span class="small muted">Tìm nguồn nhập:</span>${ET_SRC.map(([l,u],i)=>`<a class="btn sm ${i?"ghost":""}" target="_blank" rel="noopener" href="${u(enc(q(x)))}">${l}</a>`).join("")}</div></div></div>`).join("")}</div>${moreBtn("etd",Math.min(L.length,lim("etd")),L.length)}</div>`}
+/* Nguồn nhập hàng Drop (giám đốc 26/12: "sát hơn, thêm các sàn khác"): so giá nhập ở nhiều sàn với giá bán thật trên TikTok. */
+const ET_SRC=[["SHEIN",q=>`https://us.shein.com/pdsearch/${q}/?sort=8`],["Temu",q=>`https://www.temu.com/search_result.html?search_key=${q}`],["AliExpress",q=>`https://www.aliexpress.us/w/wholesale-${q.replace(/%20/g,"-")}.html?sortType=total_tranpro_desc`],["Amazon",q=>`https://www.amazon.com/s?k=${q}&s=exact-aware-popularity-rank`],["Walmart",q=>`https://www.walmart.com/search?q=${q}&sort=best_seller`],["1688",q=>`https://s.1688.com/selloffer/offer_search.htm?keywords=${q}`]];
+const etLow=x=>{const m=String(x.price||"").match(/[\d.]+/);return m?+m[0]:0};
+function etMax(x){const p=typeof dpParams==="function"?dpParams():null,pr=etLow(x);if(!p||!pr)return 0;const v=(pr*(1-p.fee-p.target)-p.ship)/(1+p.tax);return v>0?v:0}
 Object.assign(ACT,{etK:v=>{S.et.k=v;S.lim={};render()}});
 </script>
 <script type="text/plain" id="src-32-topics">
