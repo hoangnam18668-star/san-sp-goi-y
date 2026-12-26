@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.26d", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.26e", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -2033,7 +2033,7 @@ const rsViewTabs=()=>{const v=S.rsView,b=(id,l,on)=>`<button class="btn sm ${on?
   /* 26/12: chỉ 2 mục POD / Drop; POD chia 3 phần: mẫu đang bán tốt · tin hot · TikTok Shop US hot. Các mục khác tạm ẩn. */
   const pod=["hunt","news","tt"].includes(v)||v!=="drop";
   return`<div style="margin-bottom:10px"><div class="seg">${b("hunt","🎨 POD",pod)}${b("drop","🚚 Drop",v==="drop")}</div>
-  ${pod?`<div class="seg" style="margin-top:6px">${b("hunt","① Mẫu đang bán tốt",v==="hunt")}${b("news","② Tin hot",v==="news")}${b("tt","③ TikTok Shop US hot",v==="tt")}</div>`:""}</div>`};
+  ${pod?`<div class="seg" style="margin-top:6px">${b("hunt","① Mẫu đang bán tốt",v==="hunt")}${b("news","② Tin hot",v==="news")}${b("tt","③ SP bán chạy trên sàn",v==="tt")}</div>`:""}</div>`};
 function rdDayLabel(d){const t=today();return d===t?"Hôm nay":d===addDays(t,-1)?"Hôm qua":fmtD(d).slice(0,5)}
 function rdCard(x,tracked){const tt=String(x.name).replace(/^\[Hot đa sàn\]\s*/,""),nm=rsUrl(x.link)?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(tt)} ↗</a>`:esc(tt);
   const pic=rsUrl(x.img)?`<a href="${esc(rsUrl(x.link)?x.link:x.img)}" target="_blank" rel="noopener" class="rs-pic"><img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('rs-nopic');this.remove()"></a>`:`<span class="rs-pic rs-nopic"></span>`;
@@ -4153,7 +4153,7 @@ function huView(){S.hu.src=S.rsView==="tt"?"tt":"mine";snapLoad();if(typeof rdLo
     <td class="num"><b>${r.rate==null?"—":r.rate>=10?int(r.rate):r.rate.toFixed(1)}</b></td>
     <td class="num">${int(r.total)}</td>
     <td><button class="btn sm ${S.hu.open===String(i)?"pri":"ghost"}" data-act="huVar" data-id="${i}">🎨</button></td></tr>${S.hu.open===String(i)?huVarBox(r):""}`;
-  return`${rsViewTabs()}<div class="sec-h"><div><h2>${S.hu.src==="tt"?"③ TikTok Shop US đang bán hot":"① Mẫu POD của mình đang bán tốt"}</h2><p>${S.hu.src==="tt"?"Sản phẩm thật trên TikTok Shop US, đo số đã bán mỗi sáng":"Đơn Cotik POD + SimpleHub, từ 3 đơn/14 ngày"} · hàng mới bán lên đầu · bấm 🎨 để lấy mẫu biến thể.</p></div></div>
+  return`${rsViewTabs()}<div class="sec-h"><div><h2>${S.hu.src==="tt"?"③ Sản phẩm đang có lượt bán tốt trên sàn TikTok Shop US":"① Mẫu POD của mình đang bán tốt"}</h2><p>${S.hu.src==="tt"?"Sản phẩm của các shop khác đang bán chạy trên sàn – số đã bán đo mỗi sáng":"Đơn Cotik POD + SimpleHub, từ 3 đơn/14 ngày"} · hàng mới bán lên đầu · bấm 🎨 để lấy mẫu biến thể.</p></div></div>
   <div class="panel"><div class="actions" style="margin-bottom:8px;flex-wrap:wrap">
     <select class="inp" id="huSort" style="width:auto">${[["new","Mới nhất"],["rate","Đơn/ngày cao nhất"]].map(([k,l])=>`<option value="${k}" ${S.hu.sort===k?"selected":""}>${l}</option>`).join("")}</select>
     <input class="inp" id="huQ" placeholder="🔎 Tìm" value="${esc(S.hu.q)}" style="width:160px">${busy?`<span class="small muted">Đang tải…</span>`:""}</div>
