@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.26i", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.26j", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -1797,6 +1797,7 @@ function pgResearch(){
   if(["hunt","tt"].includes(S.rsView)&&typeof huView==="function")return huView();
   if(S.rsView==="news"&&typeof nwView==="function")return nwView();
   if(S.rsView==="dtt"&&typeof etDropView==="function")return etDropView();
+  if(S.rsView==="dsim"&&typeof dsimView==="function")return dsimView();
   if(["today","day","track","topic","win"].includes(S.rsView))S.rsView="hunt";if(S.rsView==="hunt")return huView();
   if(S.rsView==="today"&&typeof tdView==="function")return tdView();
   if(S.rsView==="drop")return dropView();
@@ -2032,10 +2033,10 @@ async function rdLoad(force){const url=String(S.rsCfgDoc?.feedUrl||window.APP_CO
 /* Tab gọn (giám đốc yêu cầu 09/12/2026 "khá nhiều mục, tối ưu để nhân viên dễ dùng"): 3 tab chính + 1 tab Phân tích cho giám đốc; tab con chỉ hiện khi cần. */
 const rsViewTabs=()=>{const v=S.rsView,b=(id,l,on)=>`<button class="btn sm ${on?"pri":"ghost"}" data-act="rsView" data-id="${id}">${l}</button>`;
   /* 26/12: chỉ 2 mục POD / Drop; POD chia 3 phần: mẫu đang bán tốt · tin hot · TikTok Shop US hot. Các mục khác tạm ẩn. */
-  const dr=["drop","dtt"].includes(v),pod=!dr;
+  const dr=["drop","dtt","dsim"].includes(v),pod=!dr;
   return`<div style="margin-bottom:10px"><div class="seg">${b("hunt","🎨 POD",pod)}${b("dtt","🚚 Drop",dr)}</div>
   ${pod?`<div class="seg" style="margin-top:6px">${b("hunt","① Mẫu đang bán tốt",v==="hunt")}${b("news","② Tin hot",v==="news")}${b("tt","③ SP bán chạy trên sàn",v==="tt")}</div>`
-   :`<div class="seg" style="margin-top:6px">${b("dtt","① SP bán chạy trên sàn",v==="dtt")}${b("drop","② Nguồn nhập SHEIN",v==="drop")}</div>`}</div>`};
+   :`<div class="seg" style="margin-top:6px">${b("dtt","① SP bán chạy trên sàn",v==="dtt")}${b("drop","② Nguồn nhập SHEIN",v==="drop")}${b("dsim","③ Tương tự mẫu đã bán",v==="dsim")}</div>`}</div>`};
 function rdDayLabel(d){const t=today();return d===t?"Hôm nay":d===addDays(t,-1)?"Hôm qua":fmtD(d).slice(0,5)}
 function rdCard(x,tracked){const tt=String(x.name).replace(/^\[Hot đa sàn\]\s*/,""),nm=rsUrl(x.link)?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(tt)} ↗</a>`:esc(tt);
   const pic=rsUrl(x.img)?`<a href="${esc(rsUrl(x.link)?x.link:x.img)}" target="_blank" rel="noopener" class="rs-pic"><img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('rs-nopic');this.remove()"></a>`:`<span class="rs-pic rs-nopic"></span>`;
@@ -4249,6 +4250,26 @@ function etDropView(){etLoad();const D=S.et.data,kinds=[...new Set((D?.drop||[])
    ${!L.length?`<div class="empty" style="padding:20px">${D?"Không có mẫu nào khớp.":"Đang tải…"}</div>`:`<div class="scroll"><table class="tbl"><thead><tr><th>Sản phẩm</th><th class="num">Giá bán</th><th class="num">Bán 7 ngày</th><th class="num">Đã bán</th><th class="num">Nhập tối đa<br><span class="small muted">lãi ${Math.round(dpParams().target*100)}%</span></th><th></th></tr></thead><tbody>${top.map(row).join("")}</tbody></table></div>${moreBtn("etd",top.length,L.length)}`}</div>`}
 Object.assign(ACT,{etOpen:v=>{S.et.open=S.et.open===v?"":v;render()}});
 document.addEventListener("change",e=>{const t=e.target;if(t.id==="etSort"){S.et.sort=t.value;render()}if(t.id==="etKind"){S.et.k=t.value;S.lim={};render()}if(t.id==="etQ"){S.et.q=t.value.trim();S.lim={};render()}});
+
+/* Drop ③ – tìm mẫu tương tự từ mẫu Drop mình ĐÃ BÁN được (giám đốc 26/12/2026). Nguồn: đơn Drop (bảng Google/Cotik Drop). */
+const DS_STOP=new Set("women womens woman ladies lady for with and the set pcs piece pack new hot sale cute soft warm size plus 1pc 2pc".split(" "));
+const dsKw=n=>String(n||"").toLowerCase().replace(/[^a-z ]/g," ").split(/\s+/).filter(w=>w.length>2&&!DS_STOP.has(w)).slice(0,4);
+function dsimView(){if(!S.staff)winLoad();etLoad();let G=[];const sv=S.win.src,sp=S.win.per;S.win.src="drop";S.win.per="90";try{G=winGroups()}catch(e){}S.win.src=sv;S.win.per=sp;
+  G=G.filter(g=>g.n>=2).sort((a,b)=>b.n14-a.n14||b.n-a.n);const q=(S.ds2q||"").toLowerCase();if(q)G=G.filter(g=>g.name.toLowerCase().includes(q));
+  const ET=S.et.data?.drop||[],enc=encodeURIComponent,top=G.slice(0,lim("dsim")),busy=winBusy||S.ds?.busy;
+  const sim=g=>{const k=dsKw(g.name);return ET.map(x=>({x,sc:dsKw(x.name+" "+x.name).filter(w=>k.includes(w)).length})).filter(o=>o.sc>0).sort((a,b)=>b.sc-a.sc||b.x.s7-a.x.s7).slice(0,3).map(o=>o.x)};
+  const row=(g,i)=>{const k=dsKw(g.name).join(" ")||g.name.split(/\s+/).slice(0,4).join(" "),open=S.ds2o===String(i);
+    return`<tr><td style="min-width:240px"><b>${esc(g.name.replace(/….*$/,"").slice(0,70))}</b><div class="small muted">${esc(g.type)}${g.isNew?" · 🆕 Mới":""}${g.tr>=0.5&&g.n14>=3?" · 📈 Đang lên":""}${g.ip?' · <span style="color:#b91c1c">dính thương hiệu</span>':""}</div></td>
+     <td class="num"><b>${int(g.n14)}</b></td><td class="num">${int(g.n)}</td><td class="num">${g.m==null?"—":pct(g.m)}</td>
+     <td><button class="btn sm ${open?"pri":"ghost"}" data-act="ds2o" data-id="${i}">🔎 Tương tự</button></td></tr>
+     ${open?`<tr><td colspan="5" style="background:var(--bg2,#f7f7fb)">${(()=>{const S2=sim(g);return S2.length?`<b>Đang bán chạy trên TikTok, cùng kiểu:</b>${S2.map(x=>`<div class="small" style="margin:4px 0">• <a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)}</a> · ${esc(x.price)} · bán 7 ngày <b>${int(x.s7)}</b> · nhập tối đa <b>$${etMax(x).toFixed(2)}</b></div>`).join("")}`:`<span class="small muted">Chưa thấy mẫu cùng kiểu trong danh sách EchoTik hôm nay.</span>`})()}
+      <div class="actions" style="margin-top:6px;flex-wrap:wrap;gap:4px"><span class="small muted">Tìm thêm mẫu tương tự “${esc(k)}”:</span><a class="btn sm" target="_blank" rel="noopener" href="https://echotik.live/products?keyword=${enc(k)}&type=1">EchoTik (số bán TikTok)</a><a class="btn sm ghost" target="_blank" rel="noopener" href="https://www.tiktok.com/search?q=${enc(k)}">TikTok</a>${ET_SRC.map(([l,u])=>`<a class="btn sm ghost" target="_blank" rel="noopener" href="${u(enc(k))}">${l}</a>`).join("")}</div>
+      ${g.ip?`<div class="small" style="color:#b91c1c;margin-top:4px">Mẫu gốc dính thương hiệu – chỉ tìm mẫu cùng kiểu dáng/công dụng, không bán hàng nhái.</div>`:""}</td></tr>`:""}`};
+  return`${rsViewTabs()}<div class="sec-h"><div><h2>③ Tìm mẫu tương tự từ mẫu Drop đã bán</h2><p>Mẫu Drop của mình đã ra đơn (90 ngày, từ 2 đơn) · bấm 🔎 để xem mẫu cùng kiểu đang bán chạy trên TikTok và tìm nguồn nhập.</p></div></div>
+  <div class="panel"><div class="actions" style="margin-bottom:8px"><input class="inp" id="ds2q" placeholder="🔎 Tìm" value="${esc(S.ds2q||"")}" style="width:160px">${busy?`<span class="small muted">Đang đọc đơn Drop…</span>`:""}</div>
+  ${!G.length?`<div class="empty" style="padding:20px">${busy?"Đang đọc đơn Drop…":"Chưa có mẫu Drop nào bán từ 2 đơn trong 90 ngày."}</div>`:`<div class="scroll"><table class="tbl"><thead><tr><th>Mẫu đã bán</th><th class="num">Đơn 14 ngày</th><th class="num">Tổng đơn</th><th class="num">% lãi</th><th></th></tr></thead><tbody>${top.map(row).join("")}</tbody></table></div>${moreBtn("dsim",top.length,G.length)}`}</div>`}
+Object.assign(ACT,{ds2o:v=>{S.ds2o=S.ds2o===v?"":v;render()}});
+document.addEventListener("change",e=>{if(e.target.id==="ds2q"){S.ds2q=e.target.value.trim();S.lim={};render()}});
 </script>
 <script type="text/plain" id="src-32-topics">
 /* 32 – 📈 CHỦ ĐỀ ĐANG THEO DÕI (giám đốc yêu cầu 09/12/2026, học từ bảng "Chủ đề trên TikTok Shop" của web Nova).
