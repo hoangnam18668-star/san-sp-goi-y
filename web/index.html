@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.26p", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.26q", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -4218,7 +4218,9 @@ function huVarBox(r){const enc=encodeURIComponent,base=r.q||r.name.split(/\s+/).
    echotik.json cùng kho với feed.json: {pod:[…], drop:[…]} – mỗi mục: name, kind, price, s7 (bán 7 ngày), total, id, link, img. */
 S.et={data:null,at:0,busy:false,k:"",sub:0};
 /* Lưu ở ref/echotik (máy chủ công ty; seller đọc được; KHÔNG đưa lên GitHub công khai vì là dữ liệu trả phí của EchoTik). */
-function etLoad(){if(S.et.sub||!S.db)return;S.et.sub=1;S.db.doc("ref/echotik").onSnapshot(s=>{S.et.data=s.exists?s.data():null;if(S.tab==="sanpham")render()},()=>{})}
+/* Link TikTok Shop Mỹ mở từ Việt Nam bị chuyển về trang chủ TikTok Shop VN (giám đốc 26/12: "link không đúng sp") → link chính mở trang sản phẩm trên EchoTik (đã đăng nhập, xem đúng sp, số bán, video, shop); link TikTok giữ ở tlink (cần VPN Mỹ). */
+const etFix=x=>x&&x.id?{...x,tlink:"https://shop.tiktok.com/us/pdp/"+x.id,link:"https://echotik.live/products/"+x.id}:x;
+function etLoad(){if(S.et.sub||!S.db)return;S.et.sub=1;S.db.doc("ref/echotik").onSnapshot(s=>{const d=s.exists?s.data():null;S.et.data=d?{...d,pod:(d.pod||[]).map(etFix),drop:(d.drop||[]).map(etFix)}:null;if(S.tab==="sanpham")render()},()=>{})}
 function etDropPanel(){etLoad();const D=S.et.data;if(!D?.drop?.length)return"";const kinds=[...new Set(D.drop.map(x=>x.kind))],L=D.drop.filter(x=>!S.et.k||x.kind===S.et.k);
   const enc=encodeURIComponent,q=x=>x.name.replace(/[^a-z0-9 ]/gi," ").split(/\s+/).filter(w=>w.length>2).slice(0,4).join(" ");
   return`<div class="panel" style="margin-bottom:14px"><b>🔥 ① Drop đang bán chạy trên sàn TikTok Shop US</b> <span class="small muted">· EchoTik ${esc(fmtD(D.date||""))} · xếp theo bán 7 ngày · mỗi mẫu có giá nhập tối đa để đạt lãi mục tiêu + nút tìm nguồn ở SHEIN, Temu, AliExpress, Amazon, Walmart, 1688</span>
@@ -4262,7 +4264,7 @@ document.addEventListener("change",e=>{const t=e.target;if(t.id==="etSort"){S.et
 /* Drop ③ – tìm mẫu tương tự từ mẫu Drop mình ĐÃ BÁN được (giám đốc 26/12/2026). Nguồn: đơn Drop (bảng Google/Cotik Drop). */
 const DS_STOP=new Set("women womens woman ladies lady for with and the set pcs piece pack new hot sale cute soft warm size plus 1pc 2pc".split(" "));
 const dsKw=n=>String(n||"").toLowerCase().replace(/[^a-z ]/g," ").split(/\s+/).filter(w=>w.length>2&&!DS_STOP.has(w)).slice(0,4);
-S.dsim={data:null,sub:0};function dsimLoad(){if(S.dsim.sub||!S.db)return;S.dsim.sub=1;S.db.doc("ref/dropSim").onSnapshot(s=>{S.dsim.data=s.exists?s.data():null;if(S.tab==="sanpham")render()},()=>{})}
+S.dsim={data:null,sub:0};function dsimLoad(){if(S.dsim.sub||!S.db)return;S.dsim.sub=1;S.db.doc("ref/dropSim").onSnapshot(s=>{const d=s.exists?s.data():null;if(d?.m)for(const k in d.m)d.m[k].sim=(d.m[k].sim||[]).map(etFix);S.dsim.data=d;if(S.tab==="sanpham")render()},()=>{})}
 const dsThumb=(x,sz)=>`<a href="${esc(x.link)}" target="_blank" rel="noopener" title="${esc(x.n)} · ${esc(x.p)} · bán 7 ngày ${int(x.s7)}" style="display:inline-block;text-align:center;margin:0 6px 4px 0;vertical-align:top;width:${sz}px"><img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'" style="width:${sz}px;height:${sz}px;object-fit:cover;border-radius:8px;display:block"><span class="small" style="display:block;line-height:1.2">${int(x.s7)}/7n</span></a>`;
 function dsimView(){if(!S.staff)winLoad();etLoad();dsimLoad();let G=[];const sv=S.win.src,sp=S.win.per;S.win.src="drop";S.win.per="90";try{G=winGroups()}catch(e){}S.win.src=sv;S.win.per=sp;
   G=G.filter(g=>g.n>=2).sort((a,b)=>b.n14-a.n14||b.n-a.n);const q=(S.ds2q||"").toLowerCase();if(q)G=G.filter(g=>g.name.toLowerCase().includes(q));
@@ -4310,13 +4312,13 @@ function etPodView(){etLoad();const D=S.et.data,all=D?.pod||[],kinds=[...new Set
      <td><button class="btn sm ${S.hu.open===id?"pri":"ghost"}" data-act="huVar" data-id="${esc(id)}">🎨 Biến thể</button></td></tr>${S.hu.open===id?huVarBox(r):""}`};
   const sec=k=>{const L=all.filter(x=>x.kind===k),up=L.filter(x=>x.s7>=20&&etRatio(x)>=0.25).sort((a,b)=>etRatio(b)*Math.sqrt(b.s7)-etRatio(a)*Math.sqrt(a.s7)).slice(0,10),us=new Set(up.map(x=>x.id)),
       hot=L.filter(x=>!us.has(x.id)).sort((a,b)=>b.s7-a.s7).slice(0,30-up.length);if(!hot.length&&!up.length)return"";const first=k===kinds[0];
-    return`<details class="panel" style="margin-bottom:12px" ${first||S.et.pk?"open":""}><summary style="cursor:pointer"><b style="font-size:16px">${k==="Dép"?"Dép clog in toàn thân (all-over print)":esc(k)}</b> <span class="small muted">· ${hot.length} đang bán chạy · ${up.length} có thể sẽ hot</span></summary>
+    return`<details class="panel" style="margin-bottom:12px" ${first||S.et.pk?"open":""}><summary style="cursor:pointer"><b style="font-size:16px">${k==="Dép"?"Dép clog in toàn thân (all-over print)":k==="Cốc / tumbler"?"Cốc / tumbler 30–40oz in hình":esc(k)}</b> <span class="small muted">· ${hot.length} đang bán chạy · ${up.length} có thể sẽ hot</span></summary>
      ${k==="Dép"?`<div class="small" style="margin:6px 0">Kiểu dép clog in kín cả đôi theo chủ đề (kinh dị, săn bắn/camo, câu cá, thú cưng, nghề nghiệp, game…). Nhiều mẫu bán chạy đang dùng <b>nhân vật/thương hiệu</b> (gắn nhãn đỏ) – chỉ học <b>bố cục + chủ đề</b>, tự vẽ nhân vật/hoạ tiết riêng, không in tên, logo, khuôn mặt nhân vật.</div>`:""}
      <div class="scroll"><table class="tbl"><thead><tr><th>Sản phẩm</th><th class="num">Giá bán</th><th class="num">Bán 7 ngày</th><th class="num">Đã bán</th><th></th></tr></thead><tbody>
      ${up.length?`<tr><td colspan="5" class="small"><b>📈 Có thể sẽ hot – đang tăng tốc</b></td></tr>${up.map(x=>row(x,"up")).join("")}`:""}
      ${hot.length?`<tr><td colspan="5" class="small"><b>🔥 Đang bán chạy</b></td></tr>${hot.map(x=>row(x,"hot")).join("")}`:""}</tbody></table></div></details>`};
   const ks=S.et.pk?[S.et.pk]:kinds;
-  return`${rsViewTabs()}<div class="sec-h"><div><h2>③ Sản phẩm đang có lượt bán tốt trên sàn TikTok Shop US</h2><p>EchoTik${D?.date?` · ${esc(fmtD(D.date))}`:""} · hàng in / cá nhân hoá, chia theo ngách, mỗi ngách ~30 mẫu · đã loại hàng phôi trơn và thương hiệu · bấm 🎨 để lấy câu lệnh làm mẫu biến thể.</p></div></div>
+  return`${rsViewTabs()}<div class="sec-h"><div><h2>③ Sản phẩm đang có lượt bán tốt trên sàn TikTok Shop US</h2><p>EchoTik${D?.date?` · ${esc(fmtD(D.date))}`:""} · hàng in / cá nhân hoá, chia theo ngách, mỗi ngách ~30 mẫu · đã loại hàng phôi trơn và thương hiệu · bấm 🎨 để lấy câu lệnh làm mẫu biến thể · bấm tên sản phẩm để mở trang EchoTik (đúng sản phẩm, số bán, video); trang TikTok Shop Mỹ chỉ mở đúng khi bật VPN Mỹ.</p></div></div>
   <div class="actions" style="margin-bottom:10px"><select class="inp" id="etPk" style="width:auto"><option value="">Tất cả ngách</option>${kinds.map(k=>`<option ${S.et.pk===k?"selected":""}>${esc(k)}</option>`).join("")}</select></div>
   ${ks.map(sec).join("")||`<div class="panel"><div class="empty" style="padding:20px">${D?"Chưa có mẫu.":"Đang tải…"}</div></div>`}`}
 document.addEventListener("change",e=>{if(e.target.id==="etPk"){S.et.pk=e.target.value;render()}});
