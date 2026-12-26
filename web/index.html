@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.26f", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.26g", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -3993,7 +3993,7 @@ function dropView(){dpLoad(false);const D=S.dp.data,p=dpParams(),F=S.dp,q=F.q.tr
   const all=(D?.items||[]).filter(x=>x&&x.name),subs=[...new Set(all.filter(x=>x.category===F.cat&&x.sub).map(x=>x.sub))],last=all.reduce((m,x)=>x.day>m?x.day:m,""),nNew=all.filter(x=>x.day===last).length,list=all.filter(x=>(!F.fresh||x.day===last)&&(!F.cat||x.category===F.cat)&&(!F.sub||x.sub===F.sub)&&(!q||[x.name,x.nameEn].some(v=>String(v||"").toLowerCase().includes(q))));
   const secs=DP_CATS.map(c=>{const it=list.filter(x=>x.category===c).sort((a,b)=>(b.day||"").localeCompare(a.day||"")||dpSoldN(b.sold)-dpSoldN(a.sold)||(+b.rating||0)-(+a.rating||0));if(!it.length)return"";const sh=it.slice(0,lim("dp"+c));
     return`<div class="rd-sec"><h3>${esc(c)}</h3><span class="small muted">${it.length} mẫu · mẫu mới trước, rồi theo số đã bán</span></div><div class="rd-grid">${sh.map(x=>dpCard(x,p)).join("")}</div>${moreBtn("dp"+c,sh.length,it.length)}`}).join("");
-  return`${rsViewTabs()}<div class="sec-h"><div><h2>🚚 Drop đang bán chạy – SHEIN / Temu</h2><p>Sản phẩm <b>bán chạy</b>, <b>đánh giá ≥4.5★</b> trên sàn nhập hàng, dành cho shop Drop. Web tự tính giá bán TikTok tối thiểu để đạt lãi mục tiêu. ${D?.date?`Cập nhật: <b>${fmtD(D.date)}</b> · ${all.length} mẫu.`:""}</p></div>
+  return`${rsViewTabs()}${typeof etDropPanel==="function"?etDropPanel():""}<div class="sec-h"><div><h2>🚚 Drop đang bán chạy – SHEIN / Temu</h2><p>Sản phẩm <b>bán chạy</b>, <b>đánh giá ≥4.5★</b> trên sàn nhập hàng, dành cho shop Drop. Web tự tính giá bán TikTok tối thiểu để đạt lãi mục tiêu. ${D?.date?`Cập nhật: <b>${fmtD(D.date)}</b> · ${all.length} mẫu.`:""}</p></div>
     <div class="actions"><button class="btn sm ghost" data-act="dpReload">Tải lại</button></div></div>
     ${F.err?`<div class="card" style="color:#b91c1c">${esc(F.err)}</div>`:""}${D?.about?`<p class="hint">${esc(D.about)}</p>`:""}
     <div class="card" style="margin-bottom:12px"><div class="actions" style="flex-wrap:wrap;gap:8px;align-items:center">
@@ -4140,6 +4140,9 @@ function huRows(){const td=today(),out=[];
       if(total<100&&!(rate>=3))return;const nm=v.title||"",ip=typeof poIP==="function"&&poIP(nm);
       out.push({src:"TikTok US",name:nm,img:v.img||F[link]||"",link,first:v.firstSeen||d[0],firstLbl:"Theo dõi từ",rate,recent:rate==null?null:Math.round(rate*14),prev:null,total,price:L.price,
         isNew:!!v.firstSeen&&v.firstSeen>=addDays(td,-20)&&total<1000,up:rate!=null&&rate>=5,ip,type:winType(nm),q:nm.split(/\s+/).slice(0,5).join(" ")})})}
+  if(S.hu.src!=="mine"){etLoad();const seen=new Set(out.map(r=>String(r.link).split("/").pop()));(S.et.data?.pod||[]).forEach(x=>{if(seen.has(x.id))return;const ip=typeof poIP==="function"&&poIP(x.name);
+      out.push({src:"TikTok US",name:x.name,img:x.img,link:x.link,first:x.day||S.et.data.date,firstLbl:"EchoTik",rate:(+x.s7||0)/7,recent:+x.s7||0,prev:null,total:+x.total||0,price:String(x.price||"").replace(/^\$/,""),
+        isNew:String(x.id)>="1732700000000000000",up:(+x.s7||0)>=70,ip,type:winType(x.name),q:x.name.split(/\s+/).slice(0,5).join(" ")})})}
   let L=out;const q=S.hu.q.toLowerCase();if(q)L=L.filter(r=>r.name.toLowerCase().includes(q));
   if(S.hu.only==="new")L=L.filter(r=>r.isNew);if(S.hu.only==="up")L=L.filter(r=>r.up);if(S.hu.only==="safe")L=L.filter(r=>!r.ip);
   const k=S.hu.sort,R=r=>r.rate==null?-1:r.rate;
@@ -4206,6 +4209,19 @@ function huVarBox(r){const enc=encodeURIComponent,base=r.q||r.name.split(/\s+/).
     <a class="btn sm ghost" target="_blank" rel="noopener" href="https://www.pinterest.com/search/pins/?q=${enc(base+" design")}">Pinterest</a>
     <a class="btn sm ghost" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${enc(base+" design ideas")}">Google Ảnh</a>
     <a class="btn sm ghost" target="_blank" rel="noopener" href="https://www.etsy.com/search?q=${enc(base)}">Etsy</a></div></td></tr>`}
+/* EchoTik (giám đốc mua gói Basic 26/12/2026: "dùng cái này tìm sp cho cả bên drop… tách ra pod thì sp gì, drop sp gì").
+   echotik.json cùng kho với feed.json: {pod:[…], drop:[…]} – mỗi mục: name, kind, price, s7 (bán 7 ngày), total, id, link, img. */
+S.et={data:null,at:0,busy:false,k:"",sub:0};
+/* Lưu ở ref/echotik (máy chủ công ty; seller đọc được; KHÔNG đưa lên GitHub công khai vì là dữ liệu trả phí của EchoTik). */
+function etLoad(){if(S.et.sub||!S.db)return;S.et.sub=1;S.db.doc("ref/echotik").onSnapshot(s=>{S.et.data=s.exists?s.data():null;if(S.tab==="sanpham")render()},()=>{})}
+function etDropPanel(){etLoad();const D=S.et.data;if(!D?.drop?.length)return"";const kinds=[...new Set(D.drop.map(x=>x.kind))],L=D.drop.filter(x=>!S.et.k||x.kind===S.et.k);
+  const enc=encodeURIComponent,q=x=>x.name.replace(/[^a-z0-9 ]/gi," ").split(/\s+/).filter(w=>w.length>2).slice(0,4).join(" ");
+  return`<div class="panel" style="margin-bottom:14px"><b>🔥 Drop đang bán chạy trên sàn TikTok Shop US</b> <span class="small muted">· EchoTik ${esc(fmtD(D.date||""))} · xếp theo bán 7 ngày · tìm hàng giống trên SHEIN/Temu rồi đăng</span>
+   <div class="chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"><button class="chip ${!S.et.k?"on":""}" data-act="etK" data-id="">Tất cả <b>${D.drop.length}</b></button>${kinds.map(k=>`<button class="chip ${S.et.k===k?"on":""}" data-act="etK" data-id="${esc(k)}">${esc(k)} <b>${D.drop.filter(x=>x.kind===k).length}</b></button>`).join("")}</div>
+   <div class="rd-grid">${L.slice(0,lim("etd")).map(x=>`<div class="rd-card"><a class="rs-pic" href="${esc(x.link)}" target="_blank" rel="noopener"><img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('rs-nopic');this.remove()"></a>
+    <div class="rd-b"><div class="rd-t"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)} ↗</a></div><div class="rd-m"><span class="pill p-mute">${esc(x.kind)}</span><span class="pill p-acc">${esc(x.price)}</span><span class="pill p-warn">bán 7 ngày ${int(x.s7)}</span><span class="pill p-good">đã bán ${int(x.total)}</span></div>
+    <div class="rd-a"><a class="btn sm" target="_blank" rel="noopener" href="https://us.shein.com/pdsearch/${enc(q(x))}/?sort=8">Tìm trên SHEIN</a><a class="btn sm ghost" target="_blank" rel="noopener" href="https://www.temu.com/search_result.html?search_key=${enc(q(x))}">Temu</a></div></div></div>`).join("")}</div>${moreBtn("etd",Math.min(L.length,lim("etd")),L.length)}</div>`}
+Object.assign(ACT,{etK:v=>{S.et.k=v;S.lim={};render()}});
 </script>
 <script type="text/plain" id="src-32-topics">
 /* 32 – 📈 CHỦ ĐỀ ĐANG THEO DÕI (giám đốc yêu cầu 09/12/2026, học từ bảng "Chủ đề trên TikTok Shop" của web Nova).
