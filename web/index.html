@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.26s", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.27a", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -4040,9 +4040,9 @@ function winRows(){const out=[],td=today(),from=S.win.per==="all"?"2000-01-01":a
   if(S.win.src!=="pod"){(S.ds?.rows||[]).forEach(r=>{if(r.bad||!r.date||r.date<from||/cancel|refund|hủy|huỷ/i.test(r.status||""))return;out.push({src:"Drop",date:r.date,prod:r.prod||"",shop:r.shop||"",rev:+r.rev||0,cost:+r.cost||0})})}
   return out}
 function winGroups(){if(S.staff){if(typeof anaSub==="function")anaSub();let L=(S.rsAna?.win||[]).map(g=>({...g,m:null,rev:null}));return L}
-  const td=today(),a14=addDays(td,-13),b14=addDays(td,-27),G={};
-  winRows().forEach(r=>{if(/^[A-Z0-9]{5,12}$/.test(String(r.prod).trim()))return;r.prod=winName(r.prod);const k=winKey(r.prod);if(!k)return;const g=G[k]=G[k]||{key:k,name:r.prod,src:new Set(),shops:new Set(),n:0,rev:0,cost:0,full:0,fr:0,n14:0,p14:0,last:""};
-    g.n++;g.src.add(r.src);g.shops.add(r.shop);if(r.rev>0&&r.cost>0){g.full++;g.fr+=r.rev;g.cost+=r.cost}g.rev+=r.rev;if(r.date>=a14)g.n14++;else if(r.date>=b14)g.p14++;if(r.date>g.last)g.last=r.date});
+  const td=today(),a14=addDays(td,-13),b14=addDays(td,-27),mS=td.slice(0,8)+"01",G={};
+  winRows().forEach(r=>{if(/^[A-Z0-9]{5,12}$/.test(String(r.prod).trim()))return;r.prod=winName(r.prod);const k=winKey(r.prod);if(!k)return;const g=G[k]=G[k]||{key:k,name:r.prod,src:new Set(),shops:new Set(),n:0,rev:0,cost:0,full:0,fr:0,n14:0,p14:0,nM:0,last:""};
+    g.n++;if(r.date>=mS)g.nM++;g.src.add(r.src);g.shops.add(r.shop);if(r.rev>0&&r.cost>0){g.full++;g.fr+=r.rev;g.cost+=r.cost}g.rev+=r.rev;if(r.date>=a14)g.n14++;else if(r.date>=b14)g.p14++;if(r.date>g.last)g.last=r.date});
   if(["all","sh"].includes(S.win.src)&&S.shDoc?.items)S.shDoc.items.forEach(x=>{const k="sh:"+(x.design||winKey(x.name));G[k]={key:winKey(x.name),name:x.name,img:x.img||"",src:new Set(["SimpleHub"]),shops:{size:x.shops||1},n:x.n||0,rev:x.rev||0,cost:0,full:0,fr:0,n14:x.n14||0,p14:x.p14||0,last:S.shDoc.to||"",sh:true}});
   const F={};try{(poRowsAll()||[]).forEach(r=>{if(r.bad||!r.date)return;const k=winKey(winName(r.prod));if(k&&(!F[k]||r.date<F[k]))F[k]=r.date})}catch(e){}
   (S.ds?.rows||[]).forEach(r=>{if(r.bad||!r.date)return;const k=winKey(winName(r.prod));if(k&&(!F[k]||r.date<F[k]))F[k]=r.date});
@@ -4137,9 +4137,13 @@ const snapUrl=()=>String(S.rsCfgDoc?.feedUrl||window.APP_CONFIG?.feedUrl||"").tr
 async function snapLoad(){const u=snapUrl();if(!rsUrl(u)||S.snap.busy||(S.snap.data&&Date.now()-S.snap.at<20*60e3))return;S.snap.busy=true;S.snap.at=Date.now();
   try{const r=await fetch(u+"?t="+Date.now(),{cache:"no-store"});if(r.ok)S.snap.data=await r.json()}catch(e){}finally{S.snap.busy=false;if(S.tab==="sanpham")render()}}
 function huRows(){const td=today(),out=[];
-  if(S.hu.src!=="tt"){let W=[];const sv=S.win.src;S.win.src="all";try{W=winGroups().filter(g=>g.src!=="Drop")}catch(e){}S.win.src=sv;
-    W.forEach(g=>{if((g.n14||0)<3)return;const days=g.age?Math.min(14,g.age):14,rate=(g.n14||0)/days;
-      out.push({src:"Của mình",name:g.name,img:g.img||"",link:"",first:g.first||null,firstLbl:"Bắt đầu bán",rate,recent:g.n14,prev:g.p14,total:g.n,isNew:!!g.isNew,up:g.tr>=0.5,ip:!!g.ip,type:g.type,q:g.q})})}
+  if(S.hu.src!=="tt"){let W=[];const sv=S.win.src,sp=S.win.per;S.win.src="all";S.win.per="60";try{W=winGroups().filter(g=>g.src!=="Drop")}catch(e){}S.win.src=sv;S.win.per=sp;
+    const mS=td.slice(0,8)+"01",dom=+td.slice(8,10);
+    W.forEach(g=>{let cnt,days,per;
+      if(g.sh){cnt=g.n||0;days=30;per="30 ngày SimpleHub"+(S.shDoc?.to?` đến ${fmtD(S.shDoc.to)}`:"");if(cnt<5)return}
+      else{cnt=g.nM||0;if(cnt<3)return;days=g.first&&g.first>=mS?Math.max(1,dayDiff(g.first,td)+1):dom;per=g.first&&g.first>=mS?`bán từ ${fmtD(g.first)}`:`tháng ${+td.slice(5,7)}`}
+      const rate=cnt/days;
+      out.push({src:"Của mình",name:g.name,img:g.img||"",link:"",first:g.first||null,firstLbl:"Bắt đầu bán",rate,cnt,days,per,recent:g.n14,prev:g.p14,total:cnt,isNew:!!g.isNew,up:g.tr>=0.5,ip:!!g.ip,type:g.type,q:g.q})})}
   if(S.hu.src!=="mine"){const it=S.snap.data?.items||{},F={};(S.rdFeed?.items||[]).forEach(x=>{if(x.link&&x.img)F[x.link]=x.img});
     Object.entries(it).forEach(([link,v])=>{const d=Object.keys(v.h||{}).sort();if(!d.length)return;const L=v.h[d[d.length-1]],P=d.length>1?v.h[d[0]]:null;
       const total=+L.sold||0,span=P?Math.max(1,dayDiff(d[0],d[d.length-1])):0,rate=P?Math.max(0,(total-(+P.sold||0))/span):null;
@@ -4158,16 +4162,16 @@ function huView(){S.hu.src=S.rsView==="tt"?"tt":"mine";snapLoad();if(typeof rdLo
   const row=(r,i)=>`<tr><td style="min-width:240px">${r.img?`<img src="${esc(r.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="width:48px;height:48px;object-fit:cover;border-radius:8px;float:left;margin-right:8px">`:""}
       <b>${r.link?`<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.name.slice(0,70))}</a>`:esc(r.name.replace(/….*$/,"").slice(0,70))}</b>
       <div class="small muted">${r.isNew?"🆕 Mới · ":""}${r.up?"📈 Đang lên · ":""}${esc(r.src==="TikTok US"?"TikTok":"Của mình")}${r.ip?' · <span style="color:#b91c1c">dính thương hiệu</span>':""}</div></td>
-    <td class="small">${r.first?esc(fmtD(r.first)):"—"}</td>
-    <td class="num"><b>${r.rate==null?"—":r.rate>=10?int(r.rate):r.rate.toFixed(1)}</b></td>
+    <td class="small">${r.first?esc(fmtD(r.first)):r.src==="Của mình"?'<span class="muted">SimpleHub không có ngày</span>':"—"}</td>
+    <td class="num"><b>${r.rate==null?"—":r.rate>=10?int(r.rate):r.rate.toFixed(1)}</b>${r.cnt!=null?`<div class="small muted">${int(r.cnt)} đơn / ${r.days} ngày</div><div class="small muted">${esc(r.per)}</div>`:""}</td>
     <td class="num">${int(r.total)}</td>
     <td><button class="btn sm ${S.hu.open===String(i)?"pri":"ghost"}" data-act="huVar" data-id="${i}">🎨</button></td></tr>${S.hu.open===String(i)?huVarBox(r):""}`;
-  return`${rsViewTabs()}<div class="sec-h"><div><h2>${S.hu.src==="tt"?"③ Sản phẩm đang có lượt bán tốt trên sàn TikTok Shop US":"① Mẫu POD của mình đang bán tốt"}</h2><p>${S.hu.src==="tt"?"Sản phẩm của các shop khác đang bán chạy trên sàn – số đã bán đo mỗi sáng":"Đơn Cotik POD + SimpleHub, từ 3 đơn/14 ngày"} · hàng mới bán lên đầu · bấm 🎨 để lấy mẫu biến thể.</p></div></div>
+  return`${rsViewTabs()}<div class="sec-h"><div><h2>${S.hu.src==="tt"?"③ Sản phẩm đang có lượt bán tốt trên sàn TikTok Shop US":"① Mẫu POD của mình đang bán tốt"}</h2><p>${S.hu.src==="tt"?"Sản phẩm của các shop khác đang bán chạy trên sàn – số đã bán đo mỗi sáng":`Đơn/ngày = số đơn tháng ${+today().slice(5,7)} ÷ số ngày đã qua trong tháng (mẫu mới bán giữa tháng thì chia theo số ngày từ lúc bắt đầu bán) · từ 3 đơn/tháng · SimpleHub chỉ có số 30 ngày nên chia 30`} · hàng mới bán lên đầu · bấm 🎨 để lấy mẫu biến thể.</p></div></div>
   <div class="panel"><div class="actions" style="margin-bottom:8px;flex-wrap:wrap">
     <select class="inp" id="huSort" style="width:auto">${[["new","Mới nhất"],["rate","Đơn/ngày cao nhất"]].map(([k,l])=>`<option value="${k}" ${S.hu.sort===k?"selected":""}>${l}</option>`).join("")}</select>
     <input class="inp" id="huQ" placeholder="🔎 Tìm" value="${esc(S.hu.q)}" style="width:160px">${busy?`<span class="small muted">Đang tải…</span>`:""}</div>
     ${!L.length?`<div class="empty" style="padding:20px">${busy?"Đang tải…":"Chưa có sản phẩm nào ra đơn tốt."}</div>`:`
-    <div class="scroll"><table class="tbl"><thead><tr><th>Sản phẩm</th><th>Bắt đầu bán</th><th class="num">Đơn/ngày</th><th class="num">Đã bán</th><th></th></tr></thead>
+    <div class="scroll"><table class="tbl"><thead><tr><th>Sản phẩm</th><th>Bắt đầu bán</th><th class="num">${S.hu.src==="tt"?"Đơn/ngày":"Đơn/ngày (TB)"}</th><th class="num">${S.hu.src==="tt"?"Đã bán":"Số đơn"}</th><th></th></tr></thead>
     <tbody>${top.map(row).join("")}</tbody></table></div>${moreBtn("hu",top.length,L.length)}`}</div>${S.hu.src==="tt"?ttSrcPanel():""}`}
 /* ③ nguồn bên thứ 3 cho TikTok Shop US hot – chờ giám đốc chọn công cụ */
 function ttSrcPanel(){const c=S.rsCfgDoc?.ttSource||"";
