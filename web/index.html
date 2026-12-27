@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.27e", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.27f", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -4162,7 +4162,7 @@ function huRows(){const td=today(),out=[];
   return L.sort(k==="rate"?(a,b)=>R(b)-R(a):k==="total"?(a,b)=>b.total-a.total:(a,b)=>(b.isNew-a.isNew)||String(b.first||"").localeCompare(String(a.first||""))||R(b)-R(a))}
 const HU_IP=/clint eastwood|john wayne|elvis|dolly parton|taylor swift|kelce|trump|biden|messi|ronaldo|lebron|marilyn monroe|tupac|bob marley|johnny cash|willie nelson|morgan wallen|zach bryan|beyonc|post malone|josey wales|yellowstone|dutton|\binspired\b|toothless|light fury|zelda|\bgta\b|busch|dr ?pepper|\bjeep\b|auburn|miser brothers|disney|marvel|pokemon|\bnfl\b|\bnba\b|\bmlb\b|ncaa|universit|stanley|yeti|barbie|grinch|stitch|hello kitty|harry potter|star wars|mickey/i;
 const huShort=n=>String(n||"").replace(/\s*[,|–-]\s.*$/,"").replace(/\s{2,}/g," ").trim().slice(0,70)||String(n||"").slice(0,70);
-S.shAll={rows:null,busy:false,err:"",mode:"recent",q:"",lim:60};
+S.shAll={rows:null,busy:false,err:"",mode:"tips",q:"",lim:60};
 async function shAllLoad(){if(S.shAll.busy||S.shAll.rows)return;S.shAll.busy=true;render();
   try{const idx=(await S.db.doc("ref/shHistIndex").get()).data()||{months:[]};const G={};let maxD="";
     const docs=await Promise.all(idx.months.map(m=>S.db.doc("ref/shHist-"+m).get().then(x=>[m,x.data()]).catch(()=>[m,null])));
@@ -4173,10 +4173,10 @@ async function shAllLoad(){if(S.shAll.busy||S.shAll.rows)return;S.shAll.busy=tru
     S.shAll.rows=Object.values(G).filter(g=>g.n>0).map(g=>{let n7=0,n30=0;Object.entries(g.byDay).forEach(([d,v])=>{if(d>=a7)n7+=v;if(d>=a30)n30+=v});delete g.byDay;return{...g,n7,n30,type:winType(g.name),ip:(typeof poIP==="function"&&poIP(g.name))||HU_IP.test(g.name)}});
     S.shAll.maxD=maxD;S.shAll.from=idx.from||"";}catch(e){S.shAll.err="Không tải được kho đơn SimpleHub: "+String(e.message||e)}
   finally{S.shAll.busy=false;render()}}
-function shAllView(){shAllLoad();const A=S.shAll;
-  const top=`<div class="actions" style="margin-bottom:10px;flex-wrap:wrap;gap:6px">
-    ${[["recent","🆕 Vừa ra đơn (7 ngày qua)"],["m30","Ra đơn 30 ngày qua"],["all","📚 Tất cả mẫu từng ra đơn"]].map(([k,l])=>`<button class="btn sm ${A.mode===k?"pri":""}" data-act="shAllMode" data-id="${k}">${l}</button>`).join("")}
-    <input class="inp" id="shAllQ" placeholder="🔎 Tìm tên mẫu" value="${esc(A.q)}" style="width:180px"></div>`;
+function shAllTop(){const A=S.shAll;return`<div class="actions" style="margin-bottom:10px;flex-wrap:wrap;gap:6px">
+    ${[["tips","💡 Gợi ý làm theo"],["recent","🆕 Vừa ra đơn (7 ngày qua)"],["m30","Ra đơn 30 ngày qua"],["all","📚 Tất cả mẫu từng ra đơn"]].map(([k,l])=>`<button class="btn sm ${A.mode===k?"pri":""}" data-act="shAllMode" data-id="${k}">${l}</button>`).join("")}
+    ${A.mode!=="tips"?`<input class="inp" id="shAllQ" placeholder="🔎 Tìm tên mẫu" value="${esc(A.q)}" style="width:180px">`:""}</div>`}
+function shAllView(){shAllLoad();const A=S.shAll;const top=shAllTop();
   if(A.err)return top+`<div class="empty" style="padding:16px">${esc(A.err)}</div>`;
   if(!A.rows)return top+`<div class="empty" style="padding:16px">Đang tải kho đơn SimpleHub… (lần đầu mất vài giây)</div>`;
   let L=A.rows;const q=A.q.toLowerCase();if(q)L=L.filter(r=>r.name.toLowerCase().includes(q));
@@ -4189,7 +4189,7 @@ function shAllView(){shAllLoad();const A=S.shAll;
    ${sh.map(r=>`<tr><td style="min-width:260px">${r.img?`<img src="${esc(r.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="width:52px;height:52px;object-fit:cover;border-radius:8px;float:left;margin-right:8px;cursor:zoom-in">`:""}<b>${esc(huShort(r.name))}</b><div class="small muted">${esc(r.type)}${r.ip?' · <span style="color:#b91c1c">⛔ dính thương hiệu</span>':""}</div></td>
      <td class="small">${esc(fmtD(r.first))}</td><td class="small">${esc(fmtD(r.last))}</td><td class="num"><b>${int(r.n7)}</b></td><td class="num">${int(r.n30)}</td><td class="num">${int(r.n)}</td></tr>`).join("")}</tbody></table></div>
    ${L.length>sh.length?`<div style="text-align:center;margin:10px 0"><button class="btn" data-act="shAllMore">Xem thêm (${sh.length}/${L.length})</button></div>`:""}`}
-Object.assign(ACT,{shAllMode:k=>{S.shAll.mode=k;S.shAll.lim=60;render()},shAllMore:()=>{S.shAll.lim+=120;render()},huTab:k=>{S.hu.tab=k;render()}});
+Object.assign(ACT,{shAllMode:k=>{S.shAll.mode=k;S.shAll.lim=60;render()},shAllMore:()=>{S.shAll.lim+=120;render()},huTab:k=>{S.shAll.mode=k==="all"?"recent":"tips";render()}});
 document.addEventListener("input",e=>{if(e.target.id==="shAllQ"){S.shAll.q=e.target.value;S.shAll.lim=60;clearTimeout(S.shAll.t);S.shAll.t=setTimeout(()=>{render();const i=document.getElementById("shAllQ");if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},350)}});
 function huSHView(L,busy){
   const g=r=>(r.prev||0)>0?(r.recent||0)/r.prev:((r.recent||0)>0?99:0);
@@ -4217,9 +4217,9 @@ function huSHView(L,busy){
       ${open?huVarBox(r).replace(/^<tr><td><\/td><td colspan="4" style="([^"]*)">/,'<div style="$1;padding:10px;border-radius:10px;grid-column:1/-1">').replace(/<\/td><\/tr>\s*$/,"</div>"):""}`};
   const grid=a=>`<div class="rd-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px">${a.map(card).join("")}</div>`;
   const D=S.shDoc,old=D?.to?dayDiff(D.to,today()):0;
-  const tabs=`<div class="actions" style="margin:0 0 12px;gap:6px">${[["tips","💡 Gợi ý làm theo"],["all","📋 Xem tất cả mẫu ra đơn"]].map(([k,l])=>`<button class="btn ${(S.hu.tab||"tips")===k?"pri":""}" data-act="huTab" data-id="${k}">${l}</button>`).join("")}</div>`;
-  if(S.hu.tab==="all")return`${rsViewTabs()}<div class="sec-h"><div><h2>① Mẫu đang bán tốt – tất cả mẫu ra đơn</h2><p>Kho đơn SimpleHub (lưu lại toàn bộ, cập nhật mỗi sáng). Chọn “Vừa ra đơn” để xem mẫu nào mới có đơn mấy ngày qua.</p></div></div>${tabs}<div class="panel">${shAllView()}</div>`;
-  return`${rsViewTabs()}<div class="sec-h"><div><h2>① Mẫu đang bán tốt – làm theo những mẫu này</h2>
+  if(S.shAll.mode!=="tips")return`${rsViewTabs()}<div class="sec-h"><div><h2>① Mẫu đang bán tốt</h2><p>Kho đơn SimpleHub (lưu lại toàn bộ, cập nhật mỗi sáng). “Vừa ra đơn” = mẫu có đơn trong 7 ngày qua, mẫu có đơn gần nhất lên đầu.</p></div></div><div class="panel">${shAllView()}</div>`;
+  const tabs=`<div class="panel" style="padding-bottom:2px">${shAllTop()}</div>`;
+  return`${rsViewTabs()}<div class="sec-h"><div><h2>① Mẫu đang bán tốt</h2>
     <p>Số đơn thật của các shop trong hệ thống (SimpleHub)${D?.to?` · cập nhật đến ${esc(fmtD(D.to))}`:""}${old>3?` <b style="color:#b91c1c">· đã cũ ${old} ngày</b>`:""}. So sánh <b>14 ngày gần</b> với <b>14 ngày trước đó</b> để biết mẫu nào đang lên.</p></div></div>${tabs}
   <div class="panel" style="background:#f8fafc"><b>📖 Cách dùng cho nhân viên (đọc 1 lần):</b>
     <ol class="small" style="margin:6px 0 0 18px;line-height:1.7">
