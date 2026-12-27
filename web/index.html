@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.27c", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.27d", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -4146,7 +4146,7 @@ function huRows(){const td=today(),out=[];
         else{days=30;per="30 ngày SimpleHub"+(S.shDoc?.to?` đến ${fmtD(S.shDoc.to)}`:"")}}
       else{cnt=g.nM||0;if(cnt<3)return;days=g.first&&g.first>=mS?Math.max(1,dayDiff(g.first,td)+1):dom;per=g.first&&g.first>=mS?`bán từ ${fmtD(g.first)}`:`tháng ${+td.slice(5,7)}`}
       const rate=cnt/days;
-      out.push({src:"Của mình",name:g.name,img:g.img||"",link:"",first:g.first||null,firstLbl:"Bắt đầu bán",rate,cnt,days,per,recent:g.n14,prev:g.p14,total:cnt,isNew:!!g.isNew,up:g.tr>=0.5,ip:!!g.ip,type:g.type,q:g.q})})}
+      out.push({src:"Của mình",name:g.name,img:g.img||"",link:"",first:g.first||null,firstLbl:"Bắt đầu bán",rate,cnt,days,per,recent:g.n14,prev:g.p14,total:cnt,niches:g.niches||[],isNew:!!g.isNew,up:g.tr>=0.5,ip:!!g.ip||HU_IP.test(g.name),type:g.type,q:g.q})})}
   if(S.hu.src!=="mine"){const it=S.snap.data?.items||{},F={};(S.rdFeed?.items||[]).forEach(x=>{if(x.link&&x.img)F[x.link]=x.img});
     Object.entries(it).forEach(([link,v])=>{const d=Object.keys(v.h||{}).sort();if(!d.length)return;const L=v.h[d[d.length-1]],P=d.length>1?v.h[d[0]]:null;
       const total=+L.sold||0,span=P?Math.max(1,dayDiff(d[0],d[d.length-1])):0,rate=P?Math.max(0,(total-(+P.sold||0))/span):null;
@@ -4160,8 +4160,53 @@ function huRows(){const td=today(),out=[];
   if(S.hu.only==="new")L=L.filter(r=>r.isNew);if(S.hu.only==="up")L=L.filter(r=>r.up);if(S.hu.only==="safe")L=L.filter(r=>!r.ip);
   const k=S.hu.sort,R=r=>r.rate==null?-1:r.rate;
   return L.sort(k==="rate"?(a,b)=>R(b)-R(a):k==="total"?(a,b)=>b.total-a.total:(a,b)=>(b.isNew-a.isNew)||String(b.first||"").localeCompare(String(a.first||""))||R(b)-R(a))}
+const HU_IP=/clint eastwood|john wayne|elvis|dolly parton|taylor swift|kelce|trump|biden|messi|ronaldo|lebron|marilyn monroe|tupac|bob marley|johnny cash|willie nelson|morgan wallen|zach bryan|beyonc|post malone|josey wales|yellowstone|dutton|\binspired\b|toothless|light fury|zelda|\bgta\b|busch|dr ?pepper|\bjeep\b|auburn|miser brothers|disney|marvel|pokemon|\bnfl\b|\bnba\b|\bmlb\b|ncaa|universit|stanley|yeti|barbie|grinch|stitch|hello kitty|harry potter|star wars|mickey/i;
+const huShort=n=>String(n||"").replace(/\s*[,|–-]\s.*$/,"").replace(/\s{2,}/g," ").trim().slice(0,70)||String(n||"").slice(0,70);
+function huSHView(L,busy){
+  const g=r=>(r.prev||0)>0?(r.recent||0)/r.prev:((r.recent||0)>0?99:0);
+  const up=L.filter(r=>(r.recent||0)>=3&&(r.recent||0)<60&&((r.prev||0)===0||(r.recent||0)>=1.5*r.prev)).sort((a,b)=>g(b)-g(a)||b.recent-a.recent);const upAll=up.length,upIds0=new Set(up.map(r=>r.name));up.splice(S.lim.huUp||24);
+  const upIds=upIds0;
+  const hot=L.filter(r=>!upIds.has(r.name)&&(r.recent||0)>=20&&(r.recent||0)>=0.8*(r.prev||0)).sort((a,b)=>b.recent-a.recent);const hotAll=hot.length;hot.splice(S.lim.huHot||24);
+  const down=L.filter(r=>(r.prev||0)>=20&&(r.recent||0)<0.5*r.prev).sort((a,b)=>b.prev-a.prev).slice(0,12);
+  /* chủ đề đang lên: gộp theo loại hàng × chủ đề */
+  const T={};L.forEach(r=>{(r.niches?.length?r.niches:["Khác"]).forEach(n=>{const k=r.type+" · "+n;const t=T[k]=T[k]||{k,type:r.type,n,a:0,b:0,m:0};t.a+=r.recent||0;t.b+=r.prev||0;t.m++})});
+  const themes=Object.values(T).filter(t=>t.n!=="Khác"&&t.a>=5&&t.a>t.b).sort((x,y)=>(y.a-y.b)-(x.a-x.b)).slice(0,10);
+  const all=[...up,...hot];
+  const card=r=>{const i=all.indexOf(r),id="c"+i,gr=g(r),open=S.hu.open===id;
+    const badge=(r.prev||0)===0?`<span class="pill p-acc">🆕 Mẫu mới</span>`:gr>=1.5?`<span class="pill p-good">📈 Tăng gấp ${gr>=10?int(gr):gr.toFixed(1)}</span>`:`<span class="pill">Ổn định</span>`;
+    const theme=(r.niches||[]).join(", ");
+    return`<div class="rd-card" style="border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px;background:#fff;display:flex;flex-direction:column;gap:6px">
+      ${r.img?`<img src="${esc(r.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;cursor:zoom-in">`:""}
+      <b style="font-size:14px;line-height:1.3">${esc(huShort(r.name))}</b>
+      <div class="small">📦 <b>${esc(r.type||"Khác")}</b>${theme?` · 🏷 ${esc(theme)}`:""}</div>
+      <div>${badge}</div>
+      <div class="small">14 ngày gần: <b style="font-size:15px">${int(r.recent||0)} đơn</b> <span class="muted">· 14 ngày trước: ${int(r.prev||0)}</span></div>
+      ${r.ip?`<div class="small" style="color:#b91c1c;background:#fef2f2;border-radius:6px;padding:4px 6px">⛔ Có tên thương hiệu / người nổi tiếng → <b>chỉ học kiểu, màu, bố cục</b>, không dùng tên, logo, mặt người.</div>`
+            :`<div class="small" style="color:#15803d;background:#f0fdf4;border-radius:6px;padding:4px 6px">✅ Chủ đề tự do → làm mẫu cùng chủ đề, đổi hình và câu chữ.</div>`}
+      <div class="small">👉 <b>Làm theo:</b> ${esc(r.type||"sản phẩm")} chủ đề ${esc(theme||huShort(r.name).split(" ").slice(0,3).join(" "))}${r.ip?" (tự vẽ, không dùng tên/logo)":""}</div>
+      <button class="btn sm ${open?"pri":""}" data-act="huVar" data-id="${id}">🎨 Lấy câu lệnh AI làm mẫu tương tự</button></div>
+      ${open?huVarBox(r).replace(/^<tr><td><\/td><td colspan="4" style="([^"]*)">/,'<div style="$1;padding:10px;border-radius:10px;grid-column:1/-1">').replace(/<\/td><\/tr>\s*$/,"</div>"):""}`};
+  const grid=a=>`<div class="rd-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px">${a.map(card).join("")}</div>`;
+  const D=S.shDoc,old=D?.to?dayDiff(D.to,today()):0;
+  return`${rsViewTabs()}<div class="sec-h"><div><h2>① Mẫu đang bán tốt – làm theo những mẫu này</h2>
+    <p>Số đơn thật của các shop trong hệ thống (SimpleHub)${D?.to?` · cập nhật đến ${esc(fmtD(D.to))}`:""}${old>3?` <b style="color:#b91c1c">· đã cũ ${old} ngày</b>`:""}. So sánh <b>14 ngày gần</b> với <b>14 ngày trước đó</b> để biết mẫu nào đang lên.</p></div></div>
+  <div class="panel" style="background:#f8fafc"><b>📖 Cách dùng cho nhân viên (đọc 1 lần):</b>
+    <ol class="small" style="margin:6px 0 0 18px;line-height:1.7">
+      <li>Xem mục <b>📈 Đang lên</b> trước – mẫu ít đơn nhưng đang tăng nhanh, làm sớm sẽ đi trước người khác.</li>
+      <li>Chọn mẫu có nhãn <b style="color:#15803d">✅ Chủ đề tự do</b> → làm mẫu <b>cùng chủ đề, cùng loại hàng</b>, đổi hình và câu chữ.</li>
+      <li>Mẫu nhãn <b style="color:#b91c1c">⛔</b> → chỉ học kiểu dáng, màu sắc, bố cục. <b>Không</b> dùng tên, logo, mặt người nổi tiếng.</li>
+      <li>Bấm <b>🎨 Lấy câu lệnh AI</b> để có sẵn 6 câu lệnh tạo hình mẫu tương tự. Bấm vào ảnh để phóng to.</li>
+      <li>Mục <b>⚠️ Đang giảm</b>: không làm thêm mẫu mới theo những mẫu này.</li></ol></div>
+  ${themes.length?`<div class="panel"><b>🏷 Chủ đề đang lên (14 ngày gần so với 14 ngày trước)</b>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${themes.map(t=>`<span class="pill" style="font-size:13px;padding:6px 10px">${esc(t.type)} · <b>${esc(t.n)}</b>: ${int(t.a)} đơn <span class="muted">(trước ${int(t.b)})</span> ↑</span>`).join("")}</div></div>`:""}
+  ${!L.length?`<div class="panel"><div class="empty" style="padding:20px">${busy?"Đang tải…":"Chưa có số liệu SimpleHub."}</div></div>`:`
+  <div class="panel"><h3 style="margin:0 0 4px">📈 Đang lên – ít đơn nhưng tăng nhanh (${upAll})</h3><p class="small muted" style="margin:0 0 10px">Từ 3 đơn/14 ngày, tăng ít nhất 1,5 lần so với 14 ngày trước hoặc là mẫu mới. Xếp theo mức tăng.</p>${grid(up)}${moreBtn("huUp",up.length,upAll)}</div>
+  <div class="panel"><h3 style="margin:0 0 4px">🔥 Đang bán chạy – làm thêm biến thể (${hotAll})</h3><p class="small muted" style="margin:0 0 10px">Từ 20 đơn/14 ngày và không giảm.</p>${grid(hot)}${moreBtn("huHot",hot.length,hotAll)}</div>
+  ${down.length?`<div class="panel"><h3 style="margin:0 0 4px">⚠️ Đang giảm – không làm thêm (${down.length})</h3><p class="small muted" style="margin:0 0 8px">14 ngày gần giảm hơn một nửa so với 14 ngày trước.</p>
+    <div class="small" style="display:flex;flex-direction:column;gap:4px">${down.map(r=>`<div>• ${esc(huShort(r.name))} <span class="muted">– ${int(r.recent||0)} đơn (trước ${int(r.prev||0)})</span></div>`).join("")}</div></div>`:""}`}`}
 function huView(){S.hu.src=S.rsView==="tt"?"tt":"mine";snapLoad();if(typeof rdLoad==="function")rdLoad(false);if(!S.staff)winLoad();
   const L=huRows(),top=L.slice(0,Math.max(60,lim("hu"))),busy=S.snap.busy||winBusy||S.po?.busy;
+  if(S.hu.src==="mine")return huSHView(L,busy);
   const row=(r,i)=>`<tr><td style="min-width:240px">${r.img?`<img src="${esc(r.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="width:48px;height:48px;object-fit:cover;border-radius:8px;float:left;margin-right:8px">`:""}
       <b>${r.link?`<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.name.slice(0,70))}</a>`:esc(r.name.replace(/….*$/,"").slice(0,70))}</b>
       <div class="small muted">${r.isNew?"🆕 Mới · ":""}${r.up?"📈 Đang lên · ":""}${esc(r.src==="TikTok US"?"TikTok":"SimpleHub")}${r.ip?' · <span style="color:#b91c1c">dính thương hiệu</span>':""}</div></td>
