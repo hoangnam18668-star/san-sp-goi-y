@@ -1,4 +1,4 @@
-/* Cloudflare Pages Function: GET /api/cotik
+/* Cloudflare Pages Function: GET /api/cotik  (?acct=drop → tài khoản Cotik Drop, khoá COTIK_DROP_TOKEN)
    Lấy đơn POD từ Cotik (tài khoản POD) để có giá bán (est_amount) từng đơn – chạy trên máy chủ, KHÔNG cần máy giám đốc bật.
    Khoá Cotik KHÔNG nằm trong mã: giám đốc tự đặt ở Cloudflare → Workers & Pages → app → Settings → Variables and Secrets:
      COTIK_TOKEN (loại Secret) = giá trị "token" của Cotik (hạn tới 12/2027).
@@ -17,9 +17,11 @@ export async function onRequestGet({ request, env }) {
     const uid = (await u.json()).id;
     const m = await (await fetch(`${SUPA}/rest/v1/app_members?select=role&user_id=eq.${uid}`, { headers: h })).json();
     if (m?.[0]?.role !== "owner") return J({ error: "Chỉ tài khoản giám đốc" }, 403);
-    if (!env.COTIK_TOKEN) return J({ error: "Chưa cài COTIK_TOKEN trên Cloudflare", code: "noenv" }, 500);
+    const drop = new URL(request.url).searchParams.get("acct") === "drop";
+    const KEY = drop ? env.COTIK_DROP_TOKEN : env.COTIK_TOKEN;
+    if (!KEY) return J({ error: `Chưa cài ${drop ? "COTIK_DROP_TOKEN" : "COTIK_TOKEN"} trên Cloudflare`, code: "noenv" }, 500);
 
-    const H = { "al-token": env.COTIK_TOKEN, accept: "application/json, text/plain, */*", "user-agent": "Mozilla/5.0 NexaCommerce" };
+    const H = { "al-token": KEY, accept: "application/json, text/plain, */*", "user-agent": "Mozilla/5.0 NexaCommerce" };
     const rows = []; let total = 0;
     for (let p = 1; p <= 20; p++) {
       const r = await fetch(`https://cotik.app/api/order/list?page=${p}&sizeperpage=300`, { headers: H });

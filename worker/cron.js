@@ -1,8 +1,8 @@
 /* Worker "app" – phục vụ web tĩnh (thư mục web/) + VIỆC TỰ CHẠY THEO GIỜ trên máy chủ Cloudflare (không cần máy tính hay điện thoại bật).
    Lịch (crons trong wrangler.jsonc, giờ UTC): 00:40, 12:40 UTC = 07:40 sáng và 19:40 tối giờ VN (2 lần/ngày).
-   Việc: lấy đơn Cotik POD (giá bán từng đơn) → ghép vào settings/podRev trên Supabase. Đơn của shop die không còn trên Cotik GIỮ số liệu ngày cuối.
+   Việc: lấy đơn Cotik POD (giá bán từng đơn) → settings/podRev; lấy đơn Cotik DROP → settings/dropRev (đối chiếu bảng nhân viên). Đơn của shop die không còn trên Cotik GIỮ số liệu ngày cuối.
    Khoá đặt ở Cloudflare → Workers & Pages → app → Settings → Variables and Secrets (loại Secret, giám đốc tự dán):
-     COTIK_TOKEN, SUPABASE_SERVICE_KEY. Khoá không nằm trong mã và không gửi về trình duyệt. */
+     COTIK_TOKEN, COTIK_DROP_TOKEN, SUPABASE_SERVICE_KEY. Khoá không nằm trong mã và không gửi về trình duyệt. */
 const SUPA = "https://hcubziuqxgnfgxxixnam.supabase.co";
 const ST = { COMPLETED: "C", DELIVERED: "D", IN_TRANSIT: "T", AWAITING_SHIPMENT: "S", AWAITING_COLLECTION: "L", CANCELLED: "X", CANCEL: "X", UNPAID: "U", ON_HOLD: "H" };
 
@@ -18,9 +18,8 @@ async function setDoc(env, path, data) {
   if (!r.ok) throw new Error("Supabase ghi lỗi " + r.status + " " + (await r.text()).slice(0, 120));
 }
 
-async function syncCotik(env) {
-  if (!env.COTIK_TOKEN || !env.SUPABASE_SERVICE_KEY) return { skip: "thiếu khoá" };
-  const H = { "al-token": env.COTIK_TOKEN, accept: "application/json, text/plain, */*", "user-agent": "Mozilla/5.0 NexaCommerce" };
+async function cotikRows(token) {
+  const H = { "al-token": token, accept: "application/json, text/plain, */*", "user-agent": "Mozilla/5.0 NexaCommerce" };
   const rows = []; let total = 0;
   for (let p = 1; p <= 20; p++) {
     const j = await (await fetch(`https://cotik.app/api/order/list?page=${p}&sizeperpage=300`, { headers: H })).json().catch(() => null);
@@ -29,6 +28,24 @@ async function syncCotik(env) {
     for (const o of L) { const sh = Array.isArray(o.shops) ? o.shops[0] : o.shops; rows.push([o.apiOrderId, +o.est_amount || 0, o.status, o.create_time, (sh && (sh.name || sh.shop_name)) || "", String(o.line_items?.[0]?.product_name || "").slice(0, 140)]) }
     if (!L.length || rows.length >= total) break;
   }
+  return rows;
+}
+
+/* Cotik DROP → settings/dropRev {shops,prods,o:{mãĐơn:"est|trạngThái|yymmdd|shop|sp"}} – web dùng để đối chiếu với bảng nhân viên */
+async function syncCotikDrop(env) {
+  if (!env.COTIK_DROP_TOKEN || !env.SUPABASE_SERVICE_KEY) return { skip: "thiếu khoá" };
+  const rows = await cotikRows(env.COTIK_DROP_TOKEN);
+  const R = (await getDoc(env, "settings/dropRev")) || { shops: [], prods: [], o: {} };
+  const shops = [...(R.shops || [])], prods = [...(R.prods || [])], o = { ...(R.o || {}) };
+  const si = n => { let i = shops.indexOf(n); if (i < 0) { shops.push(n); i = shops.length - 1 } return i }, pi = n => { let i = prods.indexOf(n); if (i < 0) { prods.push(n); i = prods.length - 1 } return i };
+  for (const x of rows) { if (!x[0]) continue; const d = new Date(x[3] * 1000 + 7 * 3600e3).toISOString().slice(2, 10).replace(/-/g, ""); o[x[0]] = `${x[1]}|${ST[x[2]] || x[2]}|${d}|${si(x[4])}|${pi(x[5])}` }
+  await setDoc(env, "settings/dropRev", { shops, prods, o, at: Date.now(), src: `Cotik Drop tự chạy trên máy chủ (${new Set(rows.map(x => x[4])).size} shop đang có) – shop die giữ số liệu ngày cuối` });
+  return { n: rows.length, total: Object.keys(o).length };
+}
+
+async function syncCotik(env) {
+  if (!env.COTIK_TOKEN || !env.SUPABASE_SERVICE_KEY) return { skip: "thiếu khoá" };
+  const rows = await cotikRows(env.COTIK_TOKEN);
   const R = (await getDoc(env, "settings/podRev")) || { shops: [], prods: [], o: {} };
   const map = { ...(R.shopMap || {}) }, M = {};
   for (const x of rows) { const old = R.o?.[x[0]]; if (!old || map[x[4]]) continue; const on = R.shops[+old.split("|")[4]]; (M[x[4]] = M[x[4]] || {})[on] = ((M[x[4]] || {})[on] || 0) + 1 }
@@ -46,6 +63,7 @@ export default {
     ctx.waitUntil((async () => {
       const log = { at: Date.now(), cron: event.cron };
       try { log.cotik = await syncCotik(env) } catch (e) { log.cotikErr = String(e.message || e).slice(0, 200) }
+      try { log.cotikDrop = await syncCotikDrop(env) } catch (e) { log.cotikDropErr = String(e.message || e).slice(0, 200) }
       try { if (env.SUPABASE_SERVICE_KEY) await setDoc(env, "settings/serverJobs", log) } catch (e) {}
     })());
   }

@@ -358,7 +358,7 @@ details>summary{outline:none}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.27t", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.27u", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -2616,7 +2616,7 @@ function dsCheckView(base,inP){const all=dsIssueRows(base,inP),nErr=all.filter(r
       <td>${r.issues.map(([lv,t])=>`<div><span class="pill ${lv==="err"?"p-bad":"p-warn"}">${lv==="err"?"Lỗi":"Xem lại"}</span> <span class="small">${esc(t)}</span></div>`).join("")}</td></tr>`).join("")||'<tr><td colspan="6" class="empty">Không có dòng nào có vấn đề. Bảng đang được làm đúng 👍</td></tr>'}
     </tbody></table></div>${list.length>500?`<p class="hint">Đang hiện 500/${list.length} dòng.</p>`:""}
     <p class="hint">"Dòng" là số dòng trong Google Sheets để nhân viên tìm và sửa. Sửa xong trên Sheets, bấm Làm mới là web kiểm tra lại. Gán người phụ trách cho từng shop để biết ai làm sai.</p>`}
-function pgDrop(){const links=dsLinks(),cfg=dsCfg();if(links.length&&!S.ds.at&&!S.ds.busy)setTimeout(()=>dsLoad(true),0);
+function pgDrop(){const links=dsLinks(),cfg=dsCfg();if(!S.staff)setTimeout(()=>drSync(false),0);if(links.length&&!S.ds.at&&!S.ds.busy)setTimeout(()=>dsLoad(true),0);
   const head=`<div class="sec-h"><div><h2>Đơn Drop</h2><p>Đọc trực tiếp bảng đơn dropship trên Google Sheets, tự làm mới 10 phút/lần khi đang mở trang. Không chép thông tin khách (Buyer ID, Mail) vào web.</p></div>
     <div class="actions">${links.length?`<button class="btn" data-act="dsNow" ${S.ds.busy?"disabled":""}>${S.ds.busy?"Đang đọc…":"Làm mới"}</button>`:""}<button class="btn ${links.length?"":"pri"}" data-act="dsCfg">${links.length?"Cài đặt bảng":"+ Kết nối bảng Google Sheets"}</button></div></div>`;
   if(!links.length)return head+`<div class="panel"><div class="empty" style="padding:28px 12px"><b>Chưa kết nối bảng đơn</b><p class="small muted" style="max-width:520px;margin:8px auto 0">Bấm “Kết nối bảng Google Sheets”, dán link bảng đơn drop (mỗi tab một link). Bảng cần để chế độ chia sẻ “Bất kỳ ai có đường liên kết – Người xem”.</p></div></div>`;
@@ -2646,8 +2646,8 @@ function pgDrop(){const links=dsLinks(),cfg=dsCfg();if(links.length&&!S.ds.at&&!
       ${K(IC.money,"var(--sunk)","var(--muted)","Vốn mua hàng",usd(A.cost),vnd(A.costV))}
       ${K(IC.leaf,A.profit>=0?"var(--good-soft)":"var(--bad-soft)",A.profit>=0?"var(--good)":"var(--bad)","Lợi nhuận",vnd(A.profit),`Lãi / doanh thu: ${pct(A.revV?A.profit/A.revV:NaN)} – ${A.revV?(A.profit/A.revV>=KPI_MARGIN?"đạt":"chưa đạt"):""} KPI 40%${A.pend?` · trong đó ${vnd(A.pendProfit)} là lãi tạm của ${A.pend} đơn chưa nhập vốn`:""}`,A.profit<0?"dn":"")}
       ${K(IC.warn,"var(--warn-soft)","var(--warn)","Chưa có tracking",A.notrack,"Đơn chưa hoàn/huỷ mà thiếu mã vận đơn")}</div></div>
-  <div class="panel"><div class="subtabs">${[["orders","Danh sách đơn"],["days","Theo ngày"],["sellers","Theo seller"],["shops","Theo shop"],["check",`Kiểm tra bảng${ckErr?` <b class="nav-badge">${ckErr}</b>`:""}`]].map(([k,l])=>`<button class="${S.dsView===k?"on":""}" data-act="dsView" data-id="${k}">${l}</button>`).join("")}</div>
-  ${S.dsView==="days"?dsGroupTable(byDay,"Ngày","dsPickDay"):S.dsView==="sellers"?`<div class="actions" style="margin-top:10px"><button class="btn" data-act="dsOwners">Gán seller cho shop</button></div>${dsGroupTable(bySeller,"Seller","dsPickSeller")}`:S.dsView==="check"?`<div class="actions" style="margin-top:10px"><button class="btn" data-act="dsOwners">Gán người phụ trách shop</button><button class="btn" data-act="dsCkExport">Xuất Excel danh sách lỗi</button></div>${dsCheckView(base,inP)}`:S.dsView==="shops"?dsGroupTable(byShop,"Shop","dsPickShop"):`<div class="chips">${[["all","Tất cả"],["bad","Hoàn / huỷ"],["notrack","Thiếu tracking"],["pend","Chưa nhập vốn"],...stList.filter(s=>!dsBad(s)).map(s=>[s,s])].map(([k,l])=>{const n=k==="all"?base.length:k==="bad"?base.filter(r=>r.bad).length:k==="notrack"?base.filter(r=>!r.bad&&!r.track).length:k==="pend"?base.filter(r=>r.pend).length:base.filter(r=>r.status===k).length;return`<button class="chip ${S.dsSt===k?"on":""}" data-act="dsSt" data-id="${esc(k)}">${esc(l)} <b>${n}</b></button>`}).join("")}</div>
+  <div class="panel"><div class="subtabs">${[["orders","Danh sách đơn"],["days","Theo ngày"],["sellers","Theo seller"],["shops","Theo shop"],["check",`Kiểm tra bảng${ckErr?` <b class="nav-badge">${ckErr}</b>`:""}`],["cotik","Đối chiếu Cotik"]].map(([k,l])=>`<button class="${S.dsView===k?"on":""}" data-act="dsView" data-id="${k}">${l}</button>`).join("")}</div>
+  ${S.dsView==="cotik"?drView(inP,P.label):S.dsView==="days"?dsGroupTable(byDay,"Ngày","dsPickDay"):S.dsView==="sellers"?`<div class="actions" style="margin-top:10px"><button class="btn" data-act="dsOwners">Gán seller cho shop</button></div>${dsGroupTable(bySeller,"Seller","dsPickSeller")}`:S.dsView==="check"?`<div class="actions" style="margin-top:10px"><button class="btn" data-act="dsOwners">Gán người phụ trách shop</button><button class="btn" data-act="dsCkExport">Xuất Excel danh sách lỗi</button></div>${dsCheckView(base,inP)}`:S.dsView==="shops"?dsGroupTable(byShop,"Shop","dsPickShop"):`<div class="chips">${[["all","Tất cả"],["bad","Hoàn / huỷ"],["notrack","Thiếu tracking"],["pend","Chưa nhập vốn"],...stList.filter(s=>!dsBad(s)).map(s=>[s,s])].map(([k,l])=>{const n=k==="all"?base.length:k==="bad"?base.filter(r=>r.bad).length:k==="notrack"?base.filter(r=>!r.bad&&!r.track).length:k==="pend"?base.filter(r=>r.pend).length:base.filter(r=>r.status===k).length;return`<button class="chip ${S.dsSt===k?"on":""}" data-act="dsSt" data-id="${esc(k)}">${esc(l)} <b>${n}</b></button>`}).join("")}</div>
     <div class="actions"><input class="inp" id="dsQ" placeholder="Tìm mã đơn, sản phẩm, tracking… (Enter)" value="${esc(S.dsQ)}" style="max-width:320px"></div>
     <div class="tbl"><table><thead><tr><th>Ngày</th><th>Shop</th><th>Mã đơn</th><th>Sản phẩm / phân loại</th><th class="n">SL</th><th class="n">Vốn $</th><th class="n">Doanh thu $</th><th class="n">Lợi nhuận</th><th class="n">% lãi</th><th>Trạng thái</th><th>Tracking</th></tr></thead><tbody>
     ${list.slice(0,lim("dso")).map(r=>`<tr><td>${fmtD(r.date)}</td><td class="small">${esc(r.shop)}</td><td class="small">${esc(r.order)}</td><td class="small">${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">Mở sản phẩm ↗</a>`:esc(r.prod)}${r.note?`<span class="sub">${esc(r.note)}</span>`:""}</td><td class="n">${r.qty}</td><td class="n">${r.cost?usd(r.cost):"–"}</td><td class="n">${r.rev?usd(r.rev):"–"}</td><td class="n ${r.profit<0?"dn":""}">${vnd(r.profit)}${r.pend?'<span class="sub">tạm – chưa nhập vốn</span>':""}</td><td class="n">${r.bad?"–":mgPill(mgOf(r.profit,r.revV))}</td><td>${dsPill(r)}</td><td class="small">${esc(r.track)||"—"}</td></tr>`).join("")||'<tr><td colspan="10" class="empty">Không có đơn phù hợp.</td></tr>'}
@@ -2681,6 +2681,67 @@ Object.assign(ACT,{
 document.addEventListener("change",e=>{const t=e.target;if(t.id==="dsPer"){S.dsPer=t.value;render()}if(t.id==="dsFrom"){S.dsFrom=t.value;render()}if(t.id==="dsTo"){S.dsTo=t.value;render()}if(t.id==="dsSeller"){S.dsSeller=t.value;render()}if(t.id==="dsShop"){S.dsShop=t.value;render()}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="dsQ"){S.dsQ=e.target.value.trim();render()}});
 
+/* ===== ĐỐI CHIẾU COTIK DROP ↔ BẢNG NHÂN VIÊN (27/12) =====
+   Đơn từ tài khoản Cotik Drop (máy chủ tự lấy 07:40 & 19:40, web lấy bù khi giám đốc mở trang nếu cũ >3 giờ) lưu ở settings/dropRev:
+   {shops[],prods[],o:{mãĐơn:"est|trạngThái|yymmdd|shopIdx|prodIdx"},at,src}. Shop die không còn trên Cotik: giữ số liệu ngày cuối.
+   So theo MÃ ĐƠN TikTok với bảng Google Sheets nhân viên nhập. Chỉ lấy mã đơn, tiền TikTok trả (Est), trạng thái, ngày, shop, tên SP – không lấy thông tin khách. */
+S.drDoc=null;S.drErr="";S.drBusy=false;S.drCk="all";
+const DR_ST={C:"Hoàn thành",D:"Đã giao",T:"Đang giao",S:"Chờ gửi",L:"Chờ lấy hàng",X:"Đã huỷ",U:"Chưa thanh toán",H:"Tạm giữ"};
+function drRows(){const R=S.drDoc;if(!R?.o)return[];return Object.entries(R.o).map(([id,v])=>{const p=String(v).split("|");const d=p[2]&&/^\d{6}$/.test(p[2])?`20${p[2].slice(0,2)}-${p[2].slice(2,4)}-${p[2].slice(4,6)}`:"";
+  return{id,est:+p[0]||0,st:p[1]||"",date:d,shop:(R.shops||[])[+p[3]]||"",prod:(R.prods||[])[+p[4]]||""}})}
+async function drSync(force){try{if(S.staff||S.drBusy||window.APP_SESSION?.role!=="owner"||!/pages\.dev$|^localhost$|^127\./.test(location.hostname))return;
+  if(!force&&S.drDoc?.at&&Date.now()-S.drDoc.at<3*3600e3)return;
+  const tok=(await window.APP_SESSION?.sb?.auth.getSession())?.data?.session?.access_token;if(!tok)return;S.drBusy=true;if(force)render();
+  const r=await fetch("/api/cotik?acct=drop",{headers:{authorization:"Bearer "+tok}});const j=await r.json().catch(()=>({}));
+  if(!r.ok||j.error){S.drErr=j.code==="noenv"?"chưa cài khoá COTIK_DROP_TOKEN trên Cloudflare":(j.error||("Lỗi "+r.status));return}
+  const ST={COMPLETED:"C",DELIVERED:"D",IN_TRANSIT:"T",AWAITING_SHIPMENT:"S",AWAITING_COLLECTION:"L",CANCELLED:"X",CANCEL:"X",UNPAID:"U",ON_HOLD:"H"};
+  const R=S.drDoc||{shops:[],prods:[],o:{}},shops=[...(R.shops||[])],prods=[...(R.prods||[])],o={...(R.o||{})};
+  const si=n=>{let i=shops.indexOf(n);if(i<0){shops.push(n);i=shops.length-1}return i},pi=n=>{let i=prods.indexOf(n);if(i<0){prods.push(n);i=prods.length-1}return i};
+  for(const x of j.rows){if(!x[0])continue;const d=new Date(x[3]*1000+7*3600e3).toISOString().slice(2,10).replace(/-/g,"");o[x[0]]=`${x[1]}|${ST[x[2]]||x[2]}|${d}|${si(x[4])}|${pi(x[5])}`}
+  const doc={shops,prods,o,at:Date.now(),src:`Cotik Drop qua máy chủ (${new Set(j.rows.map(x=>x[4])).size} shop đang có) – shop die giữ số liệu ngày cuối`};
+  await S.db.doc("settings/dropRev").set(doc);S.drDoc=doc;S.drErr=""}catch(e){S.drErr=e.message}finally{S.drBusy=false;if(S.tab==="dondrop")render()}}
+/* Các loại lệch */
+const DR_SH={miss:"Chưa ghi vào bảng",nocotik:"Không có trên Cotik",cancel:"Cotik đã huỷ",back:"Bảng ghi huỷ",rev:"Lệch doanh thu",track:"Thiếu tracking"};
+const DR_CK=[["miss","Có trên Cotik, nhân viên CHƯA GHI vào bảng","p-bad","Đơn đã bán trên TikTok (không huỷ) nhưng không có dòng nào trong bảng → có thể quên đi đơn hoặc quên ghi."],
+  ["nocotik","Có trong bảng, KHÔNG THẤY trên Cotik Drop","p-warn","Mã đơn gõ sai, hoặc shop không nằm trong tài khoản Cotik Drop."],
+  ["cancel","Cotik đã HUỶ, bảng vẫn tính tiền","p-bad","TikTok đã huỷ đơn nhưng bảng chưa ghi hoàn/huỷ → lãi trên bảng bị khống."],
+  ["back","Bảng ghi huỷ/hoàn, Cotik vẫn đang giao/hoàn thành","p-warn","Kiểm tra lại: có thể ghi nhầm trạng thái."],
+  ["rev","Doanh thu bảng lệch tiền TikTok trả (Est)","p-warn","Lệch quá $1 và quá 5% → nhập sai doanh thu, hoặc Est trên Cotik chưa chốt."],
+  ["track","Cotik đã gửi/giao, bảng chưa có tracking","p-mute","Cập nhật mã vận đơn vào bảng."]];
+function drCompare(inP){const C=drRows(),sheet=new Map();for(const r of S.ds.rows){const k=(String(r.order).match(/\d{15,20}/)||[r.order])[0];const x=sheet.get(k)||{rows:[],rev:0,bad:false,track:"",shop:r.shop,date:r.date,status:r.status};
+    x.rows.push(r);x.rev+=r.bad?0:(+r.rev||0);x.bad=x.bad||r.bad;if(r.track)x.track=r.track;sheet.set(k,x)}
+  const cmap=new Map(C.map(c=>[c.id,c])),out=[];
+  for(const c of C){if(!inP(c.date))continue;const s=sheet.get(c.id);
+    if(!s){if(c.st!=="X"&&c.st!=="U")out.push({k:"miss",c,s:null,date:c.date});continue}
+    if(c.st==="X"&&!s.bad)out.push({k:"cancel",c,s,date:c.date});
+    else if(s.bad&&["C","D","T"].includes(c.st))out.push({k:"back",c,s,date:c.date});
+    if(!s.bad&&c.st!=="X"&&c.est&&s.rev&&Math.abs(s.rev-c.est)>1&&Math.abs(s.rev-c.est)/c.est>0.05)out.push({k:"rev",c,s,date:c.date});
+    if(!s.bad&&["C","D","T"].includes(c.st)&&!s.track)out.push({k:"track",c,s,date:c.date})}
+  const cMin=C.reduce((m,c)=>c.date&&(!m||c.date<m)?c.date:m,"");
+  for(const [id,s] of sheet){if(!inP(s.date)||cmap.has(id))continue;if(cMin&&s.date<cMin)continue;out.push({k:"nocotik",c:null,s,id,date:s.date})}
+  return out.sort((a,b)=>a.date<b.date?1:-1)}
+function drView(inP,label){const R=S.drDoc,C=drRows();if(!R&&!S.drTried){S.drTried=1;setTimeout(()=>drSync(true),0)}
+  const head=`<div class="actions" style="margin:10px 0"><button class="btn" data-act="drNow" ${S.drBusy?"disabled":""}>${S.drBusy?"Đang lấy Cotik…":"Lấy lại đơn Cotik Drop"}</button>
+    <span class="small muted">${R?.at?`Cotik Drop cập nhật ${fmtD(ymd(new Date(R.at)))} ${pad(new Date(R.at).getHours())}:${pad(new Date(R.at).getMinutes())} · ${C.length.toLocaleString("vi-VN")} đơn đã lưu`:"Chưa có dữ liệu Cotik Drop"} · máy chủ tự lấy 07:40 và 19:40</span></div>
+    ${S.drErr?`<div class="notice"><span><b>Chưa lấy được Cotik Drop</b><span class="small muted">${esc(S.drErr)}</span></span><span class="pill p-warn">Kiểm tra</span></div>`:""}`;
+  if(!C.length)return head+`<div class="empty" style="padding:22px">Chưa có đơn Cotik Drop. Cần dán khoá <b>COTIK_DROP_TOKEN</b> trên Cloudflare (cả mục <b>nexa-commerce</b> và <b>app</b>).</div>`;
+  const all=drCompare(inP),cnt=k=>all.filter(x=>x.k===k).length,list=S.drCk==="all"?all:all.filter(x=>x.k===S.drCk);
+  const inC=C.filter(c=>inP(c.date)),inCok=inC.filter(c=>c.st!=="X"&&c.st!=="U"),matched=inCok.filter(c=>S.ds.rows.some(r=>String(r.order).includes(c.id))).length;
+  const tiles=`<div class="sp-grid" style="margin-bottom:10px"><div class="sp-m"><div class="sp-l">Đơn Cotik Drop (${esc(label)})</div><div class="sp-v">${inC.length}</div><div class="sp-s">${inC.length-inCok.length} huỷ/chưa thanh toán</div></div>
+    <div class="sp-m"><div class="sp-l">Đã có trong bảng nhân viên</div><div class="sp-v">${matched}/${inCok.length}</div><div class="sp-s">${pct(inCok.length?matched/inCok.length:NaN)} đơn hợp lệ đã ghi</div></div>
+    <div class="sp-m"><div class="sp-l">Chưa ghi vào bảng</div><div class="sp-v" style="color:${cnt("miss")?"var(--bad)":"inherit"}">${cnt("miss")}</div><div class="sp-s">đơn cần nhân viên bổ sung</div></div>
+    <div class="sp-m"><div class="sp-l">Lệch khác</div><div class="sp-v">${all.length-cnt("miss")}</div><div class="sp-s">huỷ, doanh thu, tracking, sai mã</div></div></div>`;
+  const seg=`<div class="seg" style="flex-wrap:wrap;margin-bottom:8px"><button class="${S.drCk==="all"?"on":""}" data-act="drCk" data-id="all">Tất cả (${all.length})</button>${DR_CK.map(([k,l])=>`<button class="${S.drCk===k?"on":""}" data-act="drCk" data-id="${k}" title="${esc(l)}">${esc(DR_SH[k])} (${cnt(k)})</button>`).join("")}</div>`;
+  const info=S.drCk!=="all"?(()=>{const d=DR_CK.find(x=>x[0]===S.drCk);return`<p class="small muted" style="margin:0 0 8px"><b>${esc(d[1])}</b> – ${esc(d[3])}</p>`})():"";
+  const row=x=>{const d=DR_CK.find(z=>z[0]===x.k),c=x.c,s=x.s,id=c?.id||x.id,own=s?dsOwner(s.shop):"";
+    return`<tr><td>${fmtD(x.date)}</td><td class="small">${esc(id)}</td><td class="small">${c?esc(c.shop):"–"}${s?`<span class="sub">Bảng: ${esc(s.shop)}${own?` · ${esc(own)}`:""}</span>`:""}</td>
+      <td class="small">${c?`${esc(DR_ST[c.st]||c.st)}<span class="sub">${esc(c.prod.slice(0,60))}</span>`:"–"}</td><td class="n">${c?usd(c.est):"–"}</td>
+      <td class="small">${s?`${esc(s.status)}${s.track?`<span class="sub">${esc(s.track)}</span>`:""}`:"<i>không có dòng</i>"}</td><td class="n">${s?usd(s.rev):"–"}</td>
+      <td><span class="pill ${d[2]}">${esc(d[1])}</span>${s?`<span class="sub">Dòng ${s.rows.map(r=>r.line).join(", ")} (${esc(s.rows[0].src)})</span>`:""}</td></tr>`};
+  return head+tiles+seg+info+`<div class="tbl"><table><thead><tr><th>Ngày</th><th>Mã đơn</th><th>Shop</th><th>Cotik</th><th class="n">Est Cotik $</th><th>Bảng nhân viên</th><th class="n">DT bảng $</th><th>Vấn đề</th></tr></thead><tbody>
+    ${list.slice(0,lim("drc")).map(row).join("")||'<tr><td colspan="8" class="empty">Không có đơn lệch trong khoảng này 👍</td></tr>'}</tbody></table></div>${moreBtn("drc",Math.min(lim("drc"),list.length),list.length)}
+    <p class="hint">So theo mã đơn TikTok. Est = tiền TikTok dự kiến trả cho đơn (Cotik). Đơn trong bảng có ngày trước đơn cũ nhất trên Cotik thì không báo "không thấy trên Cotik". Shop die không còn trên Cotik vẫn giữ số liệu lần cuối.</p>`}
+Object.assign(ACT,{drNow:()=>drSync(true),drCk:v=>{S.drCk=v;S.lim={};render()}});
 </script>
 <script type="text/plain" id="src-17-podlark">
 /* 17-podlark.js · Sản lượng POD từ bảng Lark "FULLFILLMENT" của bên fulfill.
@@ -5012,6 +5073,7 @@ async function publish(){if(pubBusy){schedulePublish();return}pubBusy=true;
   db.doc("settings/goals").onSnapshot(s=>{S.goalDoc=s.exists?s.data():null;if(S.tab==="tongquan")render()},()=>{});
   db.doc("settings/tkHold").onSnapshot(s=>{S.hdDoc=s.exists?s.data():null;if(S.tab==="dongtien")render()},()=>{});
   db.doc("settings/tkPayout").onSnapshot(s=>{S.poDoc=s.exists?s.data():null;if(["chiphi","dongtien"].includes(S.tab))render()},()=>{});
+  db.doc("settings/dropRev").onSnapshot(s=>{S.drDoc=s.exists?s.data():null;if(S.tab==="dondrop")render()},()=>{});
   db.doc("settings/dropSheet").onSnapshot(s=>{S.dsCfgDoc=s.exists?s.data():null;if(["dondrop","tongquan","canhbao","fulfill","kho"].includes(S.tab))render()},()=>{});
   S.rsSub=1;db.doc("settings/research").onSnapshot(s=>{S.rsCfgDoc=s.exists?s.data():null;schedulePublish();render()},()=>{});
   db.doc("settings/backup").onSnapshot(s=>{S.backupDoc=s.exists?s.data():null;render()},()=>{});
