@@ -335,7 +335,7 @@ details>summary{outline:none}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.27l", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.27m", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -3111,7 +3111,7 @@ function ovSources(){const L=ovSrcList(),ST2={err:["Lỗi","p-bad"],none:["Chưa
     <td><span class="pill ${ST2[x.st][1]}">${ST2[x.st][0]}</span>${x.err?`<div class="small" style="color:var(--bad)">${esc(x.err)}</div>`:""}</td></tr>`).join("")+
     `<tr><td><b>Công việc · Nhân sự & KPI · Chấm công · Phê duyệt</b><div class="small muted">Nhập trên web</div></td><td><span class="pill p-mute">Dùng trực tiếp</span></td><td class="small">–</td><td></td><td class="small muted">Không cần đồng bộ</td></tr>`)}
 function pgAutoOverview(){alNeedDrop();if(!S.tcDoc&&typeof tcLarkSync==="function")tcLarkSync(false);
-  const months=[...new Set([...(S.ds.rows||[]).map(r=>r.date.slice(0,7)),...Object.keys(S.podDoc?.months||{}),...Object.keys(S.tcDoc?.months||{})])].sort().reverse();
+  const months=[...new Set([...(S.ds.rows||[]).map(r=>r.date.slice(0,7)),...Object.keys(S.podDoc?.months||{}),...Object.keys(S.tcDoc?.months||{}),today().slice(0,7)])].sort().reverse();
   const m=S.ovM&&months.includes(S.ovM)?S.ovM:(months.includes(today().slice(0,7))?today().slice(0,7):months[0]||today().slice(0,7));S.ovM=m;
   const dr=(S.ds.rows||[]).filter(r=>r.date.startsWith(m)),A=dsAgg(dr);
   const pr=podRows().filter(r=>r.date.startsWith(m)),pN=pr.reduce((a,r)=>a+r.n,0),dayMeta=S.podDoc?.months?.[m]?.day||{};
