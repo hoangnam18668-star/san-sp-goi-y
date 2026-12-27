@@ -325,6 +325,26 @@ details>summary{outline:none}
 .sp-more>summary{cursor:pointer;list-style:none}
 .sp-more>summary::-webkit-details-marker{display:none}
 .sp-more>summary::before{content:"▸ ";color:var(--muted)}.sp-more[open]>summary::before{content:"▾ "}
+
+/* ===== Điểm nhấn xanh 27/12/2026 ===== */
+:root:not([data-theme="dark"]){--side:#EEF3FB;--side-hi:#FFFFFF;--side-mute:#5B6B85;--accent:#1F5FD6;--accent-soft:#E6EEFC}
+:root:not([data-theme="dark"]) .side{border-right:1px solid #DCE5F3}
+:root:not([data-theme="dark"]) .nav-g{color:#5B6B85;font-weight:650;text-transform:uppercase;font-size:11px;letter-spacing:.06em}
+:root:not([data-theme="dark"]) .side-nav a{color:#2B3442}
+:root:not([data-theme="dark"]) .side-nav a svg{color:#5B6B85}
+:root:not([data-theme="dark"]) .side-nav a:hover{background:#E1EAF8;color:#1A1A1A}
+:root:not([data-theme="dark"]) .side-nav a.on,:root:not([data-theme="dark"]) .side-nav a[aria-current="page"]{background:#FFFFFF;color:var(--accent);font-weight:700;box-shadow:inset 3px 0 0 var(--accent),0 1px 2px rgba(16,24,40,.06)}
+:root:not([data-theme="dark"]) .side-nav a.on svg,:root:not([data-theme="dark"]) .side-nav a[aria-current="page"] svg{color:var(--accent);opacity:1}
+:root:not([data-theme="dark"]) .side-foot{border-top:1px solid #DCE5F3;color:#2B3442}
+:root:not([data-theme="dark"]) .side-foot b,:root:not([data-theme="dark"]) .side-foot strong{color:#1A1A1A!important}
+:root:not([data-theme="dark"]) .side-foot small,:root:not([data-theme="dark"]) .side-foot .side-dim{color:#5B6B85!important}
+/* nút chính: xanh để làm điểm nhấn */
+#main .btn.pri{background:var(--accent);border-color:var(--accent);box-shadow:0 1px 2px color-mix(in srgb,var(--accent) 40%,transparent)}
+#main .btn.pri:hover{background:color-mix(in srgb,var(--accent) 88%,#000)}
+/* số chính trên Tổng quan & tiêu đề khung có vạch nhấn */
+.sp-m{border-top:3px solid var(--accent)}
+.sp-v{color:#111827}
+.panel>h3:first-child,.sp-h b{color:#111827}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -335,7 +355,7 @@ details>summary{outline:none}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.27n", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.27o", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
