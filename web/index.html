@@ -358,7 +358,7 @@ details>summary{outline:none}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.27v", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.27w", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -2646,7 +2646,7 @@ function pgDrop(){const links=dsLinks(),cfg=dsCfg();if(!S.staff)setTimeout(()=>d
       ${K(IC.money,"var(--sunk)","var(--muted)","Vốn mua hàng",usd(A.cost),vnd(A.costV))}
       ${K(IC.leaf,A.profit>=0?"var(--good-soft)":"var(--bad-soft)",A.profit>=0?"var(--good)":"var(--bad)","Lợi nhuận",vnd(A.profit),`Lãi / doanh thu: ${pct(A.revV?A.profit/A.revV:NaN)} – ${A.revV?(A.profit/A.revV>=KPI_MARGIN?"đạt":"chưa đạt"):""} KPI 40%${A.pend?` · trong đó ${vnd(A.pendProfit)} là lãi tạm của ${A.pend} đơn chưa nhập vốn`:""}`,A.profit<0?"dn":"")}
       ${K(IC.warn,"var(--warn-soft)","var(--warn)","Chưa có tracking",A.notrack,"Đơn chưa hoàn/huỷ mà thiếu mã vận đơn")}</div></div>
-  <div class="panel"><div class="subtabs">${[["orders","Danh sách đơn"],["days","Theo ngày"],["sellers","Theo seller"],["shops","Theo shop"],["check",`Kiểm tra bảng${ckErr?` <b class="nav-badge">${ckErr}</b>`:""}`],["cotik","Đối chiếu Cotik"]].map(([k,l])=>`<button class="${S.dsView===k?"on":""}" data-act="dsView" data-id="${k}">${l}</button>`).join("")}</div>
+  <div class="panel"><div class="subtabs">${[["orders","Danh sách đơn"],["days","Theo ngày"],["sellers","Theo seller"],["shops","Theo shop"],["check",`Kiểm tra bảng${ckErr?` <b class="nav-badge">${ckErr}</b>`:""}`],["cotik","Bảng & Cotik"]].map(([k,l])=>`<button class="${S.dsView===k?"on":""}" data-act="dsView" data-id="${k}">${l}</button>`).join("")}</div>
   ${S.dsView==="cotik"?drView(inP,P.label):S.dsView==="days"?dsGroupTable(byDay,"Ngày","dsPickDay"):S.dsView==="sellers"?`<div class="actions" style="margin-top:10px"><button class="btn" data-act="dsOwners">Gán seller cho shop</button></div>${dsGroupTable(bySeller,"Seller","dsPickSeller")}`:S.dsView==="check"?`<div class="actions" style="margin-top:10px"><button class="btn" data-act="dsOwners">Gán người phụ trách shop</button><button class="btn" data-act="dsCkExport">Xuất Excel danh sách lỗi</button></div>${dsCheckView(base,inP)}`:S.dsView==="shops"?dsGroupTable(byShop,"Shop","dsPickShop"):`<div class="chips">${[["all","Tất cả"],["bad","Hoàn / huỷ"],["notrack","Thiếu tracking"],["pend","Chưa nhập vốn"],...stList.filter(s=>!dsBad(s)).map(s=>[s,s])].map(([k,l])=>{const n=k==="all"?base.length:k==="bad"?base.filter(r=>r.bad).length:k==="notrack"?base.filter(r=>!r.bad&&!r.track).length:k==="pend"?base.filter(r=>r.pend).length:base.filter(r=>r.status===k).length;return`<button class="chip ${S.dsSt===k?"on":""}" data-act="dsSt" data-id="${esc(k)}">${esc(l)} <b>${n}</b></button>`}).join("")}</div>
     <div class="actions"><input class="inp" id="dsQ" placeholder="Tìm mã đơn, sản phẩm, tracking… (Enter)" value="${esc(S.dsQ)}" style="max-width:320px"></div>
     <div class="tbl"><table><thead><tr><th>Ngày</th><th>Shop</th><th>Mã đơn</th><th>Sản phẩm / phân loại</th><th class="n">SL</th><th class="n">Vốn $</th><th class="n">Doanh thu $</th><th class="n">Lợi nhuận</th><th class="n">% lãi</th><th>Trạng thái</th><th>Tracking</th></tr></thead><tbody>
@@ -2738,9 +2738,24 @@ function drView(inP,label){const R=S.drDoc,C=drRows();if(!R&&!S.drTried){S.drTri
       <td class="small">${c?`${esc(DR_ST[c.st]||c.st)}<span class="sub">${esc(c.prod.slice(0,60))}</span>`:"–"}</td><td class="n">${c?usd(c.est):"–"}</td>
       <td class="small">${s?`${esc(s.status)}${s.track?`<span class="sub">${esc(s.track)}</span>`:""}`:"<i>không có dòng</i>"}</td><td class="n">${s?usd(s.rev):"–"}</td>
       <td><span class="pill ${d[2]}">${esc(d[1])}</span>${s?`<span class="sub">Dòng ${s.rows.map(r=>r.line).join(", ")} (${esc(s.rows[0].src)})</span>`:""}</td></tr>`};
-  return head+tiles+seg+info+`<div class="tbl"><table><thead><tr><th>Ngày</th><th>Mã đơn</th><th>Shop</th><th>Cotik</th><th class="n">Est Cotik $</th><th>Bảng nhân viên</th><th class="n">DT bảng $</th><th>Vấn đề</th></tr></thead><tbody>
+  return head+tiles+drBoth(inP)+seg+info+`<div class="tbl"><table><thead><tr><th>Ngày</th><th>Mã đơn</th><th>Shop</th><th>Cotik</th><th class="n">Est Cotik $</th><th>Bảng nhân viên</th><th class="n">DT bảng $</th><th>Vấn đề</th></tr></thead><tbody>
     ${list.slice(0,lim("drc")).map(row).join("")||'<tr><td colspan="8" class="empty">Không có đơn lệch trong khoảng này 👍</td></tr>'}</tbody></table></div>${moreBtn("drc",Math.min(lim("drc"),list.length),list.length)}
     <p class="hint">So theo mã đơn TikTok. Est = tiền TikTok dự kiến trả cho đơn (Cotik). Đơn trong bảng có ngày trước đơn cũ nhất trên Cotik thì không báo "không thấy trên Cotik". Shop die không còn trên Cotik vẫn giữ số liệu lần cuối.</p>`}
+
+/* Hai nguồn cạnh nhau: theo BẢNG nhân viên vs theo COTIK (doanh thu = Est, trạng thái huỷ theo Cotik, vốn vẫn lấy từ bảng) */
+function drBoth(inP){const C=new Map(drRows().map(c=>[c.id,c])),cfg=dsCfg(),G=new Map(),T={o:0,oc:0,rb:0,rc:0,pb:0,pc:0,rvb:0,rvc:0,mt:0};
+  const ord=new Map();for(const r of S.ds.rows){if(!inP(r.date))continue;const k=(String(r.order).match(/\d{15,20}/)||[r.order])[0];const x=ord.get(k)||{rows:[],shop:r.shop};x.rows.push(r);ord.set(k,x)}
+  for(const [id,x] of ord){const c=C.get(id),rs=x.rows,bad=rs.some(r=>r.bad),costV=rs.reduce((a,r)=>a+r.costV,0),rev=rs.reduce((a,r)=>a+(+r.rev||0),0),revV=rs.reduce((a,r)=>a+r.revV,0),pb=rs.reduce((a,r)=>a+r.profit,0);
+    const rate=rev?revV/rev:+cfg.rateRev,cBad=c?c.st==="X":bad,rc=c?(cBad?0:c.est):(bad?0:rev),pc=c?(cBad?-costV:c.est*rate-costV):pb;
+    const own=dsOwner(x.shop)||"(chưa gán seller)",g=G.get(own)||{n:own,o:0,oc:0,rb:0,rc:0,pb:0,pc:0,rvb:0,rvc:0};
+    for(const t of [g,T]){t.o++;if(c)t.oc++;t.rb+=bad?0:rev;t.rc+=rc;t.pb+=pb;t.pc+=pc;t.rvb+=bad?0:revV;t.rvc+=cBad?0:rc*rate}G.set(own,g)}
+  const m=(p,r)=>r?p/r:NaN,cell=(a,b,f)=>`<td class="n">${f(a)}</td><td class="n">${f(b)}</td><td class="n ${Math.abs(b-a)>0.005?(b<a?"dn":""):""}">${Math.abs(b-a)>0.005?(b>a?"+":"")+f(b-a):"="}</td>`;
+  const row=(t,b)=>`<tr${b?' style="font-weight:600"':""}><td>${esc(t.n||"Tổng")}<span class="sub">${t.oc}/${t.o} đơn có trên Cotik</span></td>${cell(t.rb,t.rc,usd)}${cell(t.pb,t.pc,vnd)}<td class="n">${mgPill(m(t.pb,t.rvb))}</td><td class="n">${mgPill(m(t.pc,t.rvc))}${kpiPill(m(t.pc,t.rvc))}</td></tr>`;
+  const L=[...G.values()].sort((a,b)=>b.pc-a.pc);
+  return`<div class="panel" style="margin:10px 0"><h3 style="margin:0 0 4px">Hai nguồn cạnh nhau – theo bảng nhân viên và theo Cotik</h3>
+    <p class="small muted" style="margin:0 0 8px">Cùng các đơn trong bảng. <b>Theo Cotik</b>: doanh thu = tiền TikTok trả (Est), đơn Cotik huỷ thì doanh thu 0 và lỗ phần vốn đã mua; vốn vẫn lấy từ bảng. Đơn không có trên Cotik giữ số của bảng.</p>
+    <div class="tbl"><table><thead><tr><th>Seller</th><th class="n">DT bảng $</th><th class="n">DT Cotik $</th><th class="n">Chênh</th><th class="n">Lãi theo bảng</th><th class="n">Lãi theo Cotik</th><th class="n">Chênh</th><th class="n">% lãi bảng</th><th class="n">% lãi Cotik (KPI ≥40%)</th></tr></thead>
+    <tbody>${L.map(t=>row(t)).join("")}${L.length>1?row(T,1):""}${!L.length?'<tr><td colspan="9" class="empty">Không có đơn trong khoảng này</td></tr>':""}</tbody></table></div></div>`}
 Object.assign(ACT,{drNow:()=>drSync(true),drCk:v=>{S.drCk=v;S.lim={};render()}});
 </script>
 <script type="text/plain" id="src-17-podlark">
