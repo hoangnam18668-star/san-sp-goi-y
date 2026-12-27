@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.27h", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.27i", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -3267,7 +3267,7 @@ function alCompute(){if(S.staff)return[];const A=[],td=today(),m=td.slice(0,7),a
   /* So sánh SỐ ĐƠN (doanh thu POD có thể về chậm nên không dùng để báo giảm) – tính đến ngày gần nhất nguồn đó có đơn */
   const last={};live.forEach(r=>{if(r.date<td&&(!last[r.src]||r.date>last[r.src]))last[r.src]=r.date});const byShop={};
   live.forEach(r=>{const e1=last[r.src]||addDays(td,-1),s1=addDays(e1,-6),e0=addDays(e1,-7),s0=addDays(e1,-13),k=r.shop||"(chưa rõ shop)",x=byShop[k]||(byShop[k]={a:new Set(),b:new Set(),src:r.src,e1});if(r.date>=s1&&r.date<=e1)x.a.add(r.order);else if(r.date>=s0&&r.date<=e0)x.b.add(r.order)});
-  Object.entries(byShop).forEach(([k,x])=>{const a=x.a.size,b=x.b.size;if(b<10)return;const c=(a-b)/b;if(c>-.3)return;
+  Object.entries(byShop).forEach(([k,x])=>{if(k==="(chưa rõ shop)")return;const a=x.a.size,b=x.b.size;if(b<10)return;const c=(a-b)/b;if(c>-.3)return;
     add("shop","shop:"+k,c<=-.5?"bad":"warn",`Shop giảm đơn: ${k}`,`${a} đơn trong 7 ngày gần nhất (đến ${fmtD(x.e1).slice(0,5)}) so với ${b} đơn 7 ngày trước đó (<b>${Math.round(c*100)}%</b>) · ${x.src}`,x.src==="POD"?"banhang":"dondrop",c)});
   /* 2) Seller dưới KPI 40% trong tháng (chỉ tính đơn đủ số liệu, doanh thu từ $300) */
   const bySel={};live.filter(r=>r.date.startsWith(m)&&r.full).forEach(r=>{const k=r.seller||"";if(!k)return;const x=bySel[k]||(bySel[k]={rev:0,revV:0,p:0,n:0,src:r.src});x.rev+=r.rev;x.revV+=r.revV;x.p+=r.profit;x.n++});
