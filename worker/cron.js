@@ -57,13 +57,40 @@ async function syncCotik(env) {
   return { n: rows.length, total: Object.keys(o).length };
 }
 
+
+/* Chạy tay từ web (chỉ tài khoản giám đốc đã đăng nhập): POST /api/run-sync → chạy lấy Cotik POD + Drop ngay, trả kết quả/lỗi (không trả khoá). */
+const ORIGIN = "https://nexa-commerce.pages.dev", PUB = "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi";
+async function runSync(request, env) {
+  const cors = { "access-control-allow-origin": ORIGIN, "access-control-allow-headers": "authorization", "access-control-allow-methods": "POST, OPTIONS", "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
+  if (request.method === "OPTIONS") return new Response(null, { headers: cors });
+  const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: cors });
+  if (request.method !== "POST") return J({ error: "Dùng POST" }, 405);
+  const tok = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!tok) return J({ error: "Chưa đăng nhập" }, 401);
+  const h = { apikey: PUB, authorization: "Bearer " + tok };
+  const u = await fetch(SUPA + "/auth/v1/user", { headers: h });
+  if (!u.ok) return J({ error: "Phiên đăng nhập hết hạn" }, 401);
+  const uid = (await u.json()).id;
+  const m = await (await fetch(`${SUPA}/rest/v1/app_members?select=role&user_id=eq.${uid}`, { headers: h })).json();
+  if (m?.[0]?.role !== "owner") return J({ error: "Chỉ tài khoản giám đốc" }, 403);
+  const log = { at: Date.now(), cron: "chạy tay", keys: { COTIK_TOKEN: !!env.COTIK_TOKEN, COTIK_DROP_TOKEN: !!env.COTIK_DROP_TOKEN, SUPABASE_SERVICE_KEY: !!env.SUPABASE_SERVICE_KEY } };
+  try { log.cotik = await syncCotik(env) } catch (e) { log.cotikErr = String(e.message || e).slice(0, 200) }
+  try { log.cotikDrop = await syncCotikDrop(env) } catch (e) { log.cotikDropErr = String(e.message || e).slice(0, 200) }
+  try { if (env.SUPABASE_SERVICE_KEY) await setDoc(env, "settings/serverJobs", log) } catch (e) { log.logErr = String(e.message || e).slice(0, 200) }
+  return J(log);
+}
+
 export default {
-  async fetch(request, env) { return env.ASSETS ? env.ASSETS.fetch(request) : new Response("Not found", { status: 404 }) },
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/api/run-sync") return runSync(request, env);
+    return env.ASSETS ? env.ASSETS.fetch(request) : new Response("Not found", { status: 404 })
+  },
   async scheduled(event, env, ctx) {
     ctx.waitUntil((async () => {
       const log = { at: Date.now(), cron: event.cron };
       try { log.cotik = await syncCotik(env) } catch (e) { log.cotikErr = String(e.message || e).slice(0, 200) }
-      if (event.cron !== "40 12 * * *") { try { log.cotikDrop = await syncCotikDrop(env) } catch (e) { log.cotikDropErr = String(e.message || e).slice(0, 200) } } // Drop: 1 lần/ngày lúc 07:40 VN
+      if (event.cron === "40 0 * * *") { try { log.cotikDrop = await syncCotikDrop(env) } catch (e) { log.cotikDropErr = String(e.message || e).slice(0, 200) } } // Drop: 1 lần/ngày lúc 07:40 VN
       try { if (env.SUPABASE_SERVICE_KEY) await setDoc(env, "settings/serverJobs", log) } catch (e) {}
     })());
   }
