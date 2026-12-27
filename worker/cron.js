@@ -1,5 +1,5 @@
 /* Worker "app" – phục vụ web tĩnh (thư mục web/) + VIỆC TỰ CHẠY THEO GIỜ trên máy chủ Cloudflare (không cần máy tính hay điện thoại bật).
-   Lịch (crons trong wrangler.jsonc, giờ UTC): 00:40, 06:40, 12:40 UTC = 07:40, 13:40, 19:40 giờ VN.
+   Lịch (crons trong wrangler.jsonc, giờ UTC): 00:40, 12:40 UTC = 07:40 sáng và 19:40 tối giờ VN (2 lần/ngày).
    Việc: lấy đơn Cotik POD (giá bán từng đơn) → ghép vào settings/podRev trên Supabase. Đơn của shop die không còn trên Cotik GIỮ số liệu ngày cuối.
    Khoá đặt ở Cloudflare → Workers & Pages → app → Settings → Variables and Secrets (loại Secret, giám đốc tự dán):
      COTIK_TOKEN, SUPABASE_SERVICE_KEY. Khoá không nằm trong mã và không gửi về trình duyệt. */
