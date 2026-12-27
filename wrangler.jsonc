@@ -5,5 +5,5 @@
   "main": "worker/cron.js",
   "compatibility_date": "2026-10-01",
   "assets": { "directory": "./web", "binding": "ASSETS" },
-  "triggers": { "crons": ["40 0 * * *", "40 12 * * *"] }
+  "triggers": { "crons": ["40 0 * * *", "40 12 * * *", "0 15 * * *"] }
 }

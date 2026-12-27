@@ -63,7 +63,7 @@ export default {
     ctx.waitUntil((async () => {
       const log = { at: Date.now(), cron: event.cron };
       try { log.cotik = await syncCotik(env) } catch (e) { log.cotikErr = String(e.message || e).slice(0, 200) }
-      if (event.cron === "40 0 * * *") { try { log.cotikDrop = await syncCotikDrop(env) } catch (e) { log.cotikDropErr = String(e.message || e).slice(0, 200) } } // Drop: 1 lần/ngày lúc 07:40 VN
+      if (event.cron !== "40 12 * * *") { try { log.cotikDrop = await syncCotikDrop(env) } catch (e) { log.cotikDropErr = String(e.message || e).slice(0, 200) } } // Drop: 1 lần/ngày lúc 07:40 VN
       try { if (env.SUPABASE_SERVICE_KEY) await setDoc(env, "settings/serverJobs", log) } catch (e) {}
     })());
   }
