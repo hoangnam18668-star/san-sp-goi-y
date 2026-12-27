@@ -207,7 +207,7 @@ td.n .sub,td.n .btn{font-family:var(--f-ui)}
 .rd-news .rd-card .rd-n{font-size:13px;line-height:1.5}
 .rd-card details summary{cursor:pointer;font-size:12px;color:var(--acc,#2563eb);list-style:none}
 .rd-card .rd-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.rd-news .rd-card .rs-pic{display:none}
+.rd-news .rd-card{flex-direction:column}.rd-news .rd-card .rs-pic{display:block!important;flex:none;width:100%;height:auto;aspect-ratio:16/9;cursor:zoom-in}.rd-news .rd-card .rs-nopic{display:none!important}details[open] .rd-short,details[open] .rd-more{display:none}.rd-less{display:none}details[open] .rd-less{display:inline}
 @media(max-width:520px){.rd-grid{grid-template-columns:1fr}}
 /* Media video */
 .md-board{display:grid;grid-template-columns:repeat(6,minmax(190px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.27f", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.27g", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -2047,8 +2047,8 @@ function rdCard(x,tracked){const tt=String(x.name).replace(/^\[Hot đa sàn\]\s*
   const sc=isNum(x.score)?"★".repeat(Math.max(0,Math.min(5,+x.score)))+"☆".repeat(5-Math.max(0,Math.min(5,+x.score))):"";
   const m=[x.shop?`<span class="pill p-mute">${esc(x.shop)}</span>`:"",x.price?`<span class="pill p-acc">${esc(x.price)}</span>`:"",isNum(x.soldTotal)?`<span class="pill p-good">đã bán ${int(+x.soldTotal)}</span>`:"",x.carts?`<span class="pill p-warn">🛒 ${int(+x.carts)} giỏ hàng</span>`:"",x.bought24?`<span class="pill p-good">${int(+x.bought24)} người mua 24h</span>`:"",x.reviews?`<span class="pill p-mute">${int(+x.reviews)} đánh giá${x.rating?" · "+x.rating+"★":""}</span>`:"",x.mine?`<span class="pill p-acc">giống: ${esc(x.mine)}</span>`:"",isNum(x.soldDay)?`<span class="pill p-warn">bán 24h ${int(+x.soldDay)}</span>`:"",sc?`<span title="Điểm ${x.score}/5" style="color:#d97706">${sc}</span>`:""].filter(Boolean).join("");
   return`<div class="rd-card">${pic}<div class="rd-b"><div class="rd-t">${nm}</div><div class="rd-m">${m}</div>
-    ${note?(note.length>lim2?`<details><summary class="rd-n">${esc(short)} <b>Xem thêm</b></summary><div class="rd-n" style="margin-top:4px">${esc(note)}</div></details>`:`<div class="rd-n">${esc(note)}</div>`):""}
-    <div class="rd-a">${x.category!=="Tin hot"?(tracked?`<span class="pill p-good">✓ Đang theo dõi</span>`:canResearch()?`<button class="btn sm" data-act="rdTrack" data-id="${esc(x._i)}">+ Theo dõi</button>`:""):""}
+    ${note?(note.length>lim2?`<details><summary class="rd-n"><span class="rd-short">${esc(short)} </span><b class="rd-more">Xem thêm</b><b class="rd-less">▲ Thu gọn</b></summary><div class="rd-n" style="margin-top:4px">${esc(note)}</div></details>`:`<div class="rd-n">${esc(note)}</div>`):""}
+    <div class="rd-a">${isNews&&rsUrl(x.link)?`<a class="btn sm" href="https://translate.google.com/translate?sl=auto&tl=vi&u=${encodeURIComponent(x.link)}" target="_blank" rel="noopener">🇻🇳 Đọc bài gốc bằng tiếng Việt</a>`:""}${x.category!=="Tin hot"?(tracked?`<span class="pill p-good">✓ Đang theo dõi</span>`:canResearch()?`<button class="btn sm" data-act="rdTrack" data-id="${esc(x._i)}">+ Theo dõi</button>`:""):""}
       ${x.category!=="Tin hot"&&canMedia()?`<button class="btn sm ghost" data-act="mdFrom" data-id="${esc(x._i)}">🎬 Làm video</button>`:""}${x.category!=="Tin hot"&&rsUrl(x.link)?`<a class="btn sm" href="${esc(x.link)}" target="_blank" rel="noopener" title="${/tiktok\.com/.test(x.link)?"Link TikTok Shop Mỹ: nếu không mở được từ Việt Nam, bật VPN Mỹ":"Mở trang sản phẩm"}">🛒 Mở sản phẩm (${esc(rdHost(x.link))})</a>`:""}<a class="btn sm ghost" href="https://www.tiktok.com/search?q=${q}" target="_blank" rel="noopener">Tìm trên TikTok</a>${x.category!=="Tin hot"?`<a class="btn sm ghost" href="https://www.etsy.com/search?q=${q}" target="_blank" rel="noopener">Etsy</a><a class="btn sm ghost" href="https://www.amazon.com/s?k=${q}" target="_blank" rel="noopener">Amazon</a>`:""}</div></div></div>`}
 function rdHost(u){const h=String(u).replace(/^https?:\/\/(www\.)?/,"").split("/")[0];return /tiktok/.test(h)?"TikTok":/etsy/.test(h)?"Etsy":/walmart/.test(h)?"Walmart":/amazon/.test(h)?"Amazon":h}
 function rsDayView(){if(!S.staff&&!S.rsSub&&S.db){S.rsSub=1;S.db.doc("settings/research").onSnapshot(s=>{S.rsCfgDoc=s.exists?s.data():null;render()},()=>{})}
