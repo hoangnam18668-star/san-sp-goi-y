@@ -358,7 +358,7 @@ details>summary{outline:none}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.27z", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.27za", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -2710,7 +2710,7 @@ const DR_SH={miss:"Chưa ghi vào bảng",nocotik:"Không có trên Cotik",cance
 const DR_CK=[["miss","Có trên Cotik, nhân viên CHƯA GHI vào bảng","p-bad","Đơn đã bán trên TikTok (không huỷ) nhưng không có dòng nào trong bảng → có thể quên đi đơn hoặc quên ghi."],
   ["nocotik","Có trong bảng, KHÔNG THẤY trên Cotik Drop","p-warn","Mã đơn gõ sai, hoặc shop không nằm trong tài khoản Cotik Drop."],
   ["cancel","Cotik đã HUỶ, bảng vẫn tính tiền","p-bad","TikTok đã huỷ đơn nhưng bảng chưa ghi hoàn/huỷ → lãi trên bảng bị khống."],
-  ["back","Bảng ghi huỷ/hoàn, Cotik vẫn đang giao/hoàn thành","p-warn","Kiểm tra lại: có thể ghi nhầm trạng thái."],
+  ["back","Bảng ghi huỷ/hoàn, Cotik vẫn trả tiền dương","p-warn","Bảng ghi Return/Refund nhưng Cotik vẫn ghi TikTok trả tiền (>$0): có thể hoàn tiền chưa xong, hoàn một phần, hoặc ghi nhầm trạng thái. (Đơn hoàn mà Cotik ghi ≤ $0 là khớp, không báo.)"],
   ["neg","TikTok trả ≤ $0 – bảng vẫn tính đủ doanh thu","p-bad","Cotik ghi tiền TikTok trả bằng 0 hoặc âm (thường là đơn khách được hoàn tiền sau khi giao, TikTok chỉ trừ phí) nhưng bảng vẫn ghi doanh thu đầy đủ → lãi trên bảng bị khống. Kiểm tra lại trên Cotik/Seller Center."],
   ["rev","Doanh thu bảng lệch tiền TikTok trả (Est)","p-warn","Lệch quá $1 và quá 5% → nhập sai doanh thu, hoặc Est trên Cotik chưa chốt."],
   ["track","Cotik đã gửi/giao, bảng chưa có tracking","p-mute","Cập nhật mã vận đơn vào bảng."]];
@@ -2720,7 +2720,7 @@ function drCompare(inP){const C=drRows(),sheet=new Map();for(const r of S.ds.row
   for(const c of C){if(!inP(c.date))continue;const s=sheet.get(c.id);
     if(!s){if(c.st!=="X"&&c.st!=="U")out.push({k:"miss",c,s:null,date:c.date});continue}
     if(c.st==="X"&&!s.bad)out.push({k:"cancel",c,s,date:c.date});
-    else if(s.bad&&["C","D","T"].includes(c.st))out.push({k:"back",c,s,date:c.date});
+    else if(s.bad&&["C","D","T"].includes(c.st)&&c.est>0)out.push({k:"back",c,s,date:c.date});
     if(!s.bad&&c.st!=="X"&&c.est<=0&&s.rev>0)out.push({k:"neg",c,s,date:c.date});
     else if(!s.bad&&c.st!=="X"&&c.est&&s.rev&&Math.abs(s.rev-c.est)>1&&Math.abs(s.rev-c.est)/Math.abs(c.est)>0.05)out.push({k:"rev",c,s,date:c.date});
     if(!s.bad&&["C","D","T"].includes(c.st)&&!s.track)out.push({k:"track",c,s,date:c.date})}
