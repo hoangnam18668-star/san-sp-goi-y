@@ -292,6 +292,39 @@ main.wrap{gap:20px}
 .hint{line-height:1.55}
 details>summary{outline:none}
 #main a.btn,#main a.btn:hover{text-decoration:none}
+
+/* ===== Kiểu Shopify 27/12/2026 ===== */
+:root:not([data-theme="dark"]){--bg:#F1F1F1;--surface:#FFFFFF;--sunk:#F7F7F7;--ink:#303030;--muted:#616161;--line:#E3E3E3;--accent:#005BD3;--accent-soft:#EAF4FF;
+  --side:#EBEBEB;--side-ink:#303030;--side-hi:#FFFFFF;--side-mute:#616161}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--side:#0B1220;--side-ink:#C2CCDC;--side-hi:#1C2A44;--side-mute:#7F8BA0}}
+:root:not([data-theme="dark"]) .side{border-right:1px solid #E3E3E3}
+:root:not([data-theme="dark"]) .side-brand b{color:#1A1A1A}
+:root:not([data-theme="dark"]) .side-nav a:hover{background:#F7F7F7;color:#1A1A1A}
+:root:not([data-theme="dark"]) .side-nav a.on,:root:not([data-theme="dark"]) .side-nav a[aria-current="page"]{background:#FFFFFF;color:#1A1A1A;font-weight:650;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+:root:not([data-theme="dark"]) .side .btn.ghost{color:#303030}
+:root:not([data-theme="dark"]) .side .btn.ghost:hover{background:#F7F7F7;color:#1A1A1A}
+#main .btn.pri{background:#303030;border-color:#303030;color:#fff;box-shadow:inset 0 -1px 0 rgba(0,0,0,.4),0 1px 0 rgba(0,0,0,.1)}
+#main .btn.pri:hover{background:#1A1A1A;filter:none}
+.panel,.kpi,.rd-card{border:0;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 1px 0 rgba(0,0,0,.05)}
+.sp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.sp-m{background:var(--surface);border-radius:12px;padding:14px 16px;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 1px 0 rgba(0,0,0,.05);cursor:pointer;transition:background .12s}
+.sp-m:hover{background:var(--sunk)}
+.sp-l{font-size:13px;color:var(--muted);font-weight:550;text-decoration:underline dotted;text-underline-offset:3px;text-decoration-color:var(--line)}
+.sp-v{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:4px 0 2px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sp-s{font-size:12.5px;color:var(--muted)}
+.sp-d{font-size:12.5px;font-weight:600;padding:1px 6px;border-radius:6px}
+.sp-d.up{color:var(--good);background:var(--good-soft)}.sp-d.dn{color:var(--bad);background:var(--bad-soft)}.sp-d.neu{color:var(--muted);background:var(--sunk)}
+.sp-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:12px}
+@media (max-width:900px){.sp-row{grid-template-columns:1fr}}
+.sp-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sp-t{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);color:var(--ink)!important;font-size:13.5px}
+.sp-t:last-of-type{border-bottom:0}
+.sp-t:hover{text-decoration:none!important;background:var(--sunk)}
+.sp-dot{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--muted)}
+.sp-dot.bad{background:var(--bad)}.sp-dot.warn{background:var(--warn)}
+.sp-more>summary{cursor:pointer;list-style:none}
+.sp-more>summary::-webkit-details-marker{display:none}
+.sp-more>summary::before{content:"▸ ";color:var(--muted)}.sp-more[open]>summary::before{content:"▾ "}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -302,7 +335,7 @@ details>summary{outline:none}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.27k", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.27l", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -3107,9 +3140,33 @@ function pgAutoOverview(){alNeedDrop();if(!S.tcDoc&&typeof tcLarkSync==="functio
   const card=(lb,v,s,col,tab)=>`<div class="kpi" style="cursor:pointer" data-act="ovGo" data-id="${tab}"><div style="padding:2px 4px"><span class="lb">${lb}</span><div style="font-size:22px;font-weight:700;margin:4px 0;color:${col||"inherit"};white-space:nowrap">${String(v).replace('<b style="','<b style="font-size:13px;margin-left:6px;')}</div><span class="s">${s}</span></div></div>`;
   const col=v=>v>=0?"var(--good)":"var(--bad)";
   const AL=typeof alCompute==="function"?alSplit(alCompute()).active:[];
-  return`<div class="sec-h"><div><h2>Tổng quan công ty</h2><p>Tự động gom từ bảng Drop, bảng POD, bảng Thu chi và Tiền về shop. Không cần nhập file. Bấm vào một ô để xem chi tiết.</p></div>
+  /* ===== Kiểu Shopify: 4 số chính + biểu đồ + việc cần làm; phần chi tiết thu gọn ===== */
+  const O=typeof alOrders==="function"?alOrders().filter(r=>!r.bad):[],dN=d=>new Set(O.filter(r=>r.date===d).map(r=>r.src+r.order)).size;
+  const yd=addDays(today(),-1),pAt=S.prDoc?.at?ymd(new Date(S.prDoc.at)):"",ref=pAt&&addDays(pAt,-1)<yd?addDays(pAt,-1):yd;
+  const yN=dN(ref),avg=[1,2,3,4,5,6,7].reduce((a,k)=>a+dN(addDays(ref,-k)),0)/7,ch=avg?(yN-avg)/avg:0;
+  const mo=O.filter(r=>r.date.startsWith(m)&&r.full),mRev=mo.reduce((a,r)=>a+(+r.revV||0),0),mg=mRev?mo.reduce((a,r)=>a+(+r.profit||0),0)/mRev:NaN;
+  const nBad=AL.filter(a=>a.sev==="bad").length,nAll=AL.filter(a=>a.sev!=="info").length;
+  const delta=(c,inv)=>c==null||!isFinite(c)?"":`<span class="sp-d ${(inv?-c:c)>=0?"up":"dn"}">${c>=0?"↑":"↓"} ${Math.abs(Math.round(c*100))}%</span>`;
+  const mc=(lb,v,sub,tab,d)=>`<div class="sp-m" data-act="ovGo" data-id="${tab}"><div class="sp-l">${lb}</div><div class="sp-v">${v}${d||""}</div><div class="sp-s">${sub}</div></div>`;
+  const todo=AL.filter(a=>a.sev!=="info").slice(0,5);
+  return`<div class="sec-h"><div><h2>Trang chủ</h2><p>Tình hình kinh doanh ${fmtM(m).toLowerCase()} · tự động từ Drop, POD, Thu chi, Tiền về.</p></div>
     <div class="actions"><select class="inp" id="ovM" style="width:auto">${months.map(x=>`<option value="${x}" ${x===m?"selected":""}>${fmtM(x)}</option>`).join("")}</select></div></div>
-  ${typeof ovBrief==="function"?ovBrief():""}${typeof ovJobs==="function"?ovJobs():""}${typeof hubDepts==="function"?hubDepts({spent:tcTr(spentQ),tk:usd(tkU,0),pl:P?(P.pl>=0?"+":"−")+tcTr(Math.abs(P.pl)):"–",plc:P?(P.pl>=0?"var(--good)":"var(--bad)"):""}):""}${typeof ovBrief==="function"?ovGoalPanel(m):""}${typeof ovWeekly==="function"?ovWeekly():""}
+  <div class="sp-grid">
+    ${mc(ref===yd?"Đơn hôm qua":"Đơn ngày "+fmtD(ref).slice(0,5),int(yN),avg?`TB 7 ngày trước: ${avg.toFixed(0)} đơn/ngày`:"Drop + POD","banhang",avg?delta(ch):"")}
+    ${mc("Đơn trong tháng",int(A.orders+pN),`Drop ${int(A.orders)} · POD ${int(pN)} · ${vsTxt}`,"banhang",cDrop||cPod?"":"")}
+    ${mc("Lợi nhuận tháng",isFinite(mg)?Math.round(mg*100)+"%":"–",`trên đơn đủ số liệu · KPI ≥ 40%`,"banhang",isFinite(mg)?`<span class="sp-d ${mg>=.4?"up":"dn"}">${mg>=.4?"đạt KPI":"dưới KPI"}</span>`:"")}
+    ${mc("Đã chi trong tháng",tcTr(spentQ),"từ bảng Thu chi","chiphi",cSpent.replace(/<b[^>]*>|<\/b>/g,"").trim()?`<span class="sp-d neu">${cSpent.replace(/<[^>]+>/g,"").trim()}</span>`:"")}
+  </div>
+  <div class="sp-row">
+    <div class="panel sp-chart"><div class="sp-h"><b>Số đơn mỗi ngày</b><span class="small muted"><span style="color:var(--accent)">■</span> Drop <span style="color:var(--good)">■</span> POD</span></div>
+      <div style="display:flex;align-items:flex-end;gap:3px;height:170px;border-bottom:1px solid var(--line);padding-top:6px">${days.map(([d,a,b])=>`<div title="${fmtD(d)}: ${a} Drop + ${b} POD" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%"><div style="height:${(b/mx*100).toFixed(1)}%;background:var(--good);border-radius:3px 3px 0 0;opacity:.85"></div><div style="height:${(a/mx*100).toFixed(1)}%;background:var(--accent);opacity:.85"></div></div>`).join("")}</div>
+      <div class="small muted" style="display:flex;justify-content:space-between;margin-top:4px"><span>${days[0]?fmtD(days[0][0]):""}</span><span>${days.length?fmtD(days[days.length-1][0]):""}</span></div></div>
+    <div class="panel sp-todo"><div class="sp-h"><b>Việc cần làm</b><a href="#canhbao" class="small">Xem tất cả (${nAll})</a></div>
+      ${todo.length?todo.map(a=>`<a class="sp-t" href="#canhbao"><span class="sp-dot ${a.sev}"></span><span>${esc(a.title)}</span></a>`).join(""):`<div class="small muted" style="padding:10px 0">Không có việc gấp. 👍</div>`}
+      ${nBad?`<div class="small" style="margin-top:8px;color:var(--bad)">${nBad} việc cần xử lý trong hôm nay</div>`:""}</div>
+  </div>
+  <details class="panel sp-more"><summary><b>Xem thêm chi tiết</b> <span class="small muted">– việc tự động của Claude, phòng ban, mục tiêu tháng, lãi lỗ toàn công ty</span></summary>
+${typeof ovJobs==="function"?ovJobs():""}${typeof hubDepts==="function"?hubDepts({spent:tcTr(spentQ),tk:usd(tkU,0),pl:P?(P.pl>=0?"+":"−")+tcTr(Math.abs(P.pl)):"–",plc:P?(P.pl>=0?"var(--good)":"var(--bad)"):""}):""}${typeof ovBrief==="function"?ovGoalPanel(m):""}${typeof ovWeekly==="function"?ovWeekly():""}
   ${P?`<div class="panel" style="margin-bottom:14px">${tcSay(`Từ ${fmtM(P.from).toLowerCase()} tới nay công ty đang <b style="color:${col(P.pl)}">${P.pl>=0?"LÃI":"LỖ"} ${tcTr(Math.abs(P.pl))}</b> (đã tính tiền còn trên shop sống).
     ${P.dieU?`Nếu ${usd(P.dieU)} kẹt ở shop die về đủ thì ${P.plD>=0?"lãi":"lỗ"} <b style="color:${col(P.plD)}">${tcTr(Math.abs(P.plD))}</b>.`:""}
     <a href="#dongtien" class="small">Xem cách tính →</a>`)}
@@ -3122,7 +3179,8 @@ function pgAutoOverview(){alNeedDrop();if(!S.tcDoc&&typeof tcLarkSync==="functio
     <h3 style="margin:16px 0 6px">Số đơn mỗi ngày <span class="small muted">(<span style="color:var(--accent)">■</span> Drop <span style="color:var(--good)">■</span> POD)</span></h3>
     <div style="display:flex;align-items:flex-end;gap:3px;height:120px;border-bottom:1px solid var(--line);padding-top:6px">${days.map(([d,a,b])=>`<div title="${fmtD(d)}: ${a} Drop + ${b} POD" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%"><div style="height:${b/mx*100}%;background:var(--good);border-radius:2px 2px 0 0"></div><div style="height:${a/mx*100}%;background:var(--accent)"></div></div>`).join("")}</div>
     <div class="small muted" style="display:flex;justify-content:space-between;margin-top:2px"><span>${days[0]?fmtD(days[0][0]):""}</span><span>${days.length?fmtD(days[days.length-1][0]):""}</span></div></div>
-  <p class="small muted" style="text-align:center">Tình trạng các nguồn dữ liệu: xem ở <a href="#caidat">Cài đặt</a> · Mọi vấn đề cần xử lý: xem ở <a href="#canhbao">Cảnh báo</a>.</p>`}
+  <p class="small muted" style="text-align:center">Tình trạng các nguồn dữ liệu: xem ở <a href="#caidat">Cài đặt</a> · Mọi vấn đề cần xử lý: xem ở <a href="#canhbao">Cảnh báo</a>.</p>
+  ${typeof pnlCompare==="function"?pnlCompare():""}</details>`}
 Object.assign(ACT,{ovGo:t=>{location.hash=t}});
 document.addEventListener("change",e=>{if(e.target.id==="ovM"){S.ovM=e.target.value;render()}});
 /* Phần nhập tay cũ: thu gọn vào một ô bấm mở, để mỗi trang chỉ còn phần tự động ở trên */
@@ -4788,7 +4846,7 @@ function doRender(){
     const drop=$("#drop");if(drop){drop.ondragover=e=>{e.preventDefault();drop.classList.add("over")};drop.ondragleave=()=>drop.classList.remove("over");drop.ondrop=e=>{e.preventDefault();drop.classList.remove("over");handleFile(e.dataTransfer.files[0])}}
     return}
   renderFilters();const AUTO_TABS=["media","tongquan","canhbao","dondrop","banhang","sanpham","chiphi","dongtien","caidat"];$(".filters").hidden=AUTO_TABS.includes(S.tab)||!oldHas();
-  const pg={canhbao:()=>pgAlerts(),tongquan:()=>pgAutoOverview()+(typeof pnlCompare==="function"?pnlCompare():"")+oldBox(pgOverview(),"Báo cáo từ file TikTok"),banhang:()=>pgPodOrders()+`<details class="panel" style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Sản lượng & phí theo bảng Lark FULLFILLMENT CỐC <span class="small muted">(bấm để mở)</span></summary><div style="margin-top:10px">${podPanel()}</div></details>`+oldBox(pgSales(),"Nhập file đơn TikTok"),dondrop:pgDrop,kho:()=>(isFF()?prodAutoPanel()+podProfitPanel()+oldBox(pgStock(),"Sản phẩm nhập tay"):pgStock()),sanpham:pgResearch,media:pgMedia,fulfill:()=>(typeof opsPanel==="function"?opsPanel():"")+(typeof invPanel==="function"?invPanel()+rfPanel():"")+ffPanel()+hubPerf()+ffAutoPanel()+oldBox(pgFulfill(),"Đối tác, ví, sự cố nhập tay"),nhaphang:pgPurch,caidat:()=>`<div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 8px">Nguồn dữ liệu – phần nào tự động, phần nào chưa</h3>${ovSources()}</div>
+  const pg={canhbao:()=>pgAlerts(),tongquan:()=>pgAutoOverview()+oldBox(pgOverview(),"Báo cáo từ file TikTok"),banhang:()=>pgPodOrders()+`<details class="panel" style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Sản lượng & phí theo bảng Lark FULLFILLMENT CỐC <span class="small muted">(bấm để mở)</span></summary><div style="margin-top:10px">${podPanel()}</div></details>`+oldBox(pgSales(),"Nhập file đơn TikTok"),dondrop:pgDrop,kho:()=>(isFF()?prodAutoPanel()+podProfitPanel()+oldBox(pgStock(),"Sản phẩm nhập tay"):pgStock()),sanpham:pgResearch,media:pgMedia,fulfill:()=>(typeof opsPanel==="function"?opsPanel():"")+(typeof invPanel==="function"?invPanel()+rfPanel():"")+ffPanel()+hubPerf()+ffAutoPanel()+oldBox(pgFulfill(),"Đối tác, ví, sự cố nhập tay"),nhaphang:pgPurch,caidat:()=>`<div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 8px">Nguồn dữ liệu – phần nào tự động, phần nào chưa</h3>${ovSources()}</div>
     <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 6px">Gọn giao diện</h3>
       <p class="small">${(()=>{const h=TABS.filter(([k])=>tabEmpty(k));return h.length?`Trang đang ẩn vì chưa có dữ liệu: ${h.map(([k,l])=>`<a href="#${k}">${esc(l)}</a>`).join(" · ")}. Khi có dữ liệu (thêm nhân sự, chấm công, tài nguyên) trang sẽ tự hiện lại.`:"Không có trang nào đang ẩn."})()}</p>
       <p class="small">Phần nhập tay cũ (nhập file TikTok, chi phí/shop/đối tác nhập tay, thanh lọc kỳ cũ) ${oldHas()&&!S.showOld?"đang hiện vì còn dữ liệu cũ.":S.showOld?"đang bật hiện.":"đang ẩn vì không dùng – số liệu đã tự động."}</p>
