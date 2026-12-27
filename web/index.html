@@ -291,6 +291,7 @@ main.wrap{gap:20px}
 .inp:focus,select.inp:focus,textarea.inp:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
 .hint{line-height:1.55}
 details>summary{outline:none}
+#main a.btn,#main a.btn:hover{text-decoration:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -301,7 +302,7 @@ details>summary{outline:none}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.27j", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.27k", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -3363,7 +3364,7 @@ function pgAlerts(){if(typeof alNeedDrop==="function")alNeedDrop();const A=alCom
         <div style="flex:1 1 320px;min-width:0"><div style="font-size:15px;font-weight:700">${AL_ICON[a.g]||"•"} ${esc(a.title)}${seen?' <span class="small muted">(đã xem)</span>':""}${st?.task?` <span class="pill p-acc small">đã giao: ${esc(st.task)}</span>`:""}</div>
           <div class="small" style="margin-top:4px"><b>Vì sao:</b> ${a.detail}</div>
           <div class="small" style="margin-top:4px">👉 <b>Nên làm:</b> ${AL_DO[a.g]||"Kiểm tra và xử lý."}</div>
-          ${st?.st==="snooze"||st?.st==="done"?`<div class="small muted" style="margin-top:4px">${st.st==="done"?"Đã xử lý":"Hoãn"} tới ${new Date(st.until).toLocaleString("vi-VN")}${st.note?` · ${esc(st.note)}`:""}</div>`:""}</div>
+          ${(st?.st==="snooze"||st?.st==="done")&&st.until>Date.now()?`<div class="small muted" style="margin-top:4px">${st.st==="done"?"Đã xử lý":"Hoãn"} tới ${new Date(st.until).toLocaleString("vi-VN")}${st.note?` · ${esc(st.note)}`:""}</div>`:""}</div>
         <div class="actions" style="gap:6px;flex-wrap:wrap">${canAct()?(S.alView!=="hidden"?`
           <a class="btn sm" href="#${a.tab}">Xem chi tiết</a>
           <button class="btn sm ghost" data-act="alTask" data-id="${esc(a.id)}">Giao việc</button>
@@ -4664,11 +4665,11 @@ let opsPubKey="";setInterval(()=>{if(S.staff||!S.db||!S.po?.at||!S.ds?.at||typeo
 /* (1) VIỆC TỰ ĐỘNG CỦA CLAUDE: mỗi việc hẹn giờ + lần chạy cuối (đọc từ ngày cập nhật của dữ liệu nó ghi). Quá hạn → báo đỏ. */
 const JOB_T=v=>{const t=!v?0:typeof v==="number"?(v<1e11?v*1e3:v):(new Date(v).getTime()||0);return t>1.5e12?t:0},JOB_D=s=>s?(new Date(s+"T08:00:00+07:00").getTime()||0):0;
 function jobList(){const rs=S.rsCfgDoc||{};
-  return[["Tin hot & gợi ý sản phẩm","07:40 mỗi ngày",JOB_D(rs.feedDate),1.5,0,"sanpham"],
-    ["Hàng Drop SHEIN/Temu","07:40 mỗi ngày",JOB_D(S.dp?.data?.date),2,1,"sanpham"],
+  return[["Tin hot (T2, T4, T6)","07:40 T2/T4/T6",JOB_D(rs.feedDate),3.5,0,"sanpham"],
+    ["Hàng Drop SHEIN/Temu","07:40 T2–T7",JOB_D(S.dp?.data?.date),2.5,1,"sanpham"],
     ["Đơn POD Cotik + giá vốn dép","08:10 mỗi ngày",JOB_T(S.prDoc?.at),1.5,1,"banhang"],
     ["Tìm mẫu tương tự (Etsy, TikTok)","08:40 mỗi ngày",JOB_T(S.fxDoc?.at),1.5,1,"sanpham"],
-    ["Số bán SimpleHub","3 ngày/lần",JOB_T(S.shDoc?.at),3.5,1,"sanpham"],
+    ["Số bán SimpleHub (đơn hôm qua)","07:40 T2–T7",JOB_T(S.shDoc?.at),2.5,1,"sanpham"],
     ["Nghĩ mẫu mới","Thứ Hai 10:10",JOB_T(S.wiDoc?.at),8,1,"sanpham"]]
   .map(([n,when,at,max,chrome,tab])=>{const age=at?(Date.now()-at)/864e5:null;return{n,when,at,max,chrome,tab,age,st:!at?"none":age>max?"late":"ok"}})}
 function ovJobs(){if(S.staff)return"";if(typeof dpLoad==="function"&&!S.dp?.data&&!S.dp?.busy&&!S.dp?.err)dpLoad(false).then(()=>{if(S.tab==="tongquan")render()}).catch(()=>{});
