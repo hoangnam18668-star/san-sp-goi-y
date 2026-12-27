@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.27b", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.27c", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -4043,13 +4043,13 @@ function winGroups(){if(S.staff){if(typeof anaSub==="function")anaSub();let L=(S
   const td=today(),a14=addDays(td,-13),b14=addDays(td,-27),mS=td.slice(0,8)+"01",G={};
   winRows().forEach(r=>{if(/^[A-Z0-9]{5,12}$/.test(String(r.prod).trim()))return;r.prod=winName(r.prod);const k=winKey(r.prod);if(!k)return;const g=G[k]=G[k]||{key:k,name:r.prod,src:new Set(),shops:new Set(),n:0,rev:0,cost:0,full:0,fr:0,n14:0,p14:0,nM:0,last:""};
     g.n++;if(r.date>=mS)g.nM++;g.src.add(r.src);g.shops.add(r.shop);if(r.rev>0&&r.cost>0){g.full++;g.fr+=r.rev;g.cost+=r.cost}g.rev+=r.rev;if(r.date>=a14)g.n14++;else if(r.date>=b14)g.p14++;if(r.date>g.last)g.last=r.date});
-  if(["all","sh"].includes(S.win.src)&&S.shDoc?.items)S.shDoc.items.forEach(x=>{const k="sh:"+(x.design||winKey(x.name));G[k]={key:winKey(x.name),name:x.name,img:x.img||"",src:new Set(["SimpleHub"]),shops:{size:x.shops||1},n:x.n||0,rev:x.rev||0,cost:0,full:0,fr:0,n14:x.n14||0,p14:x.p14||0,last:S.shDoc.to||"",sh:true}});
+  if(["all","sh"].includes(S.win.src)&&S.shDoc?.items)S.shDoc.items.forEach(x=>{const k="sh:"+(x.design||winKey(x.name));G[k]={key:winKey(x.name),name:x.name,img:x.img||"",src:new Set(["SimpleHub"]),shops:{size:x.shops||1},n:x.n||0,rev:x.rev||0,cost:0,full:0,fr:0,n14:x.n14||0,p14:x.p14||0,last:S.shDoc.to||"",f0:x.first||null,sh:true}});
   const F={};try{(poRowsAll()||[]).forEach(r=>{if(r.bad||!r.date)return;const k=winKey(winName(r.prod));if(k&&(!F[k]||r.date<F[k]))F[k]=r.date})}catch(e){}
   (S.ds?.rows||[]).forEach(r=>{if(r.bad||!r.date)return;const k=winKey(winName(r.prod));if(k&&(!F[k]||r.date<F[k]))F[k]=r.date});
   return Object.values(G).map(g=>{const type=winType(g.name),niches=winNiches(g.name),ip=typeof poIP==="function"&&poIP(g.name),m=g.fr?(g.fr-g.cost)/g.fr:null,
     tr=g.p14?(g.n14-g.p14)/g.p14:(g.n14>=3?1:0),score=g.n*(m==null?0.5:Math.max(0,m))*(1+Math.max(-0.5,Math.min(2,tr)));
     const q=[...niches.map(x=>WIN_EN[x]),WIN_TEN[type]].filter(Boolean).join(" ")||g.key.split(" ").slice(0,4).join(" ");
-    const first=g.sh?null:(F[g.key]||g.last),isNew=g.sh?(g.p14===0&&g.n14>=3):(!!first&&first>=addDays(td,-20)),age=first?Math.max(1,Math.round((toD(td)-toD(first))/864e5)+1):null;
+    const first=g.sh?(g.f0||null):(F[g.key]||g.last),isNew=g.sh?(g.p14===0&&g.n14>=3):(!!first&&first>=addDays(td,-20)),age=first?Math.max(1,Math.round((toD(td)-toD(first))/864e5)+1):null;
     return{...g,type,niches,ip,m,tr,score,q,first,isNew,age,src:[...g.src].join("+"),shopN:g.shops.size}}).filter(g=>g.n>=2).sort((a,b)=>b.score-a.score)}
 /* Cách xếp (giám đốc 26/12: "cập nhật theo kiểu sp nào ra đơn mới tốt"):
    recent = ra đơn nhiều nhất 14 ngày gần nhất (mặc định) · new = chỉ mẫu mới bán ≤21 ngày, xếp theo đơn/ngày · trend = đà tăng · score = tổng hợp cũ */
@@ -4140,7 +4140,10 @@ function huRows(){const td=today(),out=[];
   if(S.hu.src!=="tt"){let W=[];const sv=S.win.src,sp=S.win.per;S.win.src="all";S.win.per="60";try{W=winGroups().filter(g=>g.sh)}catch(e){}S.win.src=sv;S.win.per=sp;
     const mS=td.slice(0,8)+"01",dom=+td.slice(8,10);
     W.forEach(g=>{let cnt,days,per;
-      if(g.sh){cnt=g.n||0;days=30;per="30 ngày SimpleHub"+(S.shDoc?.to?` đến ${fmtD(S.shDoc.to)}`:"");if(cnt<5)return}
+      if(g.sh){cnt=g.n||0;if(cnt<5)return;const to=S.shDoc?.to||td,fr=S.shDoc?.from;
+        if(g.f0&&fr&&g.f0>fr){days=Math.max(1,dayDiff(g.f0,to)+1);per=`bán từ ${fmtD(g.f0)}`}
+        else if(!g.f0&&!(g.p14>0)&&cnt===(g.n14||0)){days=14;per="mẫu mới: chỉ có đơn trong 14 ngày gần"}
+        else{days=30;per="30 ngày SimpleHub"+(S.shDoc?.to?` đến ${fmtD(S.shDoc.to)}`:"")}}
       else{cnt=g.nM||0;if(cnt<3)return;days=g.first&&g.first>=mS?Math.max(1,dayDiff(g.first,td)+1):dom;per=g.first&&g.first>=mS?`bán từ ${fmtD(g.first)}`:`tháng ${+td.slice(5,7)}`}
       const rate=cnt/days;
       out.push({src:"Của mình",name:g.name,img:g.img||"",link:"",first:g.first||null,firstLbl:"Bắt đầu bán",rate,cnt,days,per,recent:g.n14,prev:g.p14,total:cnt,isNew:!!g.isNew,up:g.tr>=0.5,ip:!!g.ip,type:g.type,q:g.q})})}
@@ -4166,7 +4169,7 @@ function huView(){S.hu.src=S.rsView==="tt"?"tt":"mine";snapLoad();if(typeof rdLo
     <td class="num"><b>${r.rate==null?"—":r.rate>=10?int(r.rate):r.rate.toFixed(1)}</b>${r.cnt!=null?`<div class="small muted">${int(r.cnt)} đơn / ${r.days} ngày</div><div class="small muted">${esc(r.per)}</div>`:""}</td>
     <td class="num">${int(r.total)}</td>
     <td><button class="btn sm ${S.hu.open===String(i)?"pri":"ghost"}" data-act="huVar" data-id="${i}">🎨</button></td></tr>${S.hu.open===String(i)?huVarBox(r):""}`;
-  return`${rsViewTabs()}<div class="sec-h"><div><h2>${S.hu.src==="tt"?"③ Sản phẩm đang có lượt bán tốt trên sàn TikTok Shop US":"① Mẫu đang bán tốt (SimpleHub)"}</h2><p>${S.hu.src==="tt"?"Sản phẩm của các shop khác đang bán chạy trên sàn – số đã bán đo mỗi sáng":`Nguồn: chỉ SimpleHub (đơn thật các shop trong hệ thống)${S.shDoc?.from?` · số liệu 30 ngày ${fmtD(S.shDoc.from)} → ${fmtD(S.shDoc.to)}`:""}${S.shDoc?.to&&dayDiff(S.shDoc.to,today())>3?` <b style="color:#b91c1c">· đã cũ ${dayDiff(S.shDoc.to,today())} ngày – cần cập nhật SimpleHub</b>`:""} · Đơn/ngày = số đơn 30 ngày ÷ 30 · từ 5 đơn trở lên`} · hàng mới bán lên đầu · bấm 🎨 để lấy mẫu biến thể.</p></div></div>
+  return`${rsViewTabs()}<div class="sec-h"><div><h2>${S.hu.src==="tt"?"③ Sản phẩm đang có lượt bán tốt trên sàn TikTok Shop US":"① Mẫu đang bán tốt (SimpleHub)"}</h2><p>${S.hu.src==="tt"?"Sản phẩm của các shop khác đang bán chạy trên sàn – số đã bán đo mỗi sáng":`Nguồn: chỉ SimpleHub (đơn thật các shop trong hệ thống)${S.shDoc?.from?` · số liệu 30 ngày ${fmtD(S.shDoc.from)} → ${fmtD(S.shDoc.to)}`:""}${S.shDoc?.to&&dayDiff(S.shDoc.to,today())>3?` <b style="color:#b91c1c">· đã cũ ${dayDiff(S.shDoc.to,today())} ngày – cần cập nhật SimpleHub</b>`:""} · Đơn/ngày = số đơn ÷ số ngày đã bán (mẫu bán đủ 30 ngày thì chia 30, mẫu mới chia theo số ngày từ đơn đầu tiên) · từ 5 đơn trở lên`} · hàng mới bán lên đầu · bấm 🎨 để lấy mẫu biến thể.</p></div></div>
   <div class="panel"><div class="actions" style="margin-bottom:8px;flex-wrap:wrap">
     <select class="inp" id="huSort" style="width:auto">${[["new","Mới nhất"],["rate","Đơn/ngày cao nhất"]].map(([k,l])=>`<option value="${k}" ${S.hu.sort===k?"selected":""}>${l}</option>`).join("")}</select>
     <input class="inp" id="huQ" placeholder="🔎 Tìm" value="${esc(S.hu.q)}" style="width:160px">${busy?`<span class="small muted">Đang tải…</span>`:""}</div>
