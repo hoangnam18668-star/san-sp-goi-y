@@ -358,7 +358,7 @@ details>summary{outline:none}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.27w", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.27x", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -2507,6 +2507,9 @@ function dsMap(head,body){const H=head.map(dsNorm),find=(re,from=0)=>{for(let i=
   const isRate=i=>{if(i<0)return false;const v=body.map(r=>dsNum(r[i])).filter(x=>x!=null);return v.length>0&&v.filter(x=>x>=15000&&x<=40000).length/v.length>.6};
   const mp={date:find(/^(date|ngay)/),shop:find(/^shop/),order:find(/order ?id|ma don/),link:find(/link|san pham|product/),qty:find(/^(qty|qtly|qtt|so luong|sl)\b/),
     cost:find(/^total$/),costV:find(/^cost$/),profitV:find(/^loi nhuan/),rev:find(/doanh thu.*tiktok|^doanh thu$/),status:find(/^status|trang thai/),track:find(/^tracking/),note:find(/^note/),img:find(/^(anh|hinh|image|img|picture|photo)/)};
+  /* Ô tiêu đề cột ngày bị gõ đè (vd "Black, 8/10 (L)") → tìm cột có đa số giá trị dạng ngày dd/mm */
+  if(mp.date<0){const isD=v=>/^\d{1,2}[\/.-]\d{1,2}([\/.-]\d{2,4})?$/.test(String(v||"").trim());let best=-1,bs=0;
+    for(let i=0;i<H.length;i++){const v=body.map(r=>r[i]).filter(x=>String(x||"").trim());if(v.length<3)continue;const sc=v.filter(isD).length/v.length;if(sc>.6&&sc>bs){bs=sc;best=i}}mp.date=best;mp.dateFix=best>=0}
   const rc=[...H.keys()].filter(i=>i>mp.cost&&isRate(i));mp.rateCost=rc[0]??-1;
   const rvn=find(/rate thu ve/);mp.rateRev=isRate(rvn)?rvn:(rc.find(i=>i>Math.max(mp.rev,mp.track))??-1);
   return mp}
@@ -2525,7 +2528,7 @@ function dsRowsFrom(tab,label){const hi=tab.slice(0,8).findIndex(r=>r.some(c=>/o
   /* Kiểu ngày đa số trong bảng: dòng ghi khác kiểu thì cảnh báo dễ hiểu nhầm */
   const fx=rows.filter(x=>x.ori?.fixed),maj=fx.filter(x=>x.ori.ori==="dm").length>=fx.filter(x=>x.ori.ori==="md").length?"dm":"md";
   rows.forEach(x=>{x.majOri=fx.length?maj:null});
-  return{rows,orphans,err:""}}
+  return{rows,orphans,err:"",dateFix:!!mp.dateFix}}
 /* Kiểm tra từng dòng: [mức, nội dung]. err = sai phải sửa; warn = cần xem lại */
 const DS_RATE=v=>v!=null&&(v<15000||v>40000);
 function dsCheck(rows){const td=today(),age=d=>Math.round((toD(td)-toD(d))/864e5),dup=new Map(),med=new Map();
@@ -2556,14 +2559,20 @@ function dsCheck(rows){const td=today(),age=d=>Math.round((toD(td)-toD(d))/864e5
     r.issues=I}}
 let dsTimer=0;
 async function dsLoad(force){const links=dsLinks();if(S.staff||!links.length||S.ds.busy)return;if(!force&&Date.now()-S.ds.at<5*60e3)return;
-  S.ds.busy=true;if(force)render();let all=[],errs=[],orph=[];
-  for(const [i,u] of links.entries()){const p=dsParseLink(u);if(!p){errs.push(`Link ${i+1} không đúng dạng Google Sheets`);continue}
-    const tries=[`https://docs.google.com/spreadsheets/d/${p.id}/export?format=csv&gid=${p.gid}`,`https://docs.google.com/spreadsheets/d/${p.id}/gviz/tq?tqx=out:csv&headers=1&gid=${p.gid}`];
+  S.ds.busy=true;if(force)render();let all=[],errs=[],orph=[],fixes=[];const cfg=dsCfg(),skip=new Set((cfg.skip||[]).map(String)),newSkip=[];
+  /* Danh sách tab: link đã cài + TỰ TÌM tab mới trong cùng file (mỗi tháng nhân viên tạo tab mới). Tab không có cột "Order ID" (vd bảng tài khoản, bảng shop)
+     thì bỏ qua và ghi vào danh sách bỏ qua để lần sau KHÔNG tải lại – không đọc bảng không liên quan. */
+  const tabs=[],seen=new Set();links.forEach((u,i)=>{const p=dsParseLink(u);if(!p){errs.push(`Link ${i+1} không đúng dạng Google Sheets`);return}const k=p.id+"|"+p.gid;if(!seen.has(k)){seen.add(k);tabs.push({...p,label:`bảng ${tabs.length+1}`,cfg:true})}});
+  for(const id of [...new Set(tabs.map(t=>t.id))]){try{const t=await (await fetch(`https://docs.google.com/spreadsheets/d/${id}/htmlview`,{cache:"no-store"})).text();
+    for(const m of t.matchAll(/gid[=:"']+(\d{3,})/g)){const k=id+"|"+m[1];if(seen.has(k)||skip.has(m[1]))continue;seen.add(k);tabs.push({id,gid:m[1],label:`tab mới ${m[1].slice(-4)}`,cfg:false})}}catch(e){}}
+  for(const p of tabs){const tries=[`https://docs.google.com/spreadsheets/d/${p.id}/export?format=csv&gid=${p.gid}`,`https://docs.google.com/spreadsheets/d/${p.id}/gviz/tq?tqx=out:csv&headers=1&gid=${p.gid}`];
     let ok=false;for(const url of tries){try{const r=await fetch(url,{cache:"no-store"});if(!r.ok)continue;const t=await r.text();if(/^\s*<(!doctype|html)/i.test(t))continue;
-      const res=dsRowsFrom(dsCsv(t),`bảng ${i+1}`);if(res.err){errs.push(res.err);ok=true;break}all=all.concat(res.rows);orph=orph.concat(res.orphans);ok=true;break}catch(e){}}
-    if(!ok)errs.push(`Chưa đọc được bảng ${i+1}. Mở Google Sheets → Chia sẻ → "Bất kỳ ai có đường liên kết" → Người xem.`)}
-  dsCheck(all);const seen=new Set();all=all.filter(r=>{const k=r.order+"|"+r.prod+"|"+r.qty+"|"+r.cost;if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>a.date<b.date?1:-1);
-  S.ds={rows:all,orphans:orph,at:Date.now(),err:errs.join(" · "),busy:false,src:links.length};if(S.tab==="dondrop")render()}
+      const res=dsRowsFrom(dsCsv(t),p.label);ok=true;if(res.err){if(p.cfg)errs.push(res.err);else newSkip.push(p.gid);break}
+      all=all.concat(res.rows);orph=orph.concat(res.orphans||[]);if(res.dateFix)fixes.push(p.label);break}catch(e){}}
+    if(!ok&&p.cfg)errs.push(`Chưa đọc được ${p.label}. Mở Google Sheets → Chia sẻ → "Bất kỳ ai có đường liên kết" → Người xem.`)}
+  if(newSkip.length&&window.APP_SESSION?.role==="owner"){try{const doc={...dsCfg(),skip:[...skip,...newSkip]};await S.db.doc("settings/dropSheet").set(doc);S.dsCfgDoc=doc}catch(e){}}
+  dsCheck(all);const sn=new Set();all=all.filter(r=>{const k=r.order+"|"+r.prod+"|"+r.qty+"|"+r.cost;if(sn.has(k))return false;sn.add(k);return true}).sort((a,b)=>a.date<b.date?1:-1);
+  S.ds={rows:all,orphans:orph,at:Date.now(),err:errs.join(" · "),busy:false,src:tabs.filter(t=>!newSkip.includes(t.gid)).length,dateFix:fixes};if(S.tab==="dondrop")render()}
 setInterval(()=>{if(S.tab==="dondrop"&&!document.hidden&&Date.now()-S.ds.at>10*60e3)dsLoad(true)},30e3);
 function dsAgg(rows){const o=new Set(rows.map(r=>r.order)),b=new Set(rows.filter(r=>r.bad).map(r=>r.order));
   const s=k=>rows.reduce((a,r)=>a+(+r[k]||0),0),done=rows.filter(r=>!r.pend),sd=k=>done.reduce((a,r)=>a+(+r[k]||0),0);
@@ -2634,7 +2643,7 @@ function pgDrop(){const links=dsLinks(),cfg=dsCfg();if(!S.staff)setTimeout(()=>d
   const bySeller=grp(r=>dsSellerId(r.shop)||"_none",id=>id==="_none"?"(chưa gán seller)":(V().staff.find(x=>x.id===id)||{}).name||"?",rs=>[...new Set(rs.map(r=>r.shop))].join(", ")).sort((a,b)=>b.profit-a.profit);
   const byDay=grp(r=>r.date,d=>`${WD[toD(d).getDay()]} ${fmtD(d)}`).sort((a,b)=>a.id<b.id?1:-1);
   const at=S.ds.at?new Date(S.ds.at):null,ckAll=dsIssueRows(base,inP),ckErr=ckAll.filter(r=>r.issues.some(i=>i[0]==="err")).length;
-  return head+`${S.ds.err?`<div class="notice"><span><b>Có bảng chưa đọc được</b><span class="small muted">${esc(S.ds.err)}</span></span><span class="pill p-warn">Kiểm tra</span></div>`:""}
+  return head+`${S.ds.dateFix?.length?`<div class="notice"><span><b>Ô tiêu đề cột ngày trong ${esc(S.ds.dateFix.join(", "))} bị gõ đè</b><span class="small muted">Ô A1 đáng lẽ ghi "Date". Web đã tự nhận ra cột ngày, nhưng nên nhắc nhân viên sửa lại ô A1 thành "Date".</span></span><span class="pill p-warn">Nên sửa</span></div>`:""}${S.ds.err?`<div class="notice"><span><b>Có bảng chưa đọc được</b><span class="small muted">${esc(S.ds.err)}</span></span><span class="pill p-warn">Kiểm tra</span></div>`:""}
   ${ckErr&&S.dsView!=="check"?`<a class="notice" href="#dondrop" data-act="dsView" data-id="check" style="text-decoration:none;color:inherit"><span><b>Bảng có ${ckErr} dòng nhân viên nhập sai/thiếu</b><span class="small muted">Bấm để xem từng dòng cần sửa trong Google Sheets</span></span><span class="pill p-bad">Kiểm tra bảng</span></a>`:""}
   <div class="panel"><div class="actions" style="margin-bottom:10px"><select class="inp" id="dsPer" style="width:auto">${P.opts.map(([k,l])=>`<option value="${k}" ${k===P.k?"selected":""}>${esc(l)}</option>`).join("")}</select>
       ${P.k==="custom"?`<input class="inp" type="date" id="dsFrom" value="${P.f}" style="width:auto"><input class="inp" type="date" id="dsTo" value="${P.t}" style="width:auto">`:""}
