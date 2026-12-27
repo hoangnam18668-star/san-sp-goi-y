@@ -358,7 +358,7 @@ details>summary{outline:none}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.27q", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.27r", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -1883,7 +1883,7 @@ function rsEval(x,cfg=rsCfg()){const h=[...(x.hist||[])].filter(p=>p&&p.d).sort(
 /* ---------- Trang ---------- */
 function pgResearch(){
   if(!S.staff&&!S.rsSub&&S.db){S.rsSub=1;S.db.doc("settings/research").onSnapshot(s=>{S.rsCfgDoc=s.exists?s.data():null;render()},()=>{})}
-  if(S.rsView==="home"||!S.rsView)return rsHome();
+  if(S.rsView==="home"||!S.rsView)S.rsView="hunt";
   if(S.rsView==="tt"&&typeof etPodView==="function")return etPodView();
   if(S.rsView==="tt2"&&typeof etPod2View==="function")return etPod2View();
   if(S.rsView==="hunt"&&typeof huView==="function")return huView();
@@ -2101,7 +2101,7 @@ Object.assign(ACT,{
 
 /* ===== Xem gợi ý theo ngày (đọc thẳng feed.json do Claude cập nhật mỗi sáng) =====
    Mỗi ngày một trang: Hot đa sàn → Cốc → Thảm → Dép → POD khác → Tin hot. Bấm "Theo dõi" để đưa vào Danh sách đang theo dõi. */
-S.rsView="home";S.rd={day:"",cat:"",q:""};S.rdFeed=null;let rdBusy=false,rdAt=0;
+S.rsView="hunt";S.rd={day:"",cat:"",q:""};S.rdFeed=null;let rdBusy=false,rdAt=0;
 const RD_SECS=[["tt","🔥 Đang win trên TikTok – mẫu bán chạy 14 ngày qua của các shop trong hệ thống"],["mine","🎯 Mẫu tương tự đang bán tốt (Etsy – chỉ giữ mẫu có người mua 24h, ≥10 giỏ hàng hoặc Bestseller)"],["hot","🔥 Hot đa sàn – tiềm năng TikTok",x=>/^\[Hot đa sàn\]/.test(x.name)],["Cốc 30-40oz","☕ Cốc 30–40oz"],["Thảm","🟫 Thảm"],["Dép clog","🩴 Dép clog & charm"],["POD khác","🎁 POD khác"],["Tin hot","📰 Tin hot nước Mỹ"]];
 const rdSec=x=>/^\[Đang win TikTok\]/.test(x.name)?"tt":/^\[Giống mẫu mình bán\]/.test(x.name)?"mine":/^\[Hot đa sàn\]/.test(x.name)?"hot":x.category;
 /* Mẫu "Giống mẫu mình bán": Claude đọc Etsy bằng Chrome mỗi sáng theo kiểu × ngách của mẫu win (Cotik + SimpleHub), lưu ở settings/feedX {days:{ngày:[mục]}} (không đưa lên GitHub). */
@@ -2127,7 +2127,7 @@ async function rdLoad(force){const url=String(S.rsCfgDoc?.feedUrl||window.APP_CO
 const rsViewTabs=()=>{const v=S.rsView,b=(id,l,on)=>`<button class="btn sm ${on?"pri":"ghost"}" data-act="rsView" data-id="${id}">${l}</button>`;
   /* 26/12: chỉ 2 mục POD / Drop; POD chia 3 phần: mẫu đang bán tốt · tin hot · TikTok Shop US hot. Các mục khác tạm ẩn. */
   const dr=["drop","dtt","dsim","dsrc"].includes(v),pod=!dr;
-  return`<div style="margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn sm ghost" data-act="rsView" data-id="home" title="Chọn lại POD / Drop">← Săn sản phẩm</button><div class="seg">${b("hunt","🎨 POD",pod)}${b("dtt","🚚 Drop",dr)}</div></div><div style="margin-bottom:10px">
+  return`<div style="margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="seg">${b("hunt","🎨 POD",pod)}${b("dtt","🚚 Drop",dr)}</div></div><div style="margin-bottom:10px">
   ${pod?`<div class="seg" style="margin-top:6px">${b("hunt","① Mẫu đang bán tốt",v==="hunt")}${b("news","② Tin hot",v==="news")}${b("tt","③ SP bán chạy trên sàn",v==="tt")}${b("tt2","④ Hàng in khác",v==="tt2")}</div>`
    :`<div class="seg" style="margin-top:6px">${b("dtt","① SP bán chạy trên sàn",v==="dtt")}${b("dsrc","② Nguồn nhập nhiều sàn",v==="dsrc"||v==="drop")}${b("dsim","③ Tương tự mẫu đã bán",v==="dsim")}</div>`}</div>`};
 /* Trang đầu Săn sản phẩm: chọn POD hoặc Drop trước, rồi mới hiện các phần */
