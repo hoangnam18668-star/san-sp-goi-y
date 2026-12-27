@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.27g", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.27h", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -3264,10 +3264,11 @@ function alOrders(){const out=[],staff=V().staff||[];
 function alCompute(){if(S.staff)return[];const A=[],td=today(),m=td.slice(0,7),add=(g,id,sev,title,detail,tab,num)=>A.push({g,id,sev,title,detail,tab,num});
   const O=alOrders(),live=O.filter(r=>!r.bad);
   /* 1) Doanh thu shop 7 ngày gần nhất so với 7 ngày trước đó (đến hôm qua, vì Cotik cập nhật buổi tối) */
-  const last={};live.forEach(r=>{if(r.rev>0&&r.date<td&&(!last[r.src]||r.date>last[r.src]))last[r.src]=r.date});const byShop={};
-  live.forEach(r=>{const e1=last[r.src]||addDays(td,-1),s1=addDays(e1,-6),e0=addDays(e1,-7),s0=addDays(e1,-13),k=r.shop||"(chưa rõ shop)",x=byShop[k]||(byShop[k]={a:0,b:0,src:new Set()});if(r.date>=s1&&r.date<=e1)x.a+=r.rev;else if(r.date>=s0&&r.date<=e0)x.b+=r.rev;x.src.add(r.src)});
-  Object.entries(byShop).forEach(([k,x])=>{if(x.b<150)return;const c=(x.a-x.b)/x.b;if(c>-.3)return;
-    add("shop","shop:"+k,c<=-.5?"bad":"warn",`Doanh thu giảm: ${k}`,`${usd(x.a,0)} trong 7 ngày gần nhất có số (đến ${fmtD(last[[...x.src][0]]||addDays(td,-1)).slice(0,5)}) so với ${usd(x.b,0)} 7 ngày trước đó (${Math.round(c*100)}%) · ${[...x.src].join("+")}`,[...x.src][0]==="POD"?"banhang":"dondrop",c)});
+  /* So sánh SỐ ĐƠN (doanh thu POD có thể về chậm nên không dùng để báo giảm) – tính đến ngày gần nhất nguồn đó có đơn */
+  const last={};live.forEach(r=>{if(r.date<td&&(!last[r.src]||r.date>last[r.src]))last[r.src]=r.date});const byShop={};
+  live.forEach(r=>{const e1=last[r.src]||addDays(td,-1),s1=addDays(e1,-6),e0=addDays(e1,-7),s0=addDays(e1,-13),k=r.shop||"(chưa rõ shop)",x=byShop[k]||(byShop[k]={a:new Set(),b:new Set(),src:r.src,e1});if(r.date>=s1&&r.date<=e1)x.a.add(r.order);else if(r.date>=s0&&r.date<=e0)x.b.add(r.order)});
+  Object.entries(byShop).forEach(([k,x])=>{const a=x.a.size,b=x.b.size;if(b<10)return;const c=(a-b)/b;if(c>-.3)return;
+    add("shop","shop:"+k,c<=-.5?"bad":"warn",`Shop giảm đơn: ${k}`,`${a} đơn trong 7 ngày gần nhất (đến ${fmtD(x.e1).slice(0,5)}) so với ${b} đơn 7 ngày trước đó (<b>${Math.round(c*100)}%</b>) · ${x.src}`,x.src==="POD"?"banhang":"dondrop",c)});
   /* 2) Seller dưới KPI 40% trong tháng (chỉ tính đơn đủ số liệu, doanh thu từ $300) */
   const bySel={};live.filter(r=>r.date.startsWith(m)&&r.full).forEach(r=>{const k=r.seller||"";if(!k)return;const x=bySel[k]||(bySel[k]={rev:0,revV:0,p:0,n:0,src:r.src});x.rev+=r.rev;x.revV+=r.revV;x.p+=r.profit;x.n++});
   Object.entries(bySel).forEach(([k,x])=>{if(x.rev<300||!x.revV)return;const mg=x.p/x.revV;if(mg>=KPI_MARGIN)return;
@@ -3311,29 +3312,44 @@ async function alSetMany(L,patch){if(!L.length)return;const s={...(S.alDoc?.s||{
 async function alSet(id,patch,a){const s={...(S.alDoc?.s||{})};s[id]={...(s[id]||{}),...patch,title:a?.title||s[id]?.title||"",at:new Date().toISOString()};
   const log=[...(S.alDoc?.log||[])];if(patch.st==="done")log.unshift({id,title:a?.title||"",detail:a?.detail||"",note:patch.note||"",at:new Date().toISOString()});
   const doc={s,log:log.slice(0,200),at:new Date().toISOString()};await S.db.doc("settings/alertState").set(doc);S.alDoc=doc;render()}
+const AL_ICON={shop:"🏪",kpi:"💸",order:"📦",ip:"⛔",money:"💰",task:"📋",data:"⚙️"};
+const AL_DO={shop:"Hỏi seller phụ trách: shop có bị vi phạm, hết hàng, dừng đăng video hay không. Nếu shop bị phạt thì chuyển mẫu sang shop khác.",
+  kpi:"Mở các đơn lỗ của seller này: tăng giá bán, đổi xưởng rẻ hơn hoặc bỏ mẫu lãi thấp.",
+  order:"Nhắc người đi đơn xử lý; mục đỏ cần xong trong hôm nay.",
+  ip:"Gỡ hoặc thay bằng mẫu tự thiết kế trước khi TikTok khoá sản phẩm/shop.",
+  money:"Hỏi kế toán và ghi rõ mục đích từng khoản chi.",
+  task:"Nhắc người phụ trách hoặc dời hạn cho hợp lý.",
+  data:"Cập nhật nguồn số liệu theo hướng dẫn bên dưới, nếu không các cảnh báo khác có thể sai."};
 function pgAlerts(){if(typeof alNeedDrop==="function")alNeedDrop();const A=alCompute(),P=alSplit(A),act=P.active,sc=alScore(act);
-  const cnt=g=>act.filter(a=>a.g===g).length,list=S.alView==="hidden"?P.hidden:S.alView==="log"?[]:act;
-  const kp=(lb,v,col,s)=>`<div class="kpi"><span class="lb">${lb}</span><span class="v" style="color:${col||"inherit"}">${v}</span><span class="s">${s||""}</span></div>`;
-  const row=a=>{const st=a.st||alSt(a.id),seen=st?.st==="seen";return`<div class="al-row" style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);${seen?"opacity:.65":""}">
-    <span class="pill ${AL_SEV[a.sev][1]}" style="white-space:nowrap;margin-top:2px">${AL_SEV[a.sev][0]}</span>
-    <div style="flex:1;min-width:0"><b>${esc(a.title)}</b><div class="small" style="margin-top:2px">${a.detail}</div>${st?.st==="snooze"||st?.st==="done"?`<div class="small muted">${st.st==="done"?"Đã xử lý":"Hoãn"} tới ${new Date(st.until).toLocaleString("vi-VN")}${st.note?` · ${esc(st.note)}`:""}</div>`:""}</div>
-    <div class="actions" style="flex-wrap:wrap;justify-content:flex-end;gap:6px">${canAct()?`
-      <a class="btn sm ghost" href="#${a.tab}">Xem</a>
-      ${!seen&&S.alView!=="hidden"?`<button class="btn sm ghost" data-act="alSeen" data-id="${esc(a.id)}">Đã xem</button>`:""}
-      ${S.alView!=="hidden"?`<button class="btn sm ghost" data-act="alSnooze" data-id="${esc(a.id)}">Hoãn 24h</button>
-      <button class="btn sm ghost" data-act="alTask" data-id="${esc(a.id)}">Giao việc</button>
-      <button class="btn sm" data-act="alDone" data-id="${esc(a.id)}">Đã xử lý</button>`:`<button class="btn sm ghost" data-act="alReopen" data-id="${esc(a.id)}">Mở lại</button>`}`:`<a class="btn sm ghost" href="#${a.tab}">Xem</a>`}</div></div>`};
-  const groups=AL_GROUPS.map(([g,lb])=>{const it=list.filter(a=>a.g===g);if(!it.length)return"";
-    return`<div class="panel" style="margin-bottom:12px"><h3 style="margin:0 0 4px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">${lb}<span class="small muted" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${it.length} cảnh báo${canAct()&&S.alView!=="hidden"&&it.length>=2?`<button class="btn sm ghost" data-act="alGrpSeen" data-id="${g}">Đã xem cả nhóm</button><button class="btn sm ghost" data-act="alGrpSnooze" data-id="${g}">Hoãn cả nhóm 24h</button>`:""}</span></h3>${it.map(row).join("")}</div>`}).join("");
+  const list=S.alView==="hidden"?P.hidden:S.alView==="log"?[]:act;
+  const main=list.filter(a=>a.g!=="data"),dataL=list.filter(a=>a.g==="data");
+  const nB=act.filter(a=>a.sev==="bad"&&a.g!=="data").length,nW=act.filter(a=>a.sev==="warn"&&a.g!=="data").length,nI=act.filter(a=>a.sev==="info"&&a.g!=="data").length,nD=act.filter(a=>a.g==="data").length;
+  const tile=(ic,n,lb,s,col,bg)=>`<div style="flex:1 1 180px;border-radius:14px;padding:14px 16px;background:${bg};border:1px solid ${col}33"><div style="font-size:13px;color:${col};font-weight:600">${ic} ${lb}</div><div style="font-size:34px;font-weight:800;color:${col};line-height:1.2">${n}</div><div class="small muted">${s}</div></div>`;
+  const card=a=>{const st=a.st||alSt(a.id),seen=st?.st==="seen",bg=a.sev==="bad"?"#fef2f2":a.sev==="warn"?"#fffbeb":"#f8fafc",bd=a.sev==="bad"?"#fca5a5":a.sev==="warn"?"#fcd34d":"#e2e8f0";
+    return`<div style="border:1px solid ${bd};border-left:5px solid ${bd};background:${bg};border-radius:10px;padding:12px 14px;margin-bottom:10px;${seen?"opacity:.7":""}">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start">
+        <div style="flex:1 1 320px;min-width:0"><div style="font-size:15px;font-weight:700">${AL_ICON[a.g]||"•"} ${esc(a.title)}${seen?' <span class="small muted">(đã xem)</span>':""}${st?.task?` <span class="pill p-acc small">đã giao: ${esc(st.task)}</span>`:""}</div>
+          <div class="small" style="margin-top:4px"><b>Vì sao:</b> ${a.detail}</div>
+          <div class="small" style="margin-top:4px">👉 <b>Nên làm:</b> ${AL_DO[a.g]||"Kiểm tra và xử lý."}</div>
+          ${st?.st==="snooze"||st?.st==="done"?`<div class="small muted" style="margin-top:4px">${st.st==="done"?"Đã xử lý":"Hoãn"} tới ${new Date(st.until).toLocaleString("vi-VN")}${st.note?` · ${esc(st.note)}`:""}</div>`:""}</div>
+        <div class="actions" style="gap:6px;flex-wrap:wrap">${canAct()?(S.alView!=="hidden"?`
+          <a class="btn sm" href="#${a.tab}">Xem chi tiết</a>
+          <button class="btn sm ghost" data-act="alTask" data-id="${esc(a.id)}">Giao việc</button>
+          <button class="btn sm pri" data-act="alDone" data-id="${esc(a.id)}">✓ Đã xử lý</button>
+          <button class="btn sm ghost" data-act="alSnooze" data-id="${esc(a.id)}" title="Ẩn 24 giờ">Để mai</button>`:`<button class="btn sm ghost" data-act="alReopen" data-id="${esc(a.id)}">Mở lại</button>`):`<a class="btn sm" href="#${a.tab}">Xem chi tiết</a>`}</div></div></div>`};
+  const sec=(sev,title,sub)=>{const it=main.filter(a=>a.sev===sev);if(!it.length)return"";return`<div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 2px">${title} <span class="small muted">(${it.length})</span></h3><p class="small muted" style="margin:0 0 10px">${sub}</p>${it.map(card).join("")}</div>`};
   const log=(S.alDoc?.log||[]).slice(0,50);
-  return`<div class="sec-h"><div><h2>Cảnh báo</h2><p>Web tự tìm vấn đề từ số liệu đã có. Mỗi vấn đề chỉ một cảnh báo; khi số thay đổi, cảnh báo tự cập nhật. Đã xử lý thì ẩn 7 ngày, còn vấn đề sẽ hiện lại.</p></div>
-    <div class="actions"><div class="seg">${[["open",`Đang mở (${act.length})`],["hidden",`Đã xử lý/hoãn (${P.hidden.length})`],["log","Nhật ký xử lý"]].map(([k,l])=>`<button class="btn sm ${S.alView===k?"pri":"ghost"}" data-act="alView" data-id="${k}">${l}</button>`).join("")}</div></div></div>
-  <div class="kpis">${kp("Điểm điều hành",`${sc}<span class="small muted">/100</span>`,sc>=80?"var(--good)":sc>=50?"var(--warn)":"var(--bad)","100 = không có vấn đề")}${kp("Nghiêm trọng",act.filter(a=>a.sev==="bad").length,"var(--bad)","cần xử lý hôm nay")}${kp("Cảnh báo",act.filter(a=>a.sev==="warn").length,"var(--warn)","xử lý trong tuần")}
-    ${kp("Doanh thu giảm",cnt("shop"),"","shop giảm ≥30%/7 ngày")}${kp("Seller dưới KPI",cnt("kpi"),"","lợi nhuận <40%")}${kp("Dữ liệu cũ/lỗi",cnt("data"),"","nguồn cần cập nhật")}</div>
-  ${S.alView==="log"?`<div class="panel"><h3 style="margin:0 0 6px">Nhật ký xử lý</h3><p class="small muted" style="margin-bottom:8px">Mỗi lần bấm “Đã xử lý” và ghi lại đã làm gì. Xem lại sau 1 tháng để biết cách xử lý nào hiệu quả.</p>
+  return`<div class="sec-h"><div><h2>Cảnh báo</h2><p>Web tự đọc số liệu và báo những việc cần anh để ý. Xử lý xong bấm <b>✓ Đã xử lý</b>; nếu vấn đề vẫn còn, sau 7 ngày cảnh báo sẽ hiện lại.</p></div>
+    <div class="actions"><div class="seg">${[["open",`Đang mở (${act.length})`],["hidden",`Đã xử lý/để mai (${P.hidden.length})`],["log","Nhật ký"]].map(([k,l])=>`<button class="btn sm ${S.alView===k?"pri":"ghost"}" data-act="alView" data-id="${k}">${l}</button>`).join("")}</div></div></div>
+  ${S.alView==="open"?`<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+    ${tile("🔴",nB,"Cần xử lý hôm nay","việc nghiêm trọng","#b91c1c","#fef2f2")}${tile("🟡",nW,"Xử lý trong tuần","nên xem trong vài ngày","#b45309","#fffbeb")}${tile("⚪",nI,"Để biết","không gấp","#475569","#f8fafc")}
+    ${nD?tile("⚙️",nD,"Số liệu cần cập nhật","xem cuối trang","#475569","#f1f5f9"):""}</div>`:""}
+  ${S.alView==="log"?`<div class="panel"><h3 style="margin:0 0 6px">Nhật ký xử lý</h3><p class="small muted" style="margin-bottom:8px">Mỗi lần bấm “Đã xử lý” và ghi lại đã làm gì.</p>
     ${alTbl([["Ngày"],["Vấn đề"],["Đã làm gì"]],log.map(x=>`<tr><td class="small" style="white-space:nowrap">${fmtD(x.at.slice(0,10))}</td><td><b>${esc(x.title)}</b><div class="small muted">${x.detail}</div></td><td class="small">${esc(x.note||"–")}</td></tr>`).join(""),"Chưa có lần xử lý nào.")}</div>`
-  :groups||`<div class="panel"><p class="small muted">${S.alView==="hidden"?"Không có cảnh báo nào đang ẩn.":"Không có vấn đề nào. 👍"}</p></div>`}
-  <p class="hint">Ngưỡng: doanh thu shop giảm ≥30% (≥50% là nghiêm trọng) với shop có từ $150/tuần · seller có doanh thu tháng từ $300 mà lợi nhuận dưới 40% (dưới 30% là nghiêm trọng) · đơn Drop quá 3 ngày chưa tracking · nguồn dữ liệu quá hạn cập nhật. Điểm điều hành: 100 trừ 12 điểm mỗi cảnh báo nghiêm trọng, 5 điểm mỗi cảnh báo; mỗi nhóm trừ tối đa 25 điểm.</p>`}
+  :`${sec("bad","🔴 Cần xử lý hôm nay","Làm trước tiên.")}${sec("warn","🟡 Xử lý trong tuần","Không gấp bằng mục đỏ nhưng nên xem trong vài ngày.")}${sec("info","⚪ Để biết","Không cần làm ngay.")}
+    ${dataL.length?`<details class="panel" style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:700">⚙️ Số liệu cần cập nhật (${dataL.length}) <span class="small muted">– bấm để xem. Số liệu cũ có thể làm các cảnh báo trên bị sai.</span></summary><div style="margin-top:10px">${dataL.map(card).join("")}</div></details>`:""}
+    ${!main.length&&!dataL.length?`<div class="panel"><p class="small muted">${S.alView==="hidden"?"Không có cảnh báo nào đang ẩn.":"Không có vấn đề nào. 👍"}</p></div>`:""}`}
+  <details style="margin-top:6px"><summary class="small muted" style="cursor:pointer">Web báo theo quy tắc nào?</summary><p class="hint">Shop giảm đơn ≥30% so với 7 ngày trước (≥50% là đỏ), chỉ xét shop có từ 10 đơn/tuần · seller có doanh thu tháng từ $300 mà lợi nhuận dưới 40% (dưới 30% là đỏ) · đơn Drop quá 3 ngày chưa có mã vận đơn · việc quá hạn · nguồn số liệu quá hạn cập nhật. Điểm điều hành hiện tại: ${sc}/100 (100 = không có vấn đề).</p></details>`}
 const alFind=id=>alCompute().find(a=>a.id===id)||{id,title:alSt(id)?.title||""};
 Object.assign(ACT,{alView:k=>{S.alView=k;render()},
   alSeen:id=>alSet(id,{st:"seen"},alFind(id)),
