@@ -269,7 +269,7 @@ img{max-width:100%}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.27a", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.27b", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -4137,7 +4137,7 @@ const snapUrl=()=>String(S.rsCfgDoc?.feedUrl||window.APP_CONFIG?.feedUrl||"").tr
 async function snapLoad(){const u=snapUrl();if(!rsUrl(u)||S.snap.busy||(S.snap.data&&Date.now()-S.snap.at<20*60e3))return;S.snap.busy=true;S.snap.at=Date.now();
   try{const r=await fetch(u+"?t="+Date.now(),{cache:"no-store"});if(r.ok)S.snap.data=await r.json()}catch(e){}finally{S.snap.busy=false;if(S.tab==="sanpham")render()}}
 function huRows(){const td=today(),out=[];
-  if(S.hu.src!=="tt"){let W=[];const sv=S.win.src,sp=S.win.per;S.win.src="all";S.win.per="60";try{W=winGroups().filter(g=>g.src!=="Drop")}catch(e){}S.win.src=sv;S.win.per=sp;
+  if(S.hu.src!=="tt"){let W=[];const sv=S.win.src,sp=S.win.per;S.win.src="all";S.win.per="60";try{W=winGroups().filter(g=>g.sh)}catch(e){}S.win.src=sv;S.win.per=sp;
     const mS=td.slice(0,8)+"01",dom=+td.slice(8,10);
     W.forEach(g=>{let cnt,days,per;
       if(g.sh){cnt=g.n||0;days=30;per="30 ngày SimpleHub"+(S.shDoc?.to?` đến ${fmtD(S.shDoc.to)}`:"");if(cnt<5)return}
@@ -4161,17 +4161,17 @@ function huView(){S.hu.src=S.rsView==="tt"?"tt":"mine";snapLoad();if(typeof rdLo
   const L=huRows(),top=L.slice(0,Math.max(60,lim("hu"))),busy=S.snap.busy||winBusy||S.po?.busy;
   const row=(r,i)=>`<tr><td style="min-width:240px">${r.img?`<img src="${esc(r.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="width:48px;height:48px;object-fit:cover;border-radius:8px;float:left;margin-right:8px">`:""}
       <b>${r.link?`<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.name.slice(0,70))}</a>`:esc(r.name.replace(/….*$/,"").slice(0,70))}</b>
-      <div class="small muted">${r.isNew?"🆕 Mới · ":""}${r.up?"📈 Đang lên · ":""}${esc(r.src==="TikTok US"?"TikTok":"Của mình")}${r.ip?' · <span style="color:#b91c1c">dính thương hiệu</span>':""}</div></td>
-    <td class="small">${r.first?esc(fmtD(r.first)):r.src==="Của mình"?'<span class="muted">SimpleHub không có ngày</span>':"—"}</td>
+      <div class="small muted">${r.isNew?"🆕 Mới · ":""}${r.up?"📈 Đang lên · ":""}${esc(r.src==="TikTok US"?"TikTok":"SimpleHub")}${r.ip?' · <span style="color:#b91c1c">dính thương hiệu</span>':""}</div></td>
+    <td class="small">${r.src==="Của mình"?`<b>${int(r.recent||0)}</b> <span class="muted">/ ${int(r.prev||0)}</span> ${(r.recent||0)>(r.prev||0)*1.2?'<span style="color:#15803d">↑</span>':(r.recent||0)<(r.prev||0)*0.8?'<span style="color:#b91c1c">↓</span>':"→"}`:r.first?esc(fmtD(r.first)):"—"}</td>
     <td class="num"><b>${r.rate==null?"—":r.rate>=10?int(r.rate):r.rate.toFixed(1)}</b>${r.cnt!=null?`<div class="small muted">${int(r.cnt)} đơn / ${r.days} ngày</div><div class="small muted">${esc(r.per)}</div>`:""}</td>
     <td class="num">${int(r.total)}</td>
     <td><button class="btn sm ${S.hu.open===String(i)?"pri":"ghost"}" data-act="huVar" data-id="${i}">🎨</button></td></tr>${S.hu.open===String(i)?huVarBox(r):""}`;
-  return`${rsViewTabs()}<div class="sec-h"><div><h2>${S.hu.src==="tt"?"③ Sản phẩm đang có lượt bán tốt trên sàn TikTok Shop US":"① Mẫu POD của mình đang bán tốt"}</h2><p>${S.hu.src==="tt"?"Sản phẩm của các shop khác đang bán chạy trên sàn – số đã bán đo mỗi sáng":`Đơn/ngày = số đơn tháng ${+today().slice(5,7)} ÷ số ngày đã qua trong tháng (mẫu mới bán giữa tháng thì chia theo số ngày từ lúc bắt đầu bán) · từ 3 đơn/tháng · SimpleHub chỉ có số 30 ngày nên chia 30`} · hàng mới bán lên đầu · bấm 🎨 để lấy mẫu biến thể.</p></div></div>
+  return`${rsViewTabs()}<div class="sec-h"><div><h2>${S.hu.src==="tt"?"③ Sản phẩm đang có lượt bán tốt trên sàn TikTok Shop US":"① Mẫu đang bán tốt (SimpleHub)"}</h2><p>${S.hu.src==="tt"?"Sản phẩm của các shop khác đang bán chạy trên sàn – số đã bán đo mỗi sáng":`Nguồn: chỉ SimpleHub (đơn thật các shop trong hệ thống)${S.shDoc?.from?` · số liệu 30 ngày ${fmtD(S.shDoc.from)} → ${fmtD(S.shDoc.to)}`:""}${S.shDoc?.to&&dayDiff(S.shDoc.to,today())>3?` <b style="color:#b91c1c">· đã cũ ${dayDiff(S.shDoc.to,today())} ngày – cần cập nhật SimpleHub</b>`:""} · Đơn/ngày = số đơn 30 ngày ÷ 30 · từ 5 đơn trở lên`} · hàng mới bán lên đầu · bấm 🎨 để lấy mẫu biến thể.</p></div></div>
   <div class="panel"><div class="actions" style="margin-bottom:8px;flex-wrap:wrap">
     <select class="inp" id="huSort" style="width:auto">${[["new","Mới nhất"],["rate","Đơn/ngày cao nhất"]].map(([k,l])=>`<option value="${k}" ${S.hu.sort===k?"selected":""}>${l}</option>`).join("")}</select>
     <input class="inp" id="huQ" placeholder="🔎 Tìm" value="${esc(S.hu.q)}" style="width:160px">${busy?`<span class="small muted">Đang tải…</span>`:""}</div>
     ${!L.length?`<div class="empty" style="padding:20px">${busy?"Đang tải…":"Chưa có sản phẩm nào ra đơn tốt."}</div>`:`
-    <div class="scroll"><table class="tbl"><thead><tr><th>Sản phẩm</th><th>Bắt đầu bán</th><th class="num">${S.hu.src==="tt"?"Đơn/ngày":"Đơn/ngày (TB)"}</th><th class="num">${S.hu.src==="tt"?"Đã bán":"Số đơn"}</th><th></th></tr></thead>
+    <div class="scroll"><table class="tbl"><thead><tr><th>Sản phẩm</th><th>${S.hu.src==="tt"?"Bắt đầu bán":"14 ngày gần / 14 ngày trước"}</th><th class="num">${S.hu.src==="tt"?"Đơn/ngày":"Đơn/ngày (TB)"}</th><th class="num">${S.hu.src==="tt"?"Đã bán":"Số đơn"}</th><th></th></tr></thead>
     <tbody>${top.map(row).join("")}</tbody></table></div>${moreBtn("hu",top.length,L.length)}`}</div>${S.hu.src==="tt"?ttSrcPanel():""}`}
 /* ③ nguồn bên thứ 3 cho TikTok Shop US hot – chờ giám đốc chọn công cụ */
 function ttSrcPanel(){const c=S.rsCfgDoc?.ttSource||"";
