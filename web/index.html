@@ -335,7 +335,7 @@ details>summary{outline:none}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.27m", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.27n", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -3149,7 +3149,7 @@ function pgAutoOverview(){alNeedDrop();if(!S.tcDoc&&typeof tcLarkSync==="functio
   const delta=(c,inv)=>c==null||!isFinite(c)?"":`<span class="sp-d ${(inv?-c:c)>=0?"up":"dn"}">${c>=0?"↑":"↓"} ${Math.abs(Math.round(c*100))}%</span>`;
   const mc=(lb,v,sub,tab,d)=>`<div class="sp-m" data-act="ovGo" data-id="${tab}"><div class="sp-l">${lb}</div><div class="sp-v">${v}${d||""}</div><div class="sp-s">${sub}</div></div>`;
   const todo=AL.filter(a=>a.sev!=="info").slice(0,5);
-  return`<div class="sec-h"><div><h2>Trang chủ</h2><p>Tình hình kinh doanh ${fmtM(m).toLowerCase()} · tự động từ Drop, POD, Thu chi, Tiền về.</p></div>
+  return`<div class="sec-h"><div><h2>Tổng quan</h2><p>Tình hình kinh doanh ${fmtM(m).toLowerCase()} · tự động từ Drop, POD, Thu chi, Tiền về.</p></div>
     <div class="actions"><select class="inp" id="ovM" style="width:auto">${months.map(x=>`<option value="${x}" ${x===m?"selected":""}>${fmtM(x)}</option>`).join("")}</select></div></div>
   <div class="sp-grid">
     ${mc(ref===yd?"Đơn hôm qua":"Đơn ngày "+fmtD(ref).slice(0,5),int(yN),avg?`TB 7 ngày trước: ${avg.toFixed(0)} đơn/ngày`:"Drop + POD","banhang",avg?delta(ch):"")}
