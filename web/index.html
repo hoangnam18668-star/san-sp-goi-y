@@ -358,7 +358,7 @@ details>summary{outline:none}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.27r", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.27s", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -3281,6 +3281,20 @@ async function poClothLoad(){try{const tok=(await window.APP_SESSION?.sb?.auth.g
 /* Giá xưởng dép Lenful qua API chính thức (/api/lenful – tài khoản Lenful cất ở Cloudflare, web không thấy mật khẩu) */
 async function poLenfulLoad(){try{const tok=(await window.APP_SESSION?.sb?.auth.getSession())?.data?.session?.access_token;if(!tok)return null;
   const r=await fetch("/api/lenful",{headers:{authorization:"Bearer "+tok}});const j=await r.json().catch(()=>({}));if(!r.ok||j.error){S.po.lErr=j.code==="noenv"?"chưa cài tài khoản Lenful trên Cloudflare":(j.error||r.status);return null}S.po.lErr="";S.po.lAt=Date.now();return j.o||{}}catch(e){S.po.lErr=e.message;return null}}
+/* Cotik qua máy chủ (/api/cotik, khoá COTIK_TOKEN đặt trên Cloudflare) – tự cập nhật giá bán khi giám đốc mở web, không cần máy bật lịch.
+   Ghép vào settings/podRev: đơn của shop die không còn trên Cotik GIỮ số liệu ngày cuối. Tối đa 1 lần / 3 giờ. */
+async function poCotikSync(){try{if(S.staff||S.coBusy)return;if(S.prDoc?.at&&Date.now()-S.prDoc.at<3*3600e3)return;
+  const tok=(await window.APP_SESSION?.sb?.auth.getSession())?.data?.session?.access_token;if(!tok)return;S.coBusy=true;
+  const r=await fetch("/api/cotik",{headers:{authorization:"Bearer "+tok}});const j=await r.json().catch(()=>({}));
+  if(!r.ok||j.error){S.po.coErr=j.code==="noenv"?"chưa cài khoá Cotik trên Cloudflare":(j.error||r.status);return}
+  const R=S.prDoc||{shops:[],prods:[],o:{}},map={...(R.shopMap||{})},M={};
+  for(const x of j.rows){const old=R.o?.[x[0]];if(!old||map[x[4]])continue;const on=R.shops[+old.split("|")[4]];(M[x[4]]=M[x[4]]||{})[on]=((M[x[4]]||{})[on]||0)+1}
+  Object.entries(M).forEach(([k,v])=>map[k]=Object.entries(v).sort((a,b)=>b[1]-a[1])[0][0]);
+  const ST={COMPLETED:"C",DELIVERED:"D",IN_TRANSIT:"T",AWAITING_SHIPMENT:"S",AWAITING_COLLECTION:"L",CANCELLED:"X",CANCEL:"X",UNPAID:"U",ON_HOLD:"H"};
+  const shops=[...(R.shops||[])],prods=[...(R.prods||[])],o={...(R.o||{})};const si=n=>{let i=shops.indexOf(n);if(i<0){shops.push(n);i=shops.length-1}return i},pi=n=>{let i=prods.indexOf(n);if(i<0){prods.push(n);i=prods.length-1}return i};
+  for(const x of j.rows){if(!x[0])continue;const d=new Date(x[3]*1000+7*3600e3).toISOString().slice(2,10).replace(/-/g,"");o[x[0]]=`${x[1]}|${x[1]}|${ST[x[2]]||x[2]}|${d}|${si(map[x[4]]||x[4])}|${pi(x[5])}`}
+  const doc={...R,shops,prods,o,shopMap:map,at:Date.now(),src:`Cotik POD qua máy chủ (${new Set(j.rows.map(x=>x[4])).size} shop đang có) – shop die giữ số liệu ngày cuối`};
+  await S.db.doc("settings/podRev").set(doc);S.po.coErr=""}catch(e){S.po.coErr=e.message}finally{S.coBusy=false}}
 async function poLoad(force){if(S.staff||S.po.busy)return;if(!force&&Date.now()-S.po.at<10*60e3)return;S.po.busy=true;if(S.tab==="banhang")render();
   const id=(S.ppDoc?.sheetId)||PO_SHEET_DEF,fac={},errs=[];
   for(const[tab,tq,kind]of PO_TABS){try{const r=await fetch(`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(tab)}&tq=${encodeURIComponent(tq)}`,{cache:"no-store"});
@@ -3292,7 +3306,7 @@ async function poLoad(force){if(S.staff||S.po.busy)return;if(!force&&Date.now()-
   try{const r=await fetch(`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent("SKU price")}&tq=${encodeURIComponent("select A,B")}`,{cache:"no-store"});const t=await r.text();
     if(r.ok&&!/^\s*</.test(t)){const price={};poCsv(t).forEach((c,i)=>{if(i&&c[0]&&poNum(c[1]))price[String(c[0]).trim()]=poNum(c[1])});
       for(const x of Object.values(fac))if(!x.cost&&price[x.sku]){x.cost=price[x.sku]*x.qty;x.est=true}}}catch(e){}
-  const onWeb=/pages\.dev$|^localhost$|^127\./.test(location.hostname),cloth=onWeb?await poClothLoad():null,len=onWeb?await poLenfulLoad():null;
+  const onWeb=/pages\.dev$|^localhost$|^127\./.test(location.hostname),cloth=onWeb?await poClothLoad():null,len=onWeb?await poLenfulLoad():null;if(onWeb)poCotikSync();
   S.po={rows:[],fac,cloth:cloth||S.po.cloth||{},len:len||S.po.len||{},lErr:S.po.lErr,lAt:S.po.lAt,at:Date.now(),busy:false,err:errs.join(" · ")+(S.po.cErr?` · Bảng dép/áo: ${S.po.cErr}`:"")};S.po.rows=poMerge(fac);if(["banhang","tongquan","canhbao"].includes(S.tab))render()}
 function poMerge(fac){const R=S.prDoc||{},shops=R.shops||[],prods=R.prods||[],o=R.o||{},fx=typeof tcFxMap==="function"&&S.tcDoc?tcFxMap()._def:26600,out=[];
   const ids=new Set([...Object.keys(o),...Object.keys(fac)]);
@@ -3340,7 +3354,7 @@ function pgPodOrders(){if(S.staff)return"";const all=poRowsAll(),P=poPeriod(all)
   const GT=(g,l,act)=>dsGroupTable(g,l,act).replace(/href="#dondrop"/g,'href="#banhang"');
   const at=S.po.at?new Date(S.po.at):null;
   return head+`${S.po.err?`<div class="notice"><span><b>Có bảng chưa đọc được</b><span class="small muted">${esc(S.po.err)}</span></span><span class="pill p-warn">Kiểm tra</span></div>`:""}
-  ${R?.at&&(Date.now()-R.at)>2*864e5?`<div class="notice"><span><b>Giá bán Cotik đã cũ ${Math.floor((Date.now()-R.at)/864e5)} ngày</b><span class="small muted">Lần đọc Cotik gần nhất ${fmtD(ymd(new Date(R.at)))}. Đơn mới và đơn đổi trạng thái sau ngày đó chưa có ở đây – nhờ Claude cập nhật đơn POD (cần máy bật + Chrome).</span></span><span class="pill p-warn">Cần cập nhật</span></div>`:""}
+  ${R?.at&&(Date.now()-R.at)>2*864e5?`<div class="notice"><span><b>Giá bán Cotik đã cũ ${Math.floor((Date.now()-R.at)/864e5)} ngày</b><span class="small muted">Lần đọc Cotik gần nhất ${fmtD(ymd(new Date(R.at)))}. Đơn mới và đơn đổi trạng thái sau ngày đó chưa có ở đây – web tự lấy lại qua máy chủ mỗi 3 giờ khi giám đốc mở web${S.po.coErr?` · <b>Lỗi: ${esc(S.po.coErr)}</b>`:""}.</span></span><span class="pill p-warn">Cần cập nhật</span></div>`:""}
   ${(()=>{const n=base0.filter(r=>/tạm/.test(r.cgSrc)&&!r.bad).length;return n?`<div class="notice"><span><b>${n} đơn đang dùng giá vốn tạm</b><span class="small muted">Lấy từ tiền CompassUp tạm giữ (~$10) khi xưởng chưa tất toán; giá chuẩn (~$15, có ship) sẽ tự thay khi có. Vì vậy % lãi hiện tại cao hơn thực tế một chút.</span></span><button class="btn" data-act="poSt" data-id="tam">Xem đơn</button></div>`:""})()}
   ${!R?`<div class="notice"><span><b>Chưa có giá bán từ Cotik</b><span class="small muted">Nhờ Claude đọc Cotik POD (Earn payout từng đơn) để tính lãi.</span></span></div>`:""}
   ${miss.length?`<div class="notice"><span><b>${S.poFull?`Đang tính ${base.length} đơn đủ số liệu`:`Đang hiện tất cả ${base0.length} đơn`}</b><span class="small muted">Còn ${miss.length} đơn thiếu số: ${mRev} đơn chưa có giá bán (chưa thấy trên Cotik POD), ${mCost} đơn chưa có giá vốn (chưa có trong bảng xưởng). Sẽ tự cộng vào khi có số.</span></span><button class="btn" data-act="poFull">${S.poFull?"Xem cả đơn thiếu số":"Chỉ đơn đủ số liệu"}</button></div>`:""}
