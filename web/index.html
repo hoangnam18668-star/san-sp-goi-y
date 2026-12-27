@@ -358,7 +358,7 @@ details>summary{outline:none}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.27za", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.27zb", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -4854,11 +4854,10 @@ let opsPubKey="";setInterval(()=>{if(S.staff||!S.db||!S.po?.at||!S.ds?.at||typeo
 const JOB_T=v=>{const t=!v?0:typeof v==="number"?(v<1e11?v*1e3:v):(new Date(v).getTime()||0);return t>1.5e12?t:0},JOB_D=s=>s?(new Date(s+"T08:00:00+07:00").getTime()||0):0;
 function jobList(){const rs=S.rsCfgDoc||{};
   return[["Tin hot (đám mây, không cần máy)","07:17 T2/T4/T6",JOB_D(rs.feedDate),3.5,0,"sanpham"],
-    ["Hàng Drop SHEIN/Temu","07:40 T2–T7",JOB_D(S.dp?.data?.date),2.5,1,"sanpham"],
-    ["Đơn POD Cotik (giá bán, qua máy chủ)","3 giờ/lần khi mở web",JOB_T(S.prDoc?.at),1.5,0,"banhang"],
-    ["Tìm mẫu tương tự (Etsy, TikTok)","08:40 mỗi ngày",JOB_T(S.fxDoc?.at),1.5,1,"sanpham"],
+    ["Sản phẩm POD/Drop: EchoTik, SHEIN, TikTok, mẫu tương tự","07:40 T2–T7",JOB_D(S.dp?.data?.date),2.5,1,"sanpham"],
     ["Số bán SimpleHub (đơn hôm qua)","07:40 T2–T7",JOB_T(S.shDoc?.at),2.5,1,"sanpham"],
-    ["Nghĩ mẫu mới","Thứ Hai 10:10",JOB_T(S.wiDoc?.at),8,1,"sanpham"]]
+    ["Đơn POD Cotik (máy chủ, không cần máy)","07:40 & 19:40 mỗi ngày",JOB_T(S.prDoc?.at),1,0,"banhang"],
+    ["Đơn Drop Cotik (máy chủ, không cần máy)","07:40 mỗi ngày",JOB_T(S.drDoc?.at),1.5,0,"dondrop"]]
   .map(([n,when,at,max,chrome,tab])=>{const age=at?(Date.now()-at)/864e5:null;return{n,when,at,max,chrome,tab,age,st:!at?"none":age>max?"late":"ok"}})}
 function ovJobs(){if(S.staff)return"";if(typeof dpLoad==="function"&&!S.dp?.data&&!S.dp?.busy&&!S.dp?.err)dpLoad(false).then(()=>{if(S.tab==="tongquan")render()}).catch(()=>{});
   const L=jobList(),bad=L.filter(x=>x.st!=="ok"),ago=x=>!x.at?"chưa có":x.age<1?`${Math.max(1,Math.round(x.age*24))} giờ trước`:`${Math.floor(x.age)} ngày trước`;
