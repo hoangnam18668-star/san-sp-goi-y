@@ -1,0 +1,52 @@
+/* Worker "app" – phục vụ web tĩnh (thư mục web/) + VIỆC TỰ CHẠY THEO GIỜ trên máy chủ Cloudflare (không cần máy tính hay điện thoại bật).
+   Lịch (crons trong wrangler.jsonc, giờ UTC): 00:40, 06:40, 12:40 UTC = 07:40, 13:40, 19:40 giờ VN.
+   Việc: lấy đơn Cotik POD (giá bán từng đơn) → ghép vào settings/podRev trên Supabase. Đơn của shop die không còn trên Cotik GIỮ số liệu ngày cuối.
+   Khoá đặt ở Cloudflare → Workers & Pages → app → Settings → Variables and Secrets (loại Secret, giám đốc tự dán):
+     COTIK_TOKEN, SUPABASE_SERVICE_KEY. Khoá không nằm trong mã và không gửi về trình duyệt. */
+const SUPA = "https://hcubziuqxgnfgxxixnam.supabase.co";
+const ST = { COMPLETED: "C", DELIVERED: "D", IN_TRANSIT: "T", AWAITING_SHIPMENT: "S", AWAITING_COLLECTION: "L", CANCELLED: "X", CANCEL: "X", UNPAID: "U", ON_HOLD: "H" };
+
+async function getDoc(env, path) {
+  const SK = env.SUPABASE_SERVICE_KEY, A = { apikey: SK, ...(SK.startsWith("eyJ") ? { authorization: "Bearer " + SK } : {}) };
+  const r = await fetch(`${SUPA}/rest/v1/app_docs?select=data&path=eq.${encodeURIComponent(path)}`, { headers: A });
+  if (!r.ok) throw new Error("Supabase đọc lỗi " + r.status);
+  return (await r.json())?.[0]?.data || null;
+}
+async function setDoc(env, path, data) {
+  const SK = env.SUPABASE_SERVICE_KEY, A = { apikey: SK, "content-type": "application/json", prefer: "resolution=merge-duplicates,return=minimal", ...(SK.startsWith("eyJ") ? { authorization: "Bearer " + SK } : {}) };
+  const r = await fetch(`${SUPA}/rest/v1/app_docs?on_conflict=path`, { method: "POST", headers: A, body: JSON.stringify({ path, data, updated_at: new Date().toISOString() }) });
+  if (!r.ok) throw new Error("Supabase ghi lỗi " + r.status + " " + (await r.text()).slice(0, 120));
+}
+
+async function syncCotik(env) {
+  if (!env.COTIK_TOKEN || !env.SUPABASE_SERVICE_KEY) return { skip: "thiếu khoá" };
+  const H = { "al-token": env.COTIK_TOKEN, accept: "application/json, text/plain, */*", "user-agent": "Mozilla/5.0 NexaCommerce" };
+  const rows = []; let total = 0;
+  for (let p = 1; p <= 20; p++) {
+    const j = await (await fetch(`https://cotik.app/api/order/list?page=${p}&sizeperpage=300`, { headers: H })).json().catch(() => null);
+    if (!j || j.status !== 200) throw new Error("Cotik từ chối: " + (j?.message || "không có dữ liệu"));
+    const L = j.data?.listorders || []; total = j.data?.totalsize || total;
+    for (const o of L) { const sh = Array.isArray(o.shops) ? o.shops[0] : o.shops; rows.push([o.apiOrderId, +o.est_amount || 0, o.status, o.create_time, (sh && (sh.name || sh.shop_name)) || "", String(o.line_items?.[0]?.product_name || "").slice(0, 140)]) }
+    if (!L.length || rows.length >= total) break;
+  }
+  const R = (await getDoc(env, "settings/podRev")) || { shops: [], prods: [], o: {} };
+  const map = { ...(R.shopMap || {}) }, M = {};
+  for (const x of rows) { const old = R.o?.[x[0]]; if (!old || map[x[4]]) continue; const on = R.shops[+old.split("|")[4]]; (M[x[4]] = M[x[4]] || {})[on] = ((M[x[4]] || {})[on] || 0) + 1 }
+  Object.entries(M).forEach(([k, v]) => map[k] = Object.entries(v).sort((a, b) => b[1] - a[1])[0][0]);
+  const shops = [...(R.shops || [])], prods = [...(R.prods || [])], o = { ...(R.o || {}) };
+  const si = n => { let i = shops.indexOf(n); if (i < 0) { shops.push(n); i = shops.length - 1 } return i }, pi = n => { let i = prods.indexOf(n); if (i < 0) { prods.push(n); i = prods.length - 1 } return i };
+  for (const x of rows) { if (!x[0]) continue; const d = new Date(x[3] * 1000 + 7 * 3600e3).toISOString().slice(2, 10).replace(/-/g, ""); o[x[0]] = `${x[1]}|${x[1]}|${ST[x[2]] || x[2]}|${d}|${si(map[x[4]] || x[4])}|${pi(x[5])}` }
+  await setDoc(env, "settings/podRev", { ...R, shops, prods, o, shopMap: map, at: Date.now(), src: `Cotik POD tự chạy trên máy chủ (${new Set(rows.map(x => x[4])).size} shop đang có) – shop die giữ số liệu ngày cuối` });
+  return { n: rows.length, total: Object.keys(o).length };
+}
+
+export default {
+  async fetch(request, env) { return env.ASSETS ? env.ASSETS.fetch(request) : new Response("Not found", { status: 404 }) },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil((async () => {
+      const log = { at: Date.now(), cron: event.cron };
+      try { log.cotik = await syncCotik(env) } catch (e) { log.cotikErr = String(e.message || e).slice(0, 200) }
+      try { if (env.SUPABASE_SERVICE_KEY) await setDoc(env, "settings/serverJobs", log) } catch (e) {}
+    })());
+  }
+};

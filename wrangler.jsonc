@@ -1,6 +1,9 @@
 {
-  // Cấu hình để Cloudflare tự đưa web Nexa Commerce (app.nexa-commerce.workers.dev) lên mỗi khi thư mục web/ thay đổi.
+  // Cấu hình để Cloudflare tự đưa web Nexa Commerce (app.nexa-commerce.workers.dev) lên mỗi khi kho này thay đổi.
+  // worker/cron.js: phục vụ web + việc tự chạy theo giờ trên máy chủ (Cotik POD 3 lần/ngày) – không cần máy tính/điện thoại bật.
   "name": "app",
+  "main": "worker/cron.js",
   "compatibility_date": "2026-10-01",
-  "assets": { "directory": "./web" }
+  "assets": { "directory": "./web", "binding": "ASSETS" },
+  "triggers": { "crons": ["40 0 * * *", "40 6 * * *", "40 12 * * *"] }
 }
