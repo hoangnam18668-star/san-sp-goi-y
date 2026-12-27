@@ -345,6 +345,9 @@ details>summary{outline:none}
 .sp-m{border-top:3px solid var(--accent)}
 .sp-v{color:#111827}
 .panel>h3:first-child,.sp-h b{color:#111827}
+
+.sp-pick{background:var(--surface);border-radius:14px;padding:22px 24px;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 1px 0 rgba(0,0,0,.05);border-top:4px solid var(--accent);transition:box-shadow .15s,transform .15s}
+.sp-pick:hover{box-shadow:0 8px 24px rgba(16,24,40,.10);transform:translateY(-2px)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -355,7 +358,7 @@ details>summary{outline:none}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.27o", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.27p", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -1880,6 +1883,7 @@ function rsEval(x,cfg=rsCfg()){const h=[...(x.hist||[])].filter(p=>p&&p.d).sort(
 /* ---------- Trang ---------- */
 function pgResearch(){
   if(!S.staff&&!S.rsSub&&S.db){S.rsSub=1;S.db.doc("settings/research").onSnapshot(s=>{S.rsCfgDoc=s.exists?s.data():null;render()},()=>{})}
+  if(S.rsView==="home"||!S.rsView)return rsHome();
   if(S.rsView==="tt"&&typeof etPodView==="function")return etPodView();
   if(S.rsView==="tt2"&&typeof etPod2View==="function")return etPod2View();
   if(S.rsView==="hunt"&&typeof huView==="function")return huView();
@@ -2097,7 +2101,7 @@ Object.assign(ACT,{
 
 /* ===== Xem gợi ý theo ngày (đọc thẳng feed.json do Claude cập nhật mỗi sáng) =====
    Mỗi ngày một trang: Hot đa sàn → Cốc → Thảm → Dép → POD khác → Tin hot. Bấm "Theo dõi" để đưa vào Danh sách đang theo dõi. */
-S.rsView="hunt";S.rd={day:"",cat:"",q:""};S.rdFeed=null;let rdBusy=false,rdAt=0;
+S.rsView="home";S.rd={day:"",cat:"",q:""};S.rdFeed=null;let rdBusy=false,rdAt=0;
 const RD_SECS=[["tt","🔥 Đang win trên TikTok – mẫu bán chạy 14 ngày qua của các shop trong hệ thống"],["mine","🎯 Mẫu tương tự đang bán tốt (Etsy – chỉ giữ mẫu có người mua 24h, ≥10 giỏ hàng hoặc Bestseller)"],["hot","🔥 Hot đa sàn – tiềm năng TikTok",x=>/^\[Hot đa sàn\]/.test(x.name)],["Cốc 30-40oz","☕ Cốc 30–40oz"],["Thảm","🟫 Thảm"],["Dép clog","🩴 Dép clog & charm"],["POD khác","🎁 POD khác"],["Tin hot","📰 Tin hot nước Mỹ"]];
 const rdSec=x=>/^\[Đang win TikTok\]/.test(x.name)?"tt":/^\[Giống mẫu mình bán\]/.test(x.name)?"mine":/^\[Hot đa sàn\]/.test(x.name)?"hot":x.category;
 /* Mẫu "Giống mẫu mình bán": Claude đọc Etsy bằng Chrome mỗi sáng theo kiểu × ngách của mẫu win (Cotik + SimpleHub), lưu ở settings/feedX {days:{ngày:[mục]}} (không đưa lên GitHub). */
@@ -2123,9 +2127,18 @@ async function rdLoad(force){const url=String(S.rsCfgDoc?.feedUrl||window.APP_CO
 const rsViewTabs=()=>{const v=S.rsView,b=(id,l,on)=>`<button class="btn sm ${on?"pri":"ghost"}" data-act="rsView" data-id="${id}">${l}</button>`;
   /* 26/12: chỉ 2 mục POD / Drop; POD chia 3 phần: mẫu đang bán tốt · tin hot · TikTok Shop US hot. Các mục khác tạm ẩn. */
   const dr=["drop","dtt","dsim","dsrc"].includes(v),pod=!dr;
-  return`<div style="margin-bottom:10px"><div class="seg">${b("hunt","🎨 POD",pod)}${b("dtt","🚚 Drop",dr)}</div>
+  return`<div style="margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn sm ghost" data-act="rsView" data-id="home" title="Chọn lại POD / Drop">← Săn sản phẩm</button><div class="seg">${b("hunt","🎨 POD",pod)}${b("dtt","🚚 Drop",dr)}</div></div><div style="margin-bottom:10px">
   ${pod?`<div class="seg" style="margin-top:6px">${b("hunt","① Mẫu đang bán tốt",v==="hunt")}${b("news","② Tin hot",v==="news")}${b("tt","③ SP bán chạy trên sàn",v==="tt")}${b("tt2","④ Hàng in khác",v==="tt2")}</div>`
    :`<div class="seg" style="margin-top:6px">${b("dtt","① SP bán chạy trên sàn",v==="dtt")}${b("dsrc","② Nguồn nhập nhiều sàn",v==="dsrc"||v==="drop")}${b("dsim","③ Tương tự mẫu đã bán",v==="dsim")}</div>`}</div>`};
+/* Trang đầu Săn sản phẩm: chọn POD hoặc Drop trước, rồi mới hiện các phần */
+function rsHome(){const box=(id,ic,t,sub,items)=>`<div class="sp-pick" data-act="rsView" data-id="${id}" role="button" tabindex="0">
+    <div style="font-size:34px;line-height:1">${ic}</div><div style="font-size:20px;font-weight:700;margin:10px 0 4px">${t}</div><div class="small muted" style="margin-bottom:12px">${sub}</div>
+    <ol class="small" style="margin:0 0 14px 18px;line-height:1.8">${items.map(x=>`<li>${x}</li>`).join("")}</ol><span class="btn pri">Vào ${t} →</span></div>`;
+  return`<div class="sec-h"><div><h2>Săn sản phẩm</h2><p>Chọn loại hàng anh/em đang làm.</p></div></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;max-width:980px">
+    ${box("hunt","🎨","POD","Hàng in theo thiết kế: cốc, thảm, dép, áo…",["Mẫu đang bán tốt (SimpleHub)","Tin hot → ý tưởng mẫu","Sản phẩm bán chạy trên sàn","Hàng in khác có thể bán"])}
+    ${box("dtt","🚚","Drop","Hàng có sẵn nhập từ sàn khác (SHEIN, Temu, AliExpress…)",["Sản phẩm bán chạy trên sàn","Nguồn nhập nhiều sàn","Tương tự mẫu đã bán"])}
+  </div>`}
 function rdDayLabel(d){const t=today();return d===t?"Hôm nay":d===addDays(t,-1)?"Hôm qua":fmtD(d).slice(0,5)}
 function rdCard(x,tracked){const tt=String(x.name).replace(/^\[Hot đa sàn\]\s*/,""),nm=rsUrl(x.link)?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(tt)} ↗</a>`:esc(tt);
   const pic=rsUrl(x.img)?`<a href="${esc(rsUrl(x.link)?x.link:x.img)}" target="_blank" rel="noopener" class="rs-pic"><img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('rs-nopic');this.remove()"></a>`:`<span class="rs-pic rs-nopic"></span>`;
