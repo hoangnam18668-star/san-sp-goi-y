@@ -358,7 +358,7 @@ details>summary{outline:none}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.27u", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.27v", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -2682,7 +2682,7 @@ document.addEventListener("change",e=>{const t=e.target;if(t.id==="dsPer"){S.dsP
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="dsQ"){S.dsQ=e.target.value.trim();render()}});
 
 /* ===== ĐỐI CHIẾU COTIK DROP ↔ BẢNG NHÂN VIÊN (27/12) =====
-   Đơn từ tài khoản Cotik Drop (máy chủ tự lấy 07:40 & 19:40, web lấy bù khi giám đốc mở trang nếu cũ >3 giờ) lưu ở settings/dropRev:
+   Đơn từ tài khoản Cotik Drop (máy chủ tự lấy 1 lần/ngày 07:40, web lấy bù khi giám đốc mở trang nếu cũ >24 giờ) lưu ở settings/dropRev:
    {shops[],prods[],o:{mãĐơn:"est|trạngThái|yymmdd|shopIdx|prodIdx"},at,src}. Shop die không còn trên Cotik: giữ số liệu ngày cuối.
    So theo MÃ ĐƠN TikTok với bảng Google Sheets nhân viên nhập. Chỉ lấy mã đơn, tiền TikTok trả (Est), trạng thái, ngày, shop, tên SP – không lấy thông tin khách. */
 S.drDoc=null;S.drErr="";S.drBusy=false;S.drCk="all";
@@ -2690,7 +2690,7 @@ const DR_ST={C:"Hoàn thành",D:"Đã giao",T:"Đang giao",S:"Chờ gửi",L:"Ch
 function drRows(){const R=S.drDoc;if(!R?.o)return[];return Object.entries(R.o).map(([id,v])=>{const p=String(v).split("|");const d=p[2]&&/^\d{6}$/.test(p[2])?`20${p[2].slice(0,2)}-${p[2].slice(2,4)}-${p[2].slice(4,6)}`:"";
   return{id,est:+p[0]||0,st:p[1]||"",date:d,shop:(R.shops||[])[+p[3]]||"",prod:(R.prods||[])[+p[4]]||""}})}
 async function drSync(force){try{if(S.staff||S.drBusy||window.APP_SESSION?.role!=="owner"||!/pages\.dev$|^localhost$|^127\./.test(location.hostname))return;
-  if(!force&&S.drDoc?.at&&Date.now()-S.drDoc.at<3*3600e3)return;
+  if(!force&&S.drDoc?.at&&Date.now()-S.drDoc.at<24*3600e3)return;
   const tok=(await window.APP_SESSION?.sb?.auth.getSession())?.data?.session?.access_token;if(!tok)return;S.drBusy=true;if(force)render();
   const r=await fetch("/api/cotik?acct=drop",{headers:{authorization:"Bearer "+tok}});const j=await r.json().catch(()=>({}));
   if(!r.ok||j.error){S.drErr=j.code==="noenv"?"chưa cài khoá COTIK_DROP_TOKEN trên Cloudflare":(j.error||("Lỗi "+r.status));return}
@@ -2722,7 +2722,7 @@ function drCompare(inP){const C=drRows(),sheet=new Map();for(const r of S.ds.row
   return out.sort((a,b)=>a.date<b.date?1:-1)}
 function drView(inP,label){const R=S.drDoc,C=drRows();if(!R&&!S.drTried){S.drTried=1;setTimeout(()=>drSync(true),0)}
   const head=`<div class="actions" style="margin:10px 0"><button class="btn" data-act="drNow" ${S.drBusy?"disabled":""}>${S.drBusy?"Đang lấy Cotik…":"Lấy lại đơn Cotik Drop"}</button>
-    <span class="small muted">${R?.at?`Cotik Drop cập nhật ${fmtD(ymd(new Date(R.at)))} ${pad(new Date(R.at).getHours())}:${pad(new Date(R.at).getMinutes())} · ${C.length.toLocaleString("vi-VN")} đơn đã lưu`:"Chưa có dữ liệu Cotik Drop"} · máy chủ tự lấy 07:40 và 19:40</span></div>
+    <span class="small muted">${R?.at?`Cotik Drop cập nhật ${fmtD(ymd(new Date(R.at)))} ${pad(new Date(R.at).getHours())}:${pad(new Date(R.at).getMinutes())} · ${C.length.toLocaleString("vi-VN")} đơn đã lưu`:"Chưa có dữ liệu Cotik Drop"} · máy chủ tự lấy 1 lần/ngày lúc 07:40</span></div>
     ${S.drErr?`<div class="notice"><span><b>Chưa lấy được Cotik Drop</b><span class="small muted">${esc(S.drErr)}</span></span><span class="pill p-warn">Kiểm tra</span></div>`:""}`;
   if(!C.length)return head+`<div class="empty" style="padding:22px">Chưa có đơn Cotik Drop. Cần dán khoá <b>COTIK_DROP_TOKEN</b> trên Cloudflare (cả mục <b>nexa-commerce</b> và <b>app</b>).</div>`;
   const all=drCompare(inP),cnt=k=>all.filter(x=>x.k===k).length,list=S.drCk==="all"?all:all.filter(x=>x.k===S.drCk);

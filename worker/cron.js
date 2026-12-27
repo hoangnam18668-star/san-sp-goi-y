@@ -1,6 +1,6 @@
 /* Worker "app" – phục vụ web tĩnh (thư mục web/) + VIỆC TỰ CHẠY THEO GIỜ trên máy chủ Cloudflare (không cần máy tính hay điện thoại bật).
    Lịch (crons trong wrangler.jsonc, giờ UTC): 00:40, 12:40 UTC = 07:40 sáng và 19:40 tối giờ VN (2 lần/ngày).
-   Việc: lấy đơn Cotik POD (giá bán từng đơn) → settings/podRev; lấy đơn Cotik DROP → settings/dropRev (đối chiếu bảng nhân viên). Đơn của shop die không còn trên Cotik GIỮ số liệu ngày cuối.
+   Việc: lấy đơn Cotik POD (giá bán từng đơn) → settings/podRev; lấy đơn Cotik DROP (chỉ lần 07:40 sáng, 1 lần/ngày) → settings/dropRev (đối chiếu bảng nhân viên). Đơn của shop die không còn trên Cotik GIỮ số liệu ngày cuối.
    Khoá đặt ở Cloudflare → Workers & Pages → app → Settings → Variables and Secrets (loại Secret, giám đốc tự dán):
      COTIK_TOKEN, COTIK_DROP_TOKEN, SUPABASE_SERVICE_KEY. Khoá không nằm trong mã và không gửi về trình duyệt. */
 const SUPA = "https://hcubziuqxgnfgxxixnam.supabase.co";
@@ -63,7 +63,7 @@ export default {
     ctx.waitUntil((async () => {
       const log = { at: Date.now(), cron: event.cron };
       try { log.cotik = await syncCotik(env) } catch (e) { log.cotikErr = String(e.message || e).slice(0, 200) }
-      try { log.cotikDrop = await syncCotikDrop(env) } catch (e) { log.cotikDropErr = String(e.message || e).slice(0, 200) }
+      if (event.cron === "40 0 * * *") { try { log.cotikDrop = await syncCotikDrop(env) } catch (e) { log.cotikDropErr = String(e.message || e).slice(0, 200) } } // Drop: 1 lần/ngày lúc 07:40 VN
       try { if (env.SUPABASE_SERVICE_KEY) await setDoc(env, "settings/serverJobs", log) } catch (e) {}
     })());
   }
