@@ -358,7 +358,7 @@ details>summary{outline:none}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.27zb", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.28a", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -5022,6 +5022,9 @@ function rebuild(){const out={},kact={};const staff=S.main.staff||[];
   S.data=Object.fromEntries(COLS.map(c=>[c,[...out[c].values()]]));
   S.data.kpi=S.data.kpi.map(k=>{const a=kact[k.id];if(!a||(+k.at||0)>a.at)return k;const acts=a.data?.actuals||{};
     return{...k,rows:(k.rows||[]).map(r=>!r.auto&&acts[r.key]!==undefined?{...r,actual:acts[r.key]}:r)}})}
+/* Sao chép tài liệu sang ref/ để nhân viên đọc được (chỉ khi khác bản đã gửi) */
+const _refLast={};function refMirror(path,doc){if(S.staff||S.demo||S.readonly||!S.db||!doc)return;const j=JSON.stringify(doc);if(_refLast[path]===j)return;_refLast[path]=j;
+  S.db.doc(path).get().then(x=>{if(JSON.stringify(x.data()||null)!==j)return S.db.doc(path).set(doc)}).catch(()=>{})}
 /* Giám đốc: gửi cho mỗi nhân viên đúng phần của họ (việc, KPI) và danh mục dùng chung */
 let pubT,pubBusy=false;
 function schedulePublish(){if(S.staff||!S.db||S.demo)return;clearTimeout(pubT);pubT=setTimeout(publish,1500)}
@@ -5069,6 +5072,9 @@ async function publish(){if(pubBusy){schedulePublish();return}pubBusy=true;
       /* Tự gửi email đăng nhập cho giám đốc để web tự khớp với nhân sự đã nhập email */
       const em=window.APP_SESSION?.email||"";if(em&&(!S.rosterMine||!S.rosterMine.email))db.doc("roster/"+S.uid).set({...(S.rosterMine||{}),staffId:S.rosterMine?.staffId||"",email:em,at:S.rosterMine?.at||Date.now()}).catch(()=>{});
       render()},()=>{});
+    /* Săn sản phẩm cấp đủ cho nhân viên (giám đốc 28/12): bản sao không có doanh thu do web giám đốc / lịch sáng đăng vào ref/ */
+    db.doc("ref/shWin").onSnapshot(s=>{S.shDoc=s.exists?s.data():null;if(S.tab==="sanpham")render()},()=>{});
+    db.doc("ref/feedX").onSnapshot(s=>{S.fxDoc=s.exists?s.data():null;if(S.tab==="sanpham")render()},()=>{});
     db.doc("my/"+S.uid).onSnapshot(s=>{S.my=s.exists?s.data():null;S.loadedMy=true;mapMine()},()=>{S.loadedMy=true;mapMine()});
     db.collection("inbox/"+S.uid+"/items").onSnapshot(s=>{S.inboxMine=s.docs.map(d=>({...d.data(),_doc:d.id}));mapMine()},()=>{});
     return}
@@ -5086,8 +5092,8 @@ async function publish(){if(pubBusy){schedulePublish();return}pubBusy=true;
   db.doc("settings/podClog").onSnapshot(s=>{S.cgDoc=s.exists?s.data():null;if(S.tab==="banhang")render()},()=>{});
   db.doc("settings/podCatalog").onSnapshot(s=>{S.pcDoc=s.exists?s.data():null;if(S.tab==="banhang")render()},()=>{});
   db.doc("settings/winIdeas").onSnapshot(s=>{S.wiDoc=s.exists?s.data():null;if(S.tab==="sanpham")render()},()=>{});
-  db.doc("settings/feedX").onSnapshot(s=>{S.fxDoc=s.exists?s.data():null;if(S.tab==="sanpham")render()},()=>{});
-  db.doc("settings/shWin").onSnapshot(s=>{S.shDoc=s.exists?s.data():null;if(S.tab==="sanpham")render()},()=>{});
+  db.doc("settings/feedX").onSnapshot(s=>{S.fxDoc=s.exists?s.data():null;refMirror("ref/feedX",S.fxDoc);if(S.tab==="sanpham")render()},()=>{});
+  db.doc("settings/shWin").onSnapshot(s=>{S.shDoc=s.exists?s.data():null;refMirror("ref/shWin",S.shDoc&&{...S.shDoc,items:(S.shDoc.items||[]).map(({rev,...x})=>x)});setTimeout(()=>{try{if(typeof anaPublish==="function")anaPublish()}catch(e){}},5000);if(S.tab==="sanpham")render()},()=>{});
   db.doc("settings/podRev").onSnapshot(s=>{S.prDoc=s.exists?s.data():null;if(S.po?.at){S.po.rows=poMerge(S.po.fac)}if(["banhang","kho","canhbao","tongquan"].includes(S.tab))render()},()=>{});
   db.doc("settings/podProfit").onSnapshot(s=>{S.ppDoc=s.exists?s.data():null;if(S.tab==="kho")render()},()=>{});
   db.doc("settings/alertState").onSnapshot(s=>{S.alDoc=s.exists?s.data():null;if(["tongquan","canhbao"].includes(S.tab))render()},()=>{});
