@@ -80,10 +80,50 @@ async function runSync(request, env) {
   return J(log);
 }
 
+/* Lưu ảnh lâu dài (giám đốc 28/12: ảnh EchoTik hết hạn sau ~1 ngày → nhân viên không thấy ảnh).
+   POST /api/cache-img {items:[{id,url}]} (chỉ giám đốc) → máy chủ tải ảnh khi link còn hạn, cất vào Supabase Storage (thư mục công khai "img"), trả {map:{id:linkLâuDài}}. */
+async function ownerOk(request) {
+  const tok = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!tok) return false;
+  const h = { apikey: PUB, authorization: "Bearer " + tok };
+  const u = await fetch(SUPA + "/auth/v1/user", { headers: h }); if (!u.ok) return false;
+  const uid = (await u.json()).id;
+  const m = await (await fetch(`${SUPA}/rest/v1/app_members?select=role&user_id=eq.${uid}`, { headers: h })).json();
+  return m?.[0]?.role === "owner";
+}
+async function cacheImg(request, env) {
+  const cors = { "access-control-allow-origin": ORIGIN, "access-control-allow-headers": "authorization, content-type", "access-control-allow-methods": "POST, OPTIONS", "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
+  if (request.method === "OPTIONS") return new Response(null, { headers: cors });
+  const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: cors });
+  if (request.method !== "POST") return J({ error: "Dùng POST" }, 405);
+  if (!(await ownerOk(request))) return J({ error: "Chỉ tài khoản giám đốc" }, 403);
+  const SK = env.SUPABASE_SERVICE_KEY; if (!SK) return J({ error: "thiếu khoá" }, 500);
+  const A = { apikey: SK, ...(SK.startsWith("eyJ") ? { authorization: "Bearer " + SK } : {}) };
+  /* tạo thư mục ảnh công khai nếu chưa có (chỉ chứa ảnh sản phẩm công khai) */
+  await fetch(`${SUPA}/storage/v1/bucket`, { method: "POST", headers: { ...A, "content-type": "application/json" }, body: JSON.stringify({ id: "img", name: "img", public: true }) }).catch(() => {});
+  const body = await request.json().catch(() => ({}));
+  const items = (body.items || []).slice(0, 40), map = {}, err = {};
+  await Promise.all(items.map(async it => {
+    try {
+      const id = String(it.id || "").replace(/[^\w.-]/g, "").slice(0, 80); if (!id || !/^https:\/\//.test(it.url || "")) return;
+      const r = await fetch(it.url, { headers: { referer: "https://echotik.live/", "user-agent": "Mozilla/5.0" } });
+      if (!r.ok) { err[id] = "tải " + r.status; return }
+      const ct = r.headers.get("content-type") || "image/webp"; if (!/^image\//.test(ct)) { err[id] = "không phải ảnh"; return }
+      const buf = await r.arrayBuffer(); if (buf.byteLength > 3e6) { err[id] = "ảnh quá lớn"; return }
+      const path = `et/${id}.${ct.includes("png") ? "png" : ct.includes("jpeg") ? "jpg" : "webp"}`;
+      const u = await fetch(`${SUPA}/storage/v1/object/img/${path}`, { method: "POST", headers: { ...A, "content-type": ct, "x-upsert": "true", "cache-control": "max-age=2592000" }, body: buf });
+      if (!u.ok) { err[id] = "lưu " + u.status + " " + (await u.text()).slice(0, 80); return }
+      map[it.id] = `${SUPA}/storage/v1/object/public/img/${path}`;
+    } catch (e) { err[it.id] = String(e.message || e).slice(0, 80) }
+  }));
+  return J({ map, err, n: Object.keys(map).length });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/run-sync") return runSync(request, env);
+    if (url.pathname === "/api/cache-img") return cacheImg(request, env);
     return env.ASSETS ? env.ASSETS.fetch(request) : new Response("Not found", { status: 404 })
   },
   async scheduled(event, env, ctx) {
