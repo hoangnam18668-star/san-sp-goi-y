@@ -358,7 +358,7 @@ details>summary{outline:none}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.28a", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.28b", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -5023,7 +5023,7 @@ function rebuild(){const out={},kact={};const staff=S.main.staff||[];
   S.data.kpi=S.data.kpi.map(k=>{const a=kact[k.id];if(!a||(+k.at||0)>a.at)return k;const acts=a.data?.actuals||{};
     return{...k,rows:(k.rows||[]).map(r=>!r.auto&&acts[r.key]!==undefined?{...r,actual:acts[r.key]}:r)}})}
 /* Sao chép tài liệu sang ref/ để nhân viên đọc được (chỉ khi khác bản đã gửi) */
-const _refLast={};function refMirror(path,doc){if(S.staff||S.demo||S.readonly||!S.db||!doc)return;const j=JSON.stringify(doc);if(_refLast[path]===j)return;_refLast[path]=j;
+const _refLast={};function refMirror(path,doc,tries=0){if(S.staff||S.readonly||!S.db||!doc)return;if(S.demo!==false){if(tries<20)setTimeout(()=>refMirror(path,doc,tries+1),3000);return}const j=JSON.stringify(doc);if(_refLast[path]===j)return;_refLast[path]=j;
   S.db.doc(path).get().then(x=>{if(JSON.stringify(x.data()||null)!==j)return S.db.doc(path).set(doc)}).catch(()=>{})}
 /* Giám đốc: gửi cho mỗi nhân viên đúng phần của họ (việc, KPI) và danh mục dùng chung */
 let pubT,pubBusy=false;
