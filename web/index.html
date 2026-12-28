@@ -358,7 +358,7 @@ details>summary{outline:none}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.28b", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.28c", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -4276,9 +4276,11 @@ function winRows(){const out=[],td=today(),from=S.win.per==="all"?"2000-01-01":a
   if(S.win.src!=="drop"){try{(poRowsAll()||[]).forEach(r=>{if(r.bad||!r.date||r.date<from)return;out.push({src:"POD",date:r.date,prod:r.prod||"",shop:r.shop||"",rev:+r.rev||0,cost:+r.cost||0})})}catch(e){}}
   if(S.win.src!=="pod"){(S.ds?.rows||[]).forEach(r=>{if(r.bad||!r.date||r.date<from||/cancel|refund|hủy|huỷ/i.test(r.status||""))return;out.push({src:"Drop",date:r.date,prod:r.prod||"",shop:r.shop||"",rev:+r.rev||0,cost:+r.cost||0})})}
   return out}
-function winGroups(){if(S.staff){if(typeof anaSub==="function")anaSub();let L=(S.rsAna?.win||[]).map(g=>({...g,m:null,rev:null}));return L}
+function winGroups(){let base=null;
+  /* Nhân viên: mẫu của mình (Cotik/Drop) lấy từ bản phân tích ref/analysis; mẫu SimpleHub tính trực tiếp từ ref/shWin (không doanh thu) – giám đốc 28/12 cấp đủ Săn sản phẩm */
+  if(S.staff){if(typeof anaSub==="function")anaSub();base=(S.rsAna?.win||[]).filter(g=>!/SimpleHub/.test(g.src||"")).map(g=>({...g,m:null,rev:null}));if(!S.shDoc?.items)return base}
   const td=today(),a14=addDays(td,-13),b14=addDays(td,-27),mS=td.slice(0,8)+"01",G={};
-  winRows().forEach(r=>{if(/^[A-Z0-9]{5,12}$/.test(String(r.prod).trim()))return;r.prod=winName(r.prod);const k=winKey(r.prod);if(!k)return;const g=G[k]=G[k]||{key:k,name:r.prod,src:new Set(),shops:new Set(),n:0,rev:0,cost:0,full:0,fr:0,n14:0,p14:0,nM:0,last:""};
+  (S.staff?[]:winRows()).forEach(r=>{if(/^[A-Z0-9]{5,12}$/.test(String(r.prod).trim()))return;r.prod=winName(r.prod);const k=winKey(r.prod);if(!k)return;const g=G[k]=G[k]||{key:k,name:r.prod,src:new Set(),shops:new Set(),n:0,rev:0,cost:0,full:0,fr:0,n14:0,p14:0,nM:0,last:""};
     g.n++;if(r.date>=mS)g.nM++;g.src.add(r.src);g.shops.add(r.shop);if(r.rev>0&&r.cost>0){g.full++;g.fr+=r.rev;g.cost+=r.cost}g.rev+=r.rev;if(r.date>=a14)g.n14++;else if(r.date>=b14)g.p14++;if(r.date>g.last)g.last=r.date});
   if(["all","sh"].includes(S.win.src)&&S.shDoc?.items)S.shDoc.items.forEach(x=>{const k="sh:"+(x.design||winKey(x.name));G[k]={key:winKey(x.name),name:x.name,img:x.img||"",src:new Set(["SimpleHub"]),shops:{size:x.shops||1},n:x.n||0,rev:x.rev||0,cost:0,full:0,fr:0,n14:x.n14||0,p14:x.p14||0,last:S.shDoc.to||"",f0:x.first||null,sh:true}});
   const F={};try{(poRowsAll()||[]).forEach(r=>{if(r.bad||!r.date)return;const k=winKey(winName(r.prod));if(k&&(!F[k]||r.date<F[k]))F[k]=r.date})}catch(e){}
@@ -4287,7 +4289,7 @@ function winGroups(){if(S.staff){if(typeof anaSub==="function")anaSub();let L=(S
     tr=g.p14?(g.n14-g.p14)/g.p14:(g.n14>=3?1:0),score=g.n*(m==null?0.5:Math.max(0,m))*(1+Math.max(-0.5,Math.min(2,tr)));
     const q=[...niches.map(x=>WIN_EN[x]),WIN_TEN[type]].filter(Boolean).join(" ")||g.key.split(" ").slice(0,4).join(" ");
     const first=g.sh?(g.f0||null):(F[g.key]||g.last),isNew=g.sh?(g.p14===0&&g.n14>=3):(!!first&&first>=addDays(td,-20)),age=first?Math.max(1,Math.round((toD(td)-toD(first))/864e5)+1):null;
-    return{...g,type,niches,ip,m,tr,score,q,first,isNew,age,src:[...g.src].join("+"),shopN:g.shops.size}}).filter(g=>g.n>=2).sort((a,b)=>b.score-a.score)}
+    return{...g,type,niches,ip,m,tr,score,q,first,isNew,age,src:[...g.src].join("+"),shopN:g.shops.size}}).filter(g=>g.n>=2).sort((a,b)=>b.score-a.score).concat(base||[])}
 /* Cách xếp (giám đốc 26/12: "cập nhật theo kiểu sp nào ra đơn mới tốt"):
    recent = ra đơn nhiều nhất 14 ngày gần nhất (mặc định) · new = chỉ mẫu mới bán ≤21 ngày, xếp theo đơn/ngày · trend = đà tăng · score = tổng hợp cũ */
 const WIN_SORT=[["recent","Ra đơn tốt 14 ngày gần nhất"],["new","🆕 Mẫu mới ra đơn (≤21 ngày)"],["trend","Đang tăng nhanh"],["score","Tổng hợp (đơn × lãi × đà)"]];
