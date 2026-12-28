@@ -102,7 +102,7 @@ async function cacheImg(request, env) {
   /* tạo thư mục ảnh công khai nếu chưa có (chỉ chứa ảnh sản phẩm công khai) */
   await fetch(`${SUPA}/storage/v1/bucket`, { method: "POST", headers: { ...A, "content-type": "application/json" }, body: JSON.stringify({ id: "img", name: "img", public: true }) }).catch(() => {});
   const body = await request.json().catch(() => ({}));
-  const items = (body.items || []).slice(0, 40), map = {}, err = {};
+  const items = (body.items || []).slice(0, 20) // gói miễn phí: tối đa 50 lệnh phụ mỗi lần gọi (mỗi ảnh 2 lệnh), map = {}, err = {};
   await Promise.all(items.map(async it => {
     try {
       const id = String(it.id || "").replace(/[^\w.-]/g, "").slice(0, 80); if (!id || !/^https:\/\//.test(it.url || "")) return;
