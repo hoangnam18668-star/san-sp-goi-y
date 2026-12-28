@@ -108,8 +108,11 @@ async function cacheImg(request, env) {
       const id = String(it.id || "").replace(/[^\w.-]/g, "").slice(0, 80); if (!id || !/^https:\/\//.test(it.url || "")) return;
       const r = await fetch(it.url, { headers: { referer: "https://echotik.live/", "user-agent": "Mozilla/5.0" } });
       if (!r.ok) { err[id] = "tải " + r.status; return }
-      const ct = r.headers.get("content-type") || "image/webp"; if (!/^image\//.test(ct)) { err[id] = "không phải ảnh"; return }
       const buf = await r.arrayBuffer(); if (buf.byteLength > 3e6) { err[id] = "ảnh quá lớn"; return }
+      /* nhận dạng ảnh theo byte đầu (CDN hay trả content-type sai, vd octet-stream cho webp) */
+      const b = new Uint8Array(buf.slice(0, 12)), hx = [...b].map(x => x.toString(16).padStart(2, "0")).join("");
+      const ct = hx.startsWith("ffd8ff") ? "image/jpeg" : hx.startsWith("89504e47") ? "image/png" : (hx.startsWith("52494646") && hx.slice(16, 24) === "57454250") ? "image/webp" : hx.startsWith("47494638") ? "image/gif" : "";
+      if (!ct) { err[id] = "không phải ảnh (" + (r.headers.get("content-type") || "?") + ")"; return }
       const path = `et/${id}.${ct.includes("png") ? "png" : ct.includes("jpeg") ? "jpg" : "webp"}`;
       const u = await fetch(`${SUPA}/storage/v1/object/img/${path}`, { method: "POST", headers: { ...A, "content-type": ct, "x-upsert": "true", "cache-control": "max-age=2592000" }, body: buf });
       if (!u.ok) { err[id] = "lưu " + u.status + " " + (await u.text()).slice(0, 80); return }
