@@ -122,11 +122,38 @@ async function cacheImg(request, env) {
   return J({ map, err, n: Object.keys(map).length });
 }
 
+/* Thử API EchoTik chính thức (giám đốc 29/12, gói dùng thử 50 lượt). Chỉ giám đốc. Tối đa 3 lượt gọi/lần.
+   Khoá: ECHOTIK_API_USER, ECHOTIK_API_PASS (Basic Auth) – không trả khoá ra ngoài. */
+async function echotikTest(request, env) {
+  const cors = { "access-control-allow-origin": ORIGIN, "access-control-allow-headers": "authorization, content-type", "access-control-allow-methods": "POST, OPTIONS", "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
+  if (request.method === "OPTIONS") return new Response(null, { headers: cors });
+  const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: cors });
+  if (!(await ownerOk(request))) return J({ error: "Chỉ tài khoản giám đốc" }, 403);
+  if (!env.ECHOTIK_API_USER || !env.ECHOTIK_API_PASS) return J({ error: "thiếu khoá ECHOTIK_API_USER / ECHOTIK_API_PASS" }, 500);
+  const body = await request.json().catch(() => ({}));
+  const paths = (body.paths || ["product/list?region=US&page_num=1&page_size=10"]).slice(0, 3);
+  const H = { authorization: "Basic " + btoa(env.ECHOTIK_API_USER + ":" + env.ECHOTIK_API_PASS), accept: "application/json" };
+  const out = [];
+  for (const p of paths) {
+    try {
+      const r = await fetch("https://open.echotik.live/api/v2/" + String(p).replace(/^\/+/, ""), { headers: H });
+      const t = await r.text(); let j = null; try { j = JSON.parse(t) } catch (e) {}
+      const d = j?.data; const L = Array.isArray(d) ? d : (d?.list || d?.items || d?.data || []);
+      const x = Array.isArray(L) ? L[0] : d;
+      out.push({ path: p, status: r.status, code: j?.code, msg: String(j?.message || j?.msg || "").slice(0, 120), n: Array.isArray(L) ? L.length : null,
+        keys: x && typeof x === "object" ? Object.keys(x).slice(0, 80) : null,
+        sample: x && typeof x === "object" ? Object.fromEntries(Object.entries(x).filter(([k]) => /name|title|price|sale|cnt|cover|img|image|id$/i.test(k)).slice(0, 25).map(([k, v]) => [k, typeof v === "string" ? v.slice(0, 160) : v])) : (j ? null : t.slice(0, 200)) });
+    } catch (e) { out.push({ path: p, error: String(e.message || e).slice(0, 160) }) }
+  }
+  return J({ out });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/run-sync") return runSync(request, env);
     if (url.pathname === "/api/cache-img") return cacheImg(request, env);
+    if (url.pathname === "/api/echotik-test") return echotikTest(request, env);
     return env.ASSETS ? env.ASSETS.fetch(request) : new Response("Not found", { status: 404 })
   },
   async scheduled(event, env, ctx) {
