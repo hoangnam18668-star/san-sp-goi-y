@@ -358,7 +358,7 @@ details>summary{outline:none}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.30a", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.30b", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -2130,7 +2130,7 @@ S.cuSub=0;function rsFresh(){try{etLoad();dsrcLoad();if(typeof dpLoad==="functio
   if(!S.cuSub&&S.db&&!S.staff){S.cuSub=1;S.db.doc("settings/catchupReq").onSnapshot(s=>{S.cuReq=s.exists?s.data():null;if(S.tab==="sanpham")render()},()=>{})}
   const td=today(),fx=Object.keys(S.fxDoc?.days||{}).sort().pop()||(S.rsPub?.etsyDate)||"",
     dp=(S.dp?.data?.items||[]).reduce((m,x)=>x&&x.day>m?x.day:m,"");
-  const P=[["Mẫu bán tốt (SimpleHub)",S.shDoc?.to,2],["Tin hot",S.rsCfgDoc?.feedDate,1],["EchoTik số bán",S.et?.data?.date,2],["Hàng SHEIN",dp,1],["Mẫu Etsy",fx,2]];/* 30/12: nguồn nhập AliExpress tạm dừng (tìm kho Mỹ ra hàng không liên quan) – không tính vào thanh tình trạng */
+  const P=[["Mẫu bán tốt (SimpleHub)",S.shDoc?.to,2],["Tin hot",S.rsCfgDoc?.feedDate,1],["EchoTik số bán",S.et?.data?.date,1],["Hàng SHEIN",dp,1],["Mẫu Etsy",fx,2]];/* 30/12: nguồn nhập AliExpress tạm dừng (tìm kho Mỹ ra hàng không liên quan) – không tính vào thanh tình trạng */
   const st=P.filter(([l,d])=>d||!S.staff).map(([l,d,lim])=>({l,d,old:!d||dayDiff(d,td)>lim}));const bad=st.filter(x=>x.old);
   const chip=x=>`<span class="pill ${x.old?"p-bad":"p-good"}" title="${x.old?"Cũ – cần cập nhật":"Mới"}">${x.old?"⚠️":"✅"} ${esc(x.l)}: ${x.d?esc(fmtD(x.d)):"chưa có"}</span>`;
   const rq=S.cuReq&&S.cuReq.at&&!S.cuReq.done?`<span class="small muted">Đã yêu cầu lúc ${new Date(S.cuReq.at).toLocaleString("vi-VN")} – chờ lần chạy bù tới (máy công ty cần bật).</span>`:"";
@@ -4870,7 +4870,7 @@ function jobList(){const rs=S.rsCfgDoc||{};
   return[["Tin hot (đám mây, không cần máy)","07:17 mỗi ngày",JOB_D(rs.feedDate),1.5,0,"sanpham"],
     ["Số bán SimpleHub (đơn hôm qua)","07:40 T2–T7 (máy tắt thì chạy khi bật máy)",JOB_T(S.shDoc?.at),2.5,1,"sanpham"],
     ["Hàng Drop SHEIN","07:40 T2–T7 (khi bật máy)",JOB_D(S.dp?.data?.date),2.5,1,"sanpham"],
-    ["EchoTik số bán 7 ngày","07:40 T2/T4/T6 (khi bật máy)",JOB_D(etD),3.5,1,"sanpham"],
+    ["EchoTik số bán 7 ngày","07:40 T2–T7 (khi bật máy)",JOB_D(etD),2.5,1,"sanpham"],
     ["Mẫu Etsy giống mẫu mình bán","07:40 T2/T4/T6 (khi bật máy)",JOB_D(fxD),3.5,1,"sanpham"],
     ["Đơn POD Cotik (máy chủ, không cần máy)","07:40 & 19:40 mỗi ngày",JOB_T(S.prDoc?.at),1,0,"banhang"],
     ["Đơn Drop Cotik (máy chủ, không cần máy)","07:40 mỗi ngày",JOB_T(S.drDoc?.at),1.5,0,"dondrop"]]
