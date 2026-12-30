@@ -358,7 +358,7 @@ details>summary{outline:none}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.30h", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.30i", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -4586,7 +4586,8 @@ const etFix=x=>x&&x.id?{...x,tlink:"https://shop.tiktok.com/us/pdp/"+x.id,link:"
 /* 30/12 (giám đốc: "phần drop không thấy gì thay đổi"): mẫu cũ (quét ngày trước) lẫn với mẫu mới làm số bán cũ chen lên đầu.
    Mỗi loại: có ≥5 mẫu quét mới nhất thì CHỈ hiện mẫu mới; ít hơn thì thêm mẫu cũ, gắn old=ngày quét để hiện nhãn "số cũ". */
 /* 30/12 (giám đốc: "mới chỉ có 7 ngày, không có mẫu new mới ra đơn"): mẫu MỚI RA ĐƠN = nhãn New của EchoTik, hoặc ≥80% tổng số bán nằm trong 7 ngày qua (tức là mới bắt đầu bán trong tuần), bán 7 ngày ≥10. */
-const etNew=x=>!!(x&&(x.nw||(x.total>0&&x.s7>=10&&x.s7/x.total>=0.8)));
+const ET_PRI=/^(Cốc \/ tumbler|Dép|Thời trang nữ|Nhà cửa|Nhà bếp|Đồ ngủ)$/;/* hàng ưu tiên (giám đốc 30/12): mẫu mới chỉ cần ≥3 đơn/7 ngày */
+const etNew=x=>!!(x&&(x.nw||(x.total>0&&x.s7>=(ET_PRI.test(x.kind||"")?3:10)&&x.s7/x.total>=0.8)));
 function etFresh(L,date){if(!date)return L;const by={};L.forEach(x=>(by[x.kind]=by[x.kind]||[]).push(x));const out=[];
   for(const k in by){const f=by[k].filter(x=>(x.day||"")>=date);out.push(...(f.length>=5?f:by[k].map(x=>(x.day||"")>=date?x:{...x,old:x.day||"cũ"})))}return out}
 function etLoad(){if(S.et.sub||!S.db)return;S.et.sub=1;S.db.doc("ref/echotik").onSnapshot(s=>{const d=s.exists?s.data():null;S.et.data=d?{...d,pod:etFresh((d.pod||[]).map(etFix),d.date),pod2:etFresh((d.pod2||[]).map(etFix),d.date),drop:etFresh((d.drop||[]).map(etFix),d.date)}:null;if(S.tab==="sanpham")render()},()=>{})}
@@ -4607,7 +4608,7 @@ Object.assign(ACT,{etK:v=>{S.et.k=v;S.lim={};render()}});
 /* Drop ① dạng bảng gọn giống POD (giám đốc 26/12: "làm phần 1 và phần 2 như pod") */
 /* Drop ① gọn theo ngách (giám đốc 26/12: "vừa thôi, chia theo ngách, chất lượng: đang hot có lượt bán tốt + có thể sẽ hot đang đà tăng"):
    mỗi ngách: 🔥 Đang hot = bán 7 ngày cao nhất (≥500) · 📈 Sắp hot = bán 7 ngày ≥100 và chiếm ≥25% tổng đã bán (mới lên/đang tăng tốc). */
-const ET_UP=10,etRatio=x=>x.total?x.s7/x.total:1,ET_ORDER=["Thời trang nữ","Phụ kiện","Dép/giày","Đồ ngủ","Quà tặng","Nhà cửa","Nhà bếp"],etCap=k=>k==="Thời trang nữ"?50:30;
+const ET_UP=10,etRatio=x=>x.total?x.s7/x.total:1,ET_ORDER=["Thời trang nữ","Phụ kiện","Dép/giày","Đồ ngủ","Quà tặng","Nhà cửa","Nhà bếp"],etCap=k=>k==="Thời trang nữ"?80:(k==="Nhà cửa"||k==="Nhà bếp")?50:30;
 /* 26/12: "mỗi ngách tầm 30 sp, ưu tiên thời trang" → thời trang lên đầu, 50 mẫu, mở sẵn; ngách khác 30 mẫu, bấm để mở. */
 function etDropView(){etLoad();const D=S.et.data,all=D?.drop||[],kinds=[...new Set(all.map(x=>x.kind))].sort((a,b)=>(ET_ORDER.indexOf(a)+99)%99-(ET_ORDER.indexOf(b)+99)%99);
   const enc=encodeURIComponent,kw=x=>x.name.replace(/[^a-z0-9 ]/gi," ").split(/\s+/).filter(w=>w.length>2).slice(0,4).join(" ");
@@ -4682,8 +4683,8 @@ function etPodView(v2){etLoad();const D=S.et.data,F=v2?"pod2":"pod",ORD=v2?ETP2_
       <b><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name.slice(0,70))}</a></b><div class="small muted">${tag==="new"?`🆕 ${x.nw?"mới lên sàn · ":""}${Math.round(etRatio(x)*100)}% số bán nằm trong 7 ngày qua`:tag==="up"?`📈 ${Math.round(etRatio(x)*100)}% số bán nằm trong 7 ngày qua`:`🔥 đã bán ${int(x.total)}`}${r.ip?' · <span style="color:var(--bad)">dính thương hiệu – chỉ học kiểu</span>':""}</div></td>
      <td class="num">${typeof x.price==="number"?"$"+x.price:esc(x.price)}</td><td class="num"><b>${int(x.s7)}</b></td><td class="num">${int(x.total)}</td>
      <td><button class="btn sm ${S.hu.open===id?"pri":"ghost"}" data-act="huVar" data-id="${esc(id)}">🎨 Biến thể</button></td></tr>${S.hu.open===id?huVarBox(r):""}`};
-  const sec=k=>{const L0=all.filter(x=>x.kind===k),nw=L0.filter(etNew).sort((a,b)=>b.s7-a.s7).slice(0,k==="Cốc / tumbler"||k==="Dép"?40:15),ns=new Set(nw.map(x=>x.id)),L=L0.filter(x=>!ns.has(x.id)),up=L.filter(x=>x.s7>=20&&etRatio(x)>=0.25).sort((a,b)=>etRatio(b)*Math.sqrt(b.s7)-etRatio(a)*Math.sqrt(a.s7)).slice(0,10),us=new Set(up.map(x=>x.id)),
-      cap=k==="Cốc / tumbler"?80:30,hot=L.filter(x=>!us.has(x.id)).sort((a,b)=>b.s7-a.s7).slice(0,cap-up.length);if(!hot.length&&!up.length&&!nw.length)return"";const first=k===kinds[0];
+  const sec=k=>{const L0=all.filter(x=>x.kind===k),nw=L0.filter(etNew).sort((a,b)=>b.s7-a.s7).slice(0,k==="Cốc / tumbler"||k==="Dép"?60:15),ns=new Set(nw.map(x=>x.id)),L=L0.filter(x=>!ns.has(x.id)),up=L.filter(x=>x.s7>=20&&etRatio(x)>=0.25).sort((a,b)=>etRatio(b)*Math.sqrt(b.s7)-etRatio(a)*Math.sqrt(a.s7)).slice(0,10),us=new Set(up.map(x=>x.id)),
+      cap=k==="Cốc / tumbler"?150:k==="Dép"?80:30,hot=L.filter(x=>!us.has(x.id)).sort((a,b)=>b.s7-a.s7).slice(0,cap-up.length);if(!hot.length&&!up.length&&!nw.length)return"";const first=k===kinds[0];
     return`<details class="panel" style="margin-bottom:12px" ${first||S.et[PK]?"open":""}><summary style="cursor:pointer"><b style="font-size:16px">${k==="Dép"?"Dép clog in toàn thân (all-over print)":k==="Cốc / tumbler"?"Cốc / tumbler 30–40oz in hình":esc(k)}</b> <span class="small muted">· ${nw.length?`<b style="color:var(--accent)">🆕 ${nw.length} mẫu mới ra đơn</b> · `:""}${hot.length} đang bán chạy · ${up.length} có thể sẽ hot</span></summary>
      ${k==="Dép"?`<div class="small" style="margin:6px 0">Kiểu dép clog in kín cả đôi theo chủ đề (kinh dị, săn bắn/camo, câu cá, thú cưng, nghề nghiệp, game…). Nhiều mẫu bán chạy đang dùng <b>nhân vật/thương hiệu</b> (gắn nhãn đỏ) – chỉ học <b>bố cục + chủ đề</b>, tự vẽ nhân vật/hoạ tiết riêng, không in tên, logo, khuôn mặt nhân vật.</div>`:""}
      <div class="scroll"><table class="tbl"><thead><tr><th>Sản phẩm</th><th class="num">Giá bán</th><th class="num">Bán 7 ngày</th><th class="num">Đã bán</th><th></th></tr></thead><tbody>
