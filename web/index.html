@@ -358,7 +358,7 @@ details>summary{outline:none}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.30c", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.30d", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -2140,7 +2140,7 @@ const rsViewTabs=()=>{const v=S.rsView,b=(id,l,on)=>`<button class="btn sm ${on?
   const dr=["drop","dtt","dsim","dsrc"].includes(v),pod=!dr;
   return`${rsFresh()}<div style="margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="seg">${b("hunt","🎨 POD",pod)}${b("dtt","🚚 Drop",dr)}</div></div><div style="margin-bottom:10px">
   ${pod?`<div class="seg" style="margin-top:6px">${b("hunt","① Mẫu đang bán tốt",v==="hunt")}${b("news","② Tin hot",v==="news")}${b("tt","③ SP bán chạy trên sàn",v==="tt")}${b("tt2","④ Hàng in khác",v==="tt2")}</div>`
-   :`<div class="seg" style="margin-top:6px">${b("dtt","① SP bán chạy trên sàn",v==="dtt")}${b("dsrc","② Nguồn nhập nhiều sàn",v==="dsrc"||v==="drop")}${b("dsim","③ Tương tự mẫu đã bán",v==="dsim")}</div>`}</div>${rsNewBox(pod)}`};
+   :`<div class="seg" style="margin-top:6px">${b("dtt","① SP bán chạy trên sàn",v==="dtt")}${b("drop","② Hàng nhập SHEIN",v==="dsrc"||v==="drop")}${b("dsim","③ Tương tự mẫu đã bán",v==="dsim")}</div>`}</div>${rsNewBox(pod)}`};
 /* 30/12 (giám đốc): "những sp nào mới có đơn mới ở simple và echo thì cập nhật luôn từng ngày".
    SimpleHub: ref/shNew {days:{YYYY-MM-DD:[{k,name,img,n,shops}]}} – mẫu LẦN ĐẦU ra đơn trong toàn bộ lịch sử (từ 08/2023), Claude ghi mỗi ngày khi đọc đơn hôm qua. Không có doanh thu (nhân viên đọc được).
    EchoTik: ref/echotik mục có nw:1 = sản phẩm MỚI lên sàn (nhãn New của EchoTik) đã có bán trong 7 ngày, lấy ở lần quét mới nhất. */
@@ -4263,7 +4263,7 @@ function dropView(){dpLoad(false);const D=S.dp.data,p=dpParams(),F=S.dp,q=F.q.tr
   const all=(D?.items||[]).filter(x=>x&&x.name),subs=[...new Set(all.filter(x=>x.category===F.cat&&x.sub).map(x=>x.sub))],last=all.reduce((m,x)=>x.day>m?x.day:m,""),nNew=all.filter(x=>x.day===last).length,list=all.filter(x=>(!F.fresh||x.day===last)&&(!F.cat||x.category===F.cat)&&(!F.sub||x.sub===F.sub)&&(!q||[x.name,x.nameEn].some(v=>String(v||"").toLowerCase().includes(q))));
   const secs=DP_CATS.map(c=>{const it=list.filter(x=>x.category===c).sort((a,b)=>(b.day||"").localeCompare(a.day||"")||dpSoldN(b.sold)-dpSoldN(a.sold)||(+b.rating||0)-(+a.rating||0));if(!it.length)return"";const sh=it.slice(0,lim("dp"+c));
     return`<div class="rd-sec"><h3>${esc(c)}</h3><span class="small muted">${it.length} mẫu · mẫu mới trước, rồi theo số đã bán</span></div><div class="rd-grid">${sh.map(x=>dpCard(x,p)).join("")}</div>${moreBtn("dp"+c,sh.length,it.length)}`}).join("");
-  return`${rsViewTabs()}${S.dp.last&&dayDiff(S.dp.last,today())>2?`<div class="panel" style="border-left:4px solid var(--warn,#d97706)">⏳ Danh sách SHEIN đã quá 48 giờ (${esc(fmtD(S.dp.last))}) – coi là cũ, Claude sẽ tìm mẫu mới khi máy công ty bật. Xem nguồn mới ở <button class="btn sm" data-act="rsView" data-id="dsrc">② Nguồn nhập nhiều sàn</button></div>`:""}<div class="sec-h"><div><h2>Danh sách SHEIN (cũ)</h2><p>Sản phẩm <b>bán chạy</b>, <b>đánh giá ≥4.5★</b> trên sàn nhập hàng, dành cho shop Drop. Web tự tính giá bán TikTok tối thiểu để đạt lãi mục tiêu. ${D?.date?`Cập nhật: <b>${fmtD(D.date)}</b> · ${all.length} mẫu.`:""}</p></div>
+  return`${rsViewTabs()}${S.dp.last&&dayDiff(S.dp.last,today())>1?`<div class="panel" style="border-left:4px solid var(--warn,#d97706)">⏳ Chưa cập nhật từ ${esc(fmtD(S.dp.last))} – lịch hằng ngày sẽ lấy mẫu mới khi máy công ty bật.</div>`:""}<div class="sec-h"><div><h2>② Hàng nhập SHEIN – cập nhật mỗi ngày</h2><p>Sản phẩm <b>bán chạy</b>, <b>đánh giá ≥4.5★</b> trên sàn nhập hàng, dành cho shop Drop. Web tự tính giá bán TikTok tối thiểu để đạt lãi mục tiêu. Nguồn AliExpress kho Mỹ (đang tạm dừng): <button class="btn sm ghost" data-act="rsView" data-id="dsrc">xem danh sách cũ</button> ${D?.date?`Cập nhật: <b>${fmtD(D.date)}</b> · ${all.length} mẫu.`:""}</p></div>
     <div class="actions"><button class="btn sm ghost" data-act="dpReload">Tải lại</button></div></div>
     ${F.err?`<div class="card" style="color:#b91c1c">${esc(F.err)}</div>`:""}${D?.about?`<p class="hint">${esc(D.about)}</p>`:""}
     <div class="card" style="margin-bottom:12px"><div class="actions" style="flex-wrap:wrap;gap:8px;align-items:center">
@@ -4570,7 +4570,11 @@ S.et={data:null,at:0,busy:false,k:"",sub:0};
 /* Lưu ở ref/echotik (máy chủ công ty; seller đọc được; KHÔNG đưa lên GitHub công khai vì là dữ liệu trả phí của EchoTik). */
 /* Link TikTok Shop Mỹ mở từ Việt Nam bị chuyển về trang chủ TikTok Shop VN (giám đốc 26/12: "link không đúng sp") → link chính mở trang sản phẩm trên EchoTik (đã đăng nhập, xem đúng sp, số bán, video, shop); link TikTok giữ ở tlink (cần VPN Mỹ). */
 const etFix=x=>x&&x.id?{...x,tlink:"https://shop.tiktok.com/us/pdp/"+x.id,link:"https://echotik.live/products/"+x.id}:x;
-function etLoad(){if(S.et.sub||!S.db)return;S.et.sub=1;S.db.doc("ref/echotik").onSnapshot(s=>{const d=s.exists?s.data():null;S.et.data=d?{...d,pod:(d.pod||[]).map(etFix),pod2:(d.pod2||[]).map(etFix),drop:(d.drop||[]).map(etFix)}:null;if(S.tab==="sanpham")render()},()=>{})}
+/* 30/12 (giám đốc: "phần drop không thấy gì thay đổi"): mẫu cũ (quét ngày trước) lẫn với mẫu mới làm số bán cũ chen lên đầu.
+   Mỗi loại: có ≥5 mẫu quét mới nhất thì CHỈ hiện mẫu mới; ít hơn thì thêm mẫu cũ, gắn old=ngày quét để hiện nhãn "số cũ". */
+function etFresh(L,date){if(!date)return L;const by={};L.forEach(x=>(by[x.kind]=by[x.kind]||[]).push(x));const out=[];
+  for(const k in by){const f=by[k].filter(x=>(x.day||"")>=date);out.push(...(f.length>=5?f:by[k].map(x=>(x.day||"")>=date?x:{...x,old:x.day||"cũ"})))}return out}
+function etLoad(){if(S.et.sub||!S.db)return;S.et.sub=1;S.db.doc("ref/echotik").onSnapshot(s=>{const d=s.exists?s.data():null;S.et.data=d?{...d,pod:etFresh((d.pod||[]).map(etFix),d.date),pod2:etFresh((d.pod2||[]).map(etFix),d.date),drop:etFresh((d.drop||[]).map(etFix),d.date)}:null;if(S.tab==="sanpham")render()},()=>{})}
 function etDropPanel(){etLoad();const D=S.et.data;if(!D?.drop?.length)return"";const kinds=[...new Set(D.drop.map(x=>x.kind))],L=D.drop.filter(x=>!S.et.k||x.kind===S.et.k);
   const enc=encodeURIComponent,q=x=>x.name.replace(/[^a-z0-9 ]/gi," ").split(/\s+/).filter(w=>w.length>2).slice(0,4).join(" ");
   return`<div class="panel" style="margin-bottom:14px"><b>🔥 ① Drop đang bán chạy trên sàn TikTok Shop US</b> <span class="small muted">· EchoTik ${esc(fmtD(D.date||""))} · xếp theo bán 7 ngày · mỗi mẫu có giá nhập tối đa để đạt lãi mục tiêu + nút tìm nguồn ở SHEIN, Temu, AliExpress, Amazon, Walmart, 1688</span>
@@ -4593,7 +4597,7 @@ const ET_UP=10,etRatio=x=>x.total?x.s7/x.total:1,ET_ORDER=["Thời trang nữ","
 function etDropView(){etLoad();const D=S.et.data,all=D?.drop||[],kinds=[...new Set(all.map(x=>x.kind))].sort((a,b)=>(ET_ORDER.indexOf(a)+99)%99-(ET_ORDER.indexOf(b)+99)%99);
   const enc=encodeURIComponent,kw=x=>x.name.replace(/[^a-z0-9 ]/gi," ").split(/\s+/).filter(w=>w.length>2).slice(0,4).join(" ");
   const row=(x,tag)=>{const id=x.id+tag;return`<tr><td style="min-width:240px">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="width:48px;height:48px;object-fit:cover;border-radius:8px;float:left;margin-right:8px">`:""}
-      <b><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name.slice(0,70))}</a></b><div class="small muted">${tag==="up"?`📈 ${Math.round(etRatio(x)*100)}% số bán nằm trong 7 ngày qua`:`🔥 đã bán ${int(x.total)}`}</div></td>
+      <b><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name.slice(0,70))}</a></b>${x.old?` <span class="pill p-warn">số cũ ${esc(fmtD(x.old))}</span>`:x.s7p!=null?` <span class="pill ${x.s7>=x.s7p?"p-good":"p-mute"}">${x.s7>=x.s7p?"▲":"▼"} ${int(x.s7p)}→${int(x.s7)}</span>`:""}<div class="small muted">${tag==="up"?`📈 ${Math.round(etRatio(x)*100)}% số bán nằm trong 7 ngày qua`:`🔥 đã bán ${int(x.total)}`}</div></td>
     <td class="num">${esc(x.price)}</td><td class="num"><b>${int(x.s7)}</b></td><td class="num">${etMax(x)?`<b>$${etMax(x).toFixed(2)}</b>`:"—"}</td>
     <td><button class="btn sm ${S.et.open===id?"pri":"ghost"}" data-act="etOpen" data-id="${esc(id)}">🔎 Nguồn</button></td></tr>
    ${S.et.open===id?`<tr><td colspan="5" style="background:var(--bg2,#f7f7fb)"><span class="small muted">Tìm mẫu giống, giá nhập ≤ $${etMax(x).toFixed(2)}:</span> ${ET_SRC.map(([l,u])=>`<a class="btn sm ghost" target="_blank" rel="noopener" href="${u(enc(kw(x)))}">${l}</a>`).join(" ")}</td></tr>`:""}`};
@@ -4649,7 +4653,7 @@ function dsrcView(){etLoad();dsrcLoad();const D=S.dsrc.data,ET={};(S.et.data?.dr
     <div><b>${g.e?`<a href="${esc(g.e.link)}" target="_blank" rel="noopener">${esc(g.e.name)}</a>`:esc(g.k)}</b><div class="small muted">TikTok: ${g.e?`${esc(g.e.price)} · bán 7 ngày <b>${int(g.e.s7)}</b> · `:""}nhập tối đa <b>${mx?"$"+mx.toFixed(2):"—"}</b> · từ khoá “${esc(g.k)}”</div></div></div>
     <div class="rd-grid">${g.items.map(x=>card(x,mx)).join("")}</div>
     <div class="actions" style="margin-top:6px;flex-wrap:wrap;gap:4px"><span class="small muted">Xem thêm ở:</span>${ET_SRC.map(([l,u])=>`<a class="btn sm ghost" target="_blank" rel="noopener" href="${u(encodeURIComponent(g.k))}">${l}</a>`).join("")}</div></div>`}).join("")}
-  <p class="hint">Danh sách SHEIN cũ: <button class="btn sm ghost" data-act="rsView" data-id="drop">mở</button></p>`}
+  <p class="hint">Hàng nhập SHEIN (cập nhật mỗi ngày): <button class="btn sm ghost" data-act="rsView" data-id="drop">mở</button></p>`}
 
 /* POD ③ theo ngách (giám đốc 26/12: "phần pod echotik lọc không tốt, làm thành ngách và nhiều lên"):
    ref/echotik.pod – mỗi ngách ~30 mẫu hàng in/cá nhân hoá: 📈 có thể sẽ hot (≥25% số bán trong 7 ngày, bán 7 ngày ≥20) + 🔥 đang bán chạy. Bấm 🎨 lấy câu lệnh làm biến thể. */
