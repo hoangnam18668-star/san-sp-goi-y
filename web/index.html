@@ -358,7 +358,7 @@ details>summary{outline:none}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.29b", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.30a", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -2130,7 +2130,7 @@ S.cuSub=0;function rsFresh(){try{etLoad();dsrcLoad();if(typeof dpLoad==="functio
   if(!S.cuSub&&S.db&&!S.staff){S.cuSub=1;S.db.doc("settings/catchupReq").onSnapshot(s=>{S.cuReq=s.exists?s.data():null;if(S.tab==="sanpham")render()},()=>{})}
   const td=today(),fx=Object.keys(S.fxDoc?.days||{}).sort().pop()||(S.rsPub?.etsyDate)||"",
     dp=(S.dp?.data?.items||[]).reduce((m,x)=>x&&x.day>m?x.day:m,"");
-  const P=[["Mẫu bán tốt (SimpleHub)",S.shDoc?.to,2],["Tin hot",S.rsCfgDoc?.feedDate,3],["EchoTik số bán",S.et?.data?.date,1],["Nguồn nhập Drop",S.dsrc?.data?.date,1],["Hàng SHEIN",dp,1],["Mẫu Etsy",fx,3]];
+  const P=[["Mẫu bán tốt (SimpleHub)",S.shDoc?.to,2],["Tin hot",S.rsCfgDoc?.feedDate,1],["EchoTik số bán",S.et?.data?.date,2],["Hàng SHEIN",dp,1],["Mẫu Etsy",fx,2]];/* 30/12: nguồn nhập AliExpress tạm dừng (tìm kho Mỹ ra hàng không liên quan) – không tính vào thanh tình trạng */
   const st=P.filter(([l,d])=>d||!S.staff).map(([l,d,lim])=>({l,d,old:!d||dayDiff(d,td)>lim}));const bad=st.filter(x=>x.old);
   const chip=x=>`<span class="pill ${x.old?"p-bad":"p-good"}" title="${x.old?"Cũ – cần cập nhật":"Mới"}">${x.old?"⚠️":"✅"} ${esc(x.l)}: ${x.d?esc(fmtD(x.d)):"chưa có"}</span>`;
   const rq=S.cuReq&&S.cuReq.at&&!S.cuReq.done?`<span class="small muted">Đã yêu cầu lúc ${new Date(S.cuReq.at).toLocaleString("vi-VN")} – chờ lần chạy bù tới (máy công ty cần bật).</span>`:"";
@@ -4628,7 +4628,7 @@ function dsrcView(){etLoad();dsrcLoad();const D=S.dsrc.data,ET={};(S.et.data?.dr
     <div class="rd-b"><div class="rd-t"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.n.slice(0,70))} ↗</a></div><div class="rd-m"><span class="pill p-mute">${esc(x.site)}</span><span class="pill ${ok?"p-good":"p-warn"}">nhập ~$${x.usd.toFixed(2)}${ok?" ✅":""}</span><span class="pill p-good">đã bán ${int(x.sold)}</span>${x.r?`<span class="pill p-mute">${x.r}★</span>`:""}${nw?`<span class="pill p-acc">🆕 lên sàn ${esc(fmtD(x.lt))}</span>`:""}${x.vel!=null?`<span class="pill p-mute">~${int(x.vel)}/tháng</span>`:""}</div></div></div>`};
   const G=(D?.G||[]).map(g=>({...g,e:ET[g.et]})).sort((a,b)=>(b.e?.s7||0)-(a.e?.s7||0));
   return`${rsViewTabs()}<div class="sec-h"><div><h2>② Nguồn nhập nhiều sàn</h2><p>Mỗi nhóm = 1 mẫu đang bán chạy trên TikTok + nguồn nhập ở các sàn (đã bán, sao, ngày lên sàn, tốc độ bán/tháng). ✅ = giá nhập dưới mức tối đa để lãi ${Math.round(dpParams().target*100)}%. Giá AliExpress đổi từ ₫ theo tỉ giá ~26.000.</p></div></div>
-  ${old?`<div class="panel" style="border-left:4px solid var(--warn,#d97706)">⏳ <b>Chưa cập nhật từ ${esc(fmtD(D.date))}</b> – số liệu dưới đây là số cũ (giá/đã bán có thể đã đổi), kiểm tra lại link trước khi nhập. Claude sẽ cập nhật ở lần chạy tới khi máy công ty bật.</div>`:""}
+  ${old?`<div class="panel" style="border-left:4px solid var(--warn,#d97706)">⏳ <b>Chưa cập nhật từ ${esc(fmtD(D.date))}</b> – số liệu dưới đây là số cũ (giá/đã bán có thể đã đổi), kiểm tra lại link trước khi nhập. Phần này đang <b>tạm dừng</b> (30/12: AliExpress lọc kho Mỹ trả hàng không liên quan) – Claude đang thử nguồn khác.</div>`:""}
   ${!G.length?`<div class="panel"><div class="empty" style="padding:20px">${D?"Chưa có nguồn nào.":"Đang tải…"}</div></div>`:G.map(g=>{const mx=g.e?etMax(g.e):0;return`<div class="panel" style="margin-bottom:12px"><div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">${g.e?.img?`<img src="${esc(g.e.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()" style="width:56px;height:56px;object-fit:cover;border-radius:8px">`:""}
     <div><b>${g.e?`<a href="${esc(g.e.link)}" target="_blank" rel="noopener">${esc(g.e.name)}</a>`:esc(g.k)}</b><div class="small muted">TikTok: ${g.e?`${esc(g.e.price)} · bán 7 ngày <b>${int(g.e.s7)}</b> · `:""}nhập tối đa <b>${mx?"$"+mx.toFixed(2):"—"}</b> · từ khoá “${esc(g.k)}”</div></div></div>
     <div class="rd-grid">${g.items.map(x=>card(x,mx)).join("")}</div>
@@ -4866,9 +4866,12 @@ let opsPubKey="";setInterval(()=>{if(S.staff||!S.db||!S.po?.at||!S.ds?.at||typeo
 /* (1) VIỆC TỰ ĐỘNG CỦA CLAUDE: mỗi việc hẹn giờ + lần chạy cuối (đọc từ ngày cập nhật của dữ liệu nó ghi). Quá hạn → báo đỏ. */
 const JOB_T=v=>{const t=!v?0:typeof v==="number"?(v<1e11?v*1e3:v):(new Date(v).getTime()||0);return t>1.5e12?t:0},JOB_D=s=>s?(new Date(s+"T08:00:00+07:00").getTime()||0):0;
 function jobList(){const rs=S.rsCfgDoc||{};
-  return[["Tin hot (đám mây, không cần máy)","07:17 T2/T4/T6",JOB_D(rs.feedDate),3.5,0,"sanpham"],
-    ["Sản phẩm POD/Drop: EchoTik, SHEIN, TikTok, mẫu tương tự","07:40 T2–T7",JOB_D(S.dp?.data?.date),2.5,1,"sanpham"],
-    ["Số bán SimpleHub (đơn hôm qua)","07:40 T2–T7",JOB_T(S.shDoc?.at),2.5,1,"sanpham"],
+  const etD=S.et?.data?.date,fxD=Object.keys(S.fxDoc?.days||{}).sort().pop();
+  return[["Tin hot (đám mây, không cần máy)","07:17 mỗi ngày",JOB_D(rs.feedDate),1.5,0,"sanpham"],
+    ["Số bán SimpleHub (đơn hôm qua)","07:40 T2–T7 (máy tắt thì chạy khi bật máy)",JOB_T(S.shDoc?.at),2.5,1,"sanpham"],
+    ["Hàng Drop SHEIN","07:40 T2–T7 (khi bật máy)",JOB_D(S.dp?.data?.date),2.5,1,"sanpham"],
+    ["EchoTik số bán 7 ngày","07:40 T2/T4/T6 (khi bật máy)",JOB_D(etD),3.5,1,"sanpham"],
+    ["Mẫu Etsy giống mẫu mình bán","07:40 T2/T4/T6 (khi bật máy)",JOB_D(fxD),3.5,1,"sanpham"],
     ["Đơn POD Cotik (máy chủ, không cần máy)","07:40 & 19:40 mỗi ngày",JOB_T(S.prDoc?.at),1,0,"banhang"],
     ["Đơn Drop Cotik (máy chủ, không cần máy)","07:40 mỗi ngày",JOB_T(S.drDoc?.at),1.5,0,"dondrop"]]
   .map(([n,when,at,max,chrome,tab])=>{const age=at?(Date.now()-at)/864e5:null;return{n,when,at,max,chrome,tab,age,st:!at?"none":age>max?"late":"ok"}})}
