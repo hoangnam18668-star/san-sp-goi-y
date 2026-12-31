@@ -358,7 +358,7 @@ details>summary{outline:none}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.31h", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.31i", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -4711,9 +4711,9 @@ function etPodView(v2){etLoad();const D=S.et.data,F=v2?"pod2":"pod",ORD=v2?ETP2_
      ${k==="Dép"?`<div class="small" style="margin:6px 0">Kiểu dép clog in kín cả đôi theo chủ đề (kinh dị, săn bắn/camo, câu cá, thú cưng, nghề nghiệp, game…). Nhiều mẫu bán chạy đang dùng <b>nhân vật/thương hiệu</b> (gắn nhãn đỏ) – chỉ học <b>bố cục + chủ đề</b>, tự vẽ nhân vật/hoạ tiết riêng, không in tên, logo, khuôn mặt nhân vật.</div>`:""}
      <div class="scroll"><table class="tbl"><thead><tr><th>Sản phẩm</th><th class="num">Giá bán</th><th class="num">Bán 7 ngày</th><th class="num">Đã bán</th><th></th></tr></thead><tbody>
      ${sim.length?`<tr><td colspan="5" class="small"><b>🎯 Giống mẫu mình đang bán</b> – cùng kiểu với mẫu ra đơn trên SimpleHub (tumbler 40oz in 3D theo chủ đề, clog in toàn thân: săn bắn/camo, kinh dị, cao bồi, xe tải, game, soda/bia…)</td></tr>${sim.map(x=>row(x,x.nw||etNew(x)?"new":"hot")).join("")}`:""}
-     ${nw.length?`<tr><td colspan="5" class="small"><b>🆕 Mẫu mới ra đơn</b> – mới lên sàn hoặc gần hết số bán nằm trong 7 ngày qua (mới bắt đầu bán)</td></tr>${nwS.map(x=>row(x,"new")).join("")}`:""}
+     ${nw.length?`<tr><td colspan="5" class="small"><b>🆕 Mẫu mới ra đơn</b> – mới lên sàn hoặc gần hết số bán nằm trong 7 ngày qua (mới bắt đầu bán)</td></tr>${nw.map(x=>row(x,"new")).join("")}`:""}
      ${up.length?`<tr><td colspan="5" class="small"><b>📈 Có thể sẽ hot – đang tăng tốc</b></td></tr>${up.map(x=>row(x,"up")).join("")}`:""}
-     ${hot.length?`<tr><td colspan="5" class="small"><b>🔥 Đang bán chạy</b></td></tr>${hotS.map(x=>row(x,"hot")).join("")}`:""}${hidN||more?`<tr><td colspan="5" style="text-align:center"><button class="btn sm ghost" data-act="etMore" data-id="${esc(k)}">${more?"Thu gọn":`Xem thêm ${hidN} mẫu ${esc(k)}`}</button></td></tr>`:""}</tbody></table></div></details>`};
+     ${hot.length?`<tr><td colspan="5" class="small"><b>🔥 Đang bán chạy</b></td></tr>${hot.map(x=>row(x,"hot")).join("")}`:""}</tbody></table></div></details>`};
   const ks=S.et[PK]?[S.et[PK]]:kinds;
   if(v2)return`${rsViewTabs()}<div class="sec-h"><div><h2>④ Hàng in khác có thể bán (ngoài cốc, thảm, dép)</h2><p>EchoTik${D?.date?` · ${esc(fmtD(D.date))}`:""} · các loại hàng in / cá nhân hoá đang có lượt bán trên TikTok Shop US: chăn, tranh, cờ, ornament, tạp dề, gối, thảm tắm, lịch, móc khoá, phụ kiện ô tô… · mỗi loại ~30 mẫu · bấm ảnh để phóng to, bấm 🎨 để lấy câu lệnh làm mẫu riêng · nhãn đỏ = dính thương hiệu/người nổi tiếng, chỉ học kiểu.</p></div></div>
   <div class="actions" style="margin-bottom:10px"><select class="inp" id="etPk2" style="width:auto"><option value="">Tất cả loại hàng</option>${kinds.map(k=>`<option ${S.et.pk2===k?"selected":""}>${esc(k)}</option>`).join("")}</select></div>
