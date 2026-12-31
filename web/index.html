@@ -358,7 +358,7 @@ details>summary{outline:none}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.31g", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.31h", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -4553,11 +4553,6 @@ function nwView(){if(typeof rdLoad==="function")rdLoad(false);const F=S.rdFeed,i
    <b>9 NHÓM CHỦ ĐỀ:</b><br>
    <u>Nhóm "lướt sóng"</u> – theo tin, lên nhanh hết nhanh, phải làm nhanh:<br>${NW_G.filter(g=>g[3]).map(g=>`&nbsp;&nbsp;${g[0]} <b>${g[1]}</b>: ${g[2]}. <i>Ví dụ: ${g[4]}</i>`).join("<br>")}<br>
    <u>Nhóm "quanh năm"</u> – bán đều cả năm, ít rủi ro, nên làm nhiều mẫu:<br>${NW_G.filter(g=>!g[3]).map(g=>`&nbsp;&nbsp;${g[0]} <b>${g[1]}</b>: ${g[2]}. <i>Ví dụ: ${g[4]}</i>`).join("<br>")}<br><br>
-   <b>⚠️ TUYỆT ĐỐI KHÔNG IN LÊN SẢN PHẨM</b> (dễ bị TikTok khoá sản phẩm/shop):<br>
-   &nbsp;&nbsp;• Tên hoặc logo: đội thể thao (NFL, NBA…), ban nhạc, ca sĩ, phim, game, thương hiệu (Stanley, Disney…).<br>
-   &nbsp;&nbsp;• Nhân vật hoạt hình/phim/game, ảnh người thật, ảnh lấy trong tin (ảnh tin chỉ để xem chủ đề).<br>
-   &nbsp;&nbsp;• Lời bài hát, câu thoại phim; câu chữ copy y nguyên của shop khác → luôn tự viết câu.<br>
-   &nbsp;&nbsp;• Chủ đề chính trị (ứng viên, đảng phái, khẩu hiệu tranh cử). "Super Bowl" là tên đã đăng ký → dùng "Big Game".<br><br>
    <b>📊 TỶ LỆ NÊN LÀM:</b> khoảng 7 mẫu nhóm quanh năm : 3 mẫu theo tin hot. Không chắc tin nào an toàn → hỏi trưởng nhóm trước khi đăng.</div></details>
   ${!F?`<div class="panel"><p class="small muted">Đang tải…</p></div>`:`<div class="rd-days">${days.slice(0,7).map(d=>`<button class="btn sm ${d===R.nday?"pri":"ghost"}" data-act="nwDay" data-id="${d}">${rdDayLabel(d)} <span class="small">(${items.filter(x=>x.day===d).length})</span></button>`).join("")}</div>
   <div class="rd-days" style="margin-top:6px"><button class="btn sm ${!R.ng?"pri":"ghost"}" data-act="nwG" data-id="">Tất cả (${dl.length})</button> ${NW_G.map(g=>{const n=dl.filter(x=>gOf(x)===g[0]).length;return`<button class="btn sm ${R.ng===g[0]?"pri":"ghost"}" data-act="nwG" data-id="${g[0]}">${g[0]} ${esc(g[1])} (${n})</button>`}).join(" ")}</div>
