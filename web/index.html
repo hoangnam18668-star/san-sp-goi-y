@@ -358,7 +358,7 @@ details>summary{outline:none}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.31d", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.31e", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -4613,7 +4613,7 @@ Object.assign(ACT,{etK:v=>{S.et.k=v;S.lim={};render()}});
 /* Drop ① dạng bảng gọn giống POD (giám đốc 26/12: "làm phần 1 và phần 2 như pod") */
 /* Drop ① gọn theo ngách (giám đốc 26/12: "vừa thôi, chia theo ngách, chất lượng: đang hot có lượt bán tốt + có thể sẽ hot đang đà tăng"):
    mỗi ngách: 🔥 Đang hot = bán 7 ngày cao nhất (≥500) · 📈 Sắp hot = bán 7 ngày ≥100 và chiếm ≥25% tổng đã bán (mới lên/đang tăng tốc). */
-const ET_UP=10,etRatio=x=>x.total?x.s7/x.total:1,ET_ORDER=["Nhà cửa","Nhà bếp","Thời trang nữ","Đồ ngủ","Phụ kiện","Dép/giày","Quà tặng"],etCap=k=>(k==="Nhà cửa"||k==="Nhà bếp")?120:k==="Thời trang nữ"?80:30;/* 31/12: seller Drop đẩy đồ gia dụng + nhà bếp → lên đầu, nhiều mẫu hơn */
+const ET_UP=10,etRatio=x=>x.total?x.s7/x.total:1,ET_ORDER=["Thời trang nữ","Nhà cửa","Nhà bếp","Đồ ngủ","Phụ kiện","Dép/giày","Quà tặng"],etCap=k=>(k==="Nhà cửa"||k==="Nhà bếp")?120:k==="Thời trang nữ"?80:30;/* 31/12: seller Drop đẩy đồ gia dụng + nhà bếp → lên đầu, nhiều mẫu hơn */
 /* 26/12: "mỗi ngách tầm 30 sp, ưu tiên thời trang" → thời trang lên đầu, 50 mẫu, mở sẵn; ngách khác 30 mẫu, bấm để mở. */
 function etDropView(){etLoad();const D=S.et.data,all=D?.drop||[],kinds=[...new Set(all.map(x=>x.kind))].sort((a,b)=>(ET_ORDER.indexOf(a)+99)%99-(ET_ORDER.indexOf(b)+99)%99);
   const enc=encodeURIComponent,kw=x=>x.name.replace(/[^a-z0-9 ]/gi," ").split(/\s+/).filter(w=>w.length>2).slice(0,4).join(" ");
@@ -4624,15 +4624,15 @@ function etDropView(){etLoad();const D=S.et.data,all=D?.drop||[],kinds=[...new S
    ${S.et.open===id?`<tr><td colspan="5" style="background:var(--bg2,#f7f7fb)"><span class="small muted">Tìm mẫu giống, giá nhập ≤ $${etMax(x).toFixed(2)}:</span> ${ET_SRC.map(([l,u])=>`<a class="btn sm ghost" target="_blank" rel="noopener" href="${u(enc(kw(x)))}">${l}</a>`).join(" ")}</td></tr>`:""}`};
   const sec=k=>{const LA=all.filter(x=>x.kind===k),offN=LA.filter(x=>!etRel(x)).length,L0=S.et.showOff?LA:LA.filter(etRel),sim=L0.filter(x=>x.sim).sort((a,b)=>b.s7-a.s7).slice(0,60),sims=new Set(sim.map(x=>x.id)),nw=L0.filter(x=>!sims.has(x.id)&&etNew(x)).sort((a,b)=>b.s7-a.s7).slice(0,k==="Nhà cửa"||k==="Nhà bếp"?50:k==="Thời trang nữ"?25:12),ns=new Set(nw.map(x=>x.id)),L=L0.filter(x=>!ns.has(x.id)),cap=etCap(k),up=L.filter(x=>x.s7>=100&&etRatio(x)>=0.25).sort((a,b)=>etRatio(b)*Math.sqrt(b.s7)-etRatio(a)*Math.sqrt(a.s7)).slice(0,ET_UP),us=new Set(up.map(x=>x.id)),
       hot=L.filter(x=>!us.has(x.id)&&x.s7>=100).sort((a,b)=>b.s7-a.s7).slice(0,cap-up.length);
-    if(!hot.length&&!up.length&&!nw.length)return"";const fash=k==="Nhà cửa"||k==="Nhà bếp"||k==="Thời trang nữ";
-    return`<details class="panel" style="margin-bottom:12px" ${fash||S.et.k?"open":""}><summary style="cursor:pointer"><b style="font-size:16px">${fash?"⭐ ":""}${esc(k)}</b> <span class="small muted">· ${nw.length?`<b style="color:var(--accent)">🆕 ${nw.length} mẫu mới ra đơn</b> · `:""}${hot.length} đang bán chạy · ${up.length} có thể sẽ hot${fash?" · ưu tiên":""}</span></summary>
+    if(!hot.length&&!up.length&&!nw.length)return"";const fash=k==="Nhà cửa"||k==="Nhà bếp"||k==="Thời trang nữ";const more=(S.et.more||{})[k],LIM=15,nwS=more?nw:nw.slice(0,LIM),hotS=more?hot:hot.slice(0,LIM),hidN=nw.length-nwS.length+hot.length-hotS.length;
+    return`<details id="etk-${esc(k).replace(/[^a-zA-Z0-9]/g,"")}${[...k].map(c=>c.charCodeAt(0)).join("")}" class="panel" style="margin-bottom:12px" ${fash||S.et.k?"open":""}><summary style="cursor:pointer"><b style="font-size:16px">${fash?"⭐ ":""}${esc(k)}</b> <span class="small muted">· ${nw.length?`<b style="color:var(--accent)">🆕 ${nw.length} mẫu mới ra đơn</b> · `:""}${hot.length} đang bán chạy · ${up.length} có thể sẽ hot${fash?" · ưu tiên":""}</span></summary>
      <div class="scroll"><table class="tbl"><thead><tr><th>Sản phẩm</th><th class="num">Giá bán</th><th class="num">Bán 7 ngày</th><th class="num">Nhập tối đa<br><span class="small muted">lãi ${Math.round(dpParams().target*100)}%</span></th><th></th></tr></thead><tbody>
-     ${nw.length?`<tr><td colspan="5" class="small"><b>🆕 Mẫu mới ra đơn</b> – mới lên sàn hoặc gần hết số bán nằm trong 7 ngày qua</td></tr>${nw.map(x=>row(x,"new")).join("")}`:""}
+     ${nw.length?`<tr><td colspan="5" class="small"><b>🆕 Mẫu mới ra đơn</b> – mới lên sàn hoặc gần hết số bán nằm trong 7 ngày qua</td></tr>${nwS.map(x=>row(x,"new")).join("")}`:""}
      ${up.length?`<tr><td colspan="5" class="small"><b>📈 Có thể sẽ hot – đang tăng tốc</b></td></tr>${up.map(x=>row(x,"up")).join("")}`:""}
-     ${hot.length?`<tr><td colspan="5" class="small"><b>🔥 Đang bán chạy</b></td></tr>${hot.map(x=>row(x,"hot")).join("")}`:""}</tbody></table></div></details>`};
+     ${hot.length?`<tr><td colspan="5" class="small"><b>🔥 Đang bán chạy</b></td></tr>${hotS.map(x=>row(x,"hot")).join("")}`:""}${hidN||more?`<tr><td colspan="5" style="text-align:center"><button class="btn sm ghost" data-act="etMore" data-id="${esc(k)}">${more?"Thu gọn":`Xem thêm ${hidN} mẫu ${esc(k)}`}</button></td></tr>`:""}</tbody></table></div></details>`};
   const ks=S.et.k?[S.et.k]:kinds,body=ks.map(sec).join("");
-  return`${rsViewTabs()}<div class="sec-h"><div><h2>① Drop đang bán chạy trên sàn TikTok Shop US</h2><p>EchoTik${D?.date?` · ${esc(fmtD(D.date))}`:""} · mỗi ngách ~30 mẫu (thời trang 50, ưu tiên): <b>📈 có thể sẽ hot</b> (≥25% số bán dồn vào 7 ngày qua) + <b>🔥 đang bán chạy</b> (bán 7 ngày cao nhất) · bấm 🔎 để tìm nguồn nhập.</p></div></div>
-  <div class="actions" style="margin-bottom:10px"><select class="inp" id="etKind" style="width:auto"><option value="">Tất cả ngách</option>${kinds.map(k=>`<option ${S.et.k===k?"selected":""}>${esc(k)}</option>`).join("")}</select></div>
+  return`${rsViewTabs()}<div class="sec-h"><div><h2>① Drop đang bán chạy trên sàn TikTok Shop US</h2><p>EchoTik${D?.date?` · ${esc(fmtD(D.date))}`:""} · ưu tiên Thời trang nữ + Nhà cửa + Nhà bếp (mỗi ngách hiện 15 mẫu/nhóm, bấm "Xem thêm" để xem hết; bấm tên ngách để chỉ xem ngách đó): <b>📈 có thể sẽ hot</b> (≥25% số bán dồn vào 7 ngày qua) + <b>🔥 đang bán chạy</b> (bán 7 ngày cao nhất) · bấm 🔎 để tìm nguồn nhập.</p></div></div>
+  <div class="actions" style="margin-bottom:10px">${kinds.map(k=>`<button class="btn sm ${S.et.k===k?"pri":"ghost"}" data-act="etKindBtn" data-id="${esc(k)}">${esc(k)}</button>`).join(" ")} <button class="btn sm ${!S.et.k?"pri":"ghost"}" data-act="etKindBtn" data-id="">Tất cả</button> <select class="inp" id="etKind" style="width:auto"><option value="">Tất cả ngách</option>${kinds.map(k=>`<option ${S.et.k===k?"selected":""}>${esc(k)}</option>`).join("")}</select></div>
   ${body||`<div class="panel"><div class="empty" style="padding:20px">${D?"Chưa có mẫu đạt chuẩn.":"Đang tải…"}</div></div>`}`}
 Object.assign(ACT,{etOpen:v=>{S.et.open=S.et.open===v?"":v;render()}});
 document.addEventListener("change",e=>{const t=e.target;if(t.id==="etSort"){S.et.sort=t.value;render()}if(t.id==="etKind"){S.et.k=t.value;S.lim={};render()}if(t.id==="etQ"){S.et.q=t.value.trim();S.lim={};render()}});
@@ -4694,9 +4694,9 @@ function etPodView(v2){etLoad();const D=S.et.data,F=v2?"pod2":"pod",ORD=v2?ETP2_
      ${k==="Dép"?`<div class="small" style="margin:6px 0">Kiểu dép clog in kín cả đôi theo chủ đề (kinh dị, săn bắn/camo, câu cá, thú cưng, nghề nghiệp, game…). Nhiều mẫu bán chạy đang dùng <b>nhân vật/thương hiệu</b> (gắn nhãn đỏ) – chỉ học <b>bố cục + chủ đề</b>, tự vẽ nhân vật/hoạ tiết riêng, không in tên, logo, khuôn mặt nhân vật.</div>`:""}
      <div class="scroll"><table class="tbl"><thead><tr><th>Sản phẩm</th><th class="num">Giá bán</th><th class="num">Bán 7 ngày</th><th class="num">Đã bán</th><th></th></tr></thead><tbody>
      ${sim.length?`<tr><td colspan="5" class="small"><b>🎯 Giống mẫu mình đang bán</b> – cùng kiểu với mẫu ra đơn trên SimpleHub (tumbler 40oz in 3D theo chủ đề, clog in toàn thân: săn bắn/camo, kinh dị, cao bồi, xe tải, game, soda/bia…)</td></tr>${sim.map(x=>row(x,x.nw||etNew(x)?"new":"hot")).join("")}`:""}
-     ${nw.length?`<tr><td colspan="5" class="small"><b>🆕 Mẫu mới ra đơn</b> – mới lên sàn hoặc gần hết số bán nằm trong 7 ngày qua (mới bắt đầu bán)</td></tr>${nw.map(x=>row(x,"new")).join("")}`:""}
+     ${nw.length?`<tr><td colspan="5" class="small"><b>🆕 Mẫu mới ra đơn</b> – mới lên sàn hoặc gần hết số bán nằm trong 7 ngày qua (mới bắt đầu bán)</td></tr>${nwS.map(x=>row(x,"new")).join("")}`:""}
      ${up.length?`<tr><td colspan="5" class="small"><b>📈 Có thể sẽ hot – đang tăng tốc</b></td></tr>${up.map(x=>row(x,"up")).join("")}`:""}
-     ${hot.length?`<tr><td colspan="5" class="small"><b>🔥 Đang bán chạy</b></td></tr>${hot.map(x=>row(x,"hot")).join("")}`:""}</tbody></table></div></details>`};
+     ${hot.length?`<tr><td colspan="5" class="small"><b>🔥 Đang bán chạy</b></td></tr>${hotS.map(x=>row(x,"hot")).join("")}`:""}${hidN||more?`<tr><td colspan="5" style="text-align:center"><button class="btn sm ghost" data-act="etMore" data-id="${esc(k)}">${more?"Thu gọn":`Xem thêm ${hidN} mẫu ${esc(k)}`}</button></td></tr>`:""}</tbody></table></div></details>`};
   const ks=S.et[PK]?[S.et[PK]]:kinds;
   if(v2)return`${rsViewTabs()}<div class="sec-h"><div><h2>④ Hàng in khác có thể bán (ngoài cốc, thảm, dép)</h2><p>EchoTik${D?.date?` · ${esc(fmtD(D.date))}`:""} · các loại hàng in / cá nhân hoá đang có lượt bán trên TikTok Shop US: chăn, tranh, cờ, ornament, tạp dề, gối, thảm tắm, lịch, móc khoá, phụ kiện ô tô… · mỗi loại ~30 mẫu · bấm ảnh để phóng to, bấm 🎨 để lấy câu lệnh làm mẫu riêng · nhãn đỏ = dính thương hiệu/người nổi tiếng, chỉ học kiểu.</p></div></div>
   <div class="actions" style="margin-bottom:10px"><select class="inp" id="etPk2" style="width:auto"><option value="">Tất cả loại hàng</option>${kinds.map(k=>`<option ${S.et.pk2===k?"selected":""}>${esc(k)}</option>`).join("")}</select></div>
@@ -4716,6 +4716,8 @@ document.addEventListener("click",e=>{if(S.tab!=="sanpham")return;const im=e.tar
   if(im&&im.closest(".tbl,.rd-card,.rd-grid,td")&&!im.closest("#zoomBox")){e.preventDefault();e.stopPropagation();const a=im.closest("a");let h=a?a.href:(im.closest("tr,.rd-card")?.querySelector("a[href^='http']")?.href||"");h=ttToEt(h)||h;zoomImg(im.currentSrc||im.src,h);return}
   const a=e.target.closest&&e.target.closest("a[href]");if(a){const n=ttToEt(a.href);if(n)a.href=n}},true);
 (function(){const st=document.createElement("style");st.textContent=".tbl td img,.rd-card img{cursor:zoom-in}";document.head.appendChild(st)})();
+
+ACT.etMore=k=>{S.et.more=S.et.more||{};S.et.more[k]=!S.et.more[k];render()};ACT.etKindBtn=k=>{S.et.k=k||"";render()};
 </script>
 <script type="text/plain" id="src-32-topics">
 /* 32 – 📈 CHỦ ĐỀ ĐANG THEO DÕI (giám đốc yêu cầu 09/12/2026, học từ bảng "Chủ đề trên TikTok Shop" của web Nova).
