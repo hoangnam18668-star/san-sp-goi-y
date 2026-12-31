@@ -358,7 +358,7 @@ details>summary{outline:none}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.31f", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2026.12.31g", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -4539,11 +4539,33 @@ function ttSrcPanel(){const c=S.rsCfgDoc?.ttSource||"";
 /* ② Tin hot – chỉ tin hot, chọn ngày */
 function nwView(){if(typeof rdLoad==="function")rdLoad(false);const F=S.rdFeed,items=(typeof rdItems==="function"?rdItems():[]).map((x,i)=>({...x,_i:String(i),day:String(x.day||F?.date||"").slice(0,10)})).filter(x=>x.category==="Tin hot");
   const days=[...new Set(items.map(x=>x.day).filter(Boolean))].sort().reverse(),R=S.rd;if(!days.includes(R.nday))R.nday=days[0]||"";
-  const list=items.filter(x=>x.day===R.nday).sort((a,b)=>(+b.score||0)-(+a.score||0)),shown=list.slice(0,lim("nw"));
-  return`${rsViewTabs()}<div class="sec-h"><div><h2>② Tin hot → ý tưởng sản phẩm</h2><p>Phim, game, nhạc, sự kiện Mỹ · cập nhật mỗi sáng 7:40 · mỗi tin có sản phẩm nên làm, câu lệnh AI và điều cần tránh.</p></div></div>
+  const dl=items.filter(x=>x.day===R.nday),gOf=x=>{const m=String(x.name).match(/^\[([^\]]*)\]/);const t=m?m[1]:"";return(NW_G.find(g=>t.includes(g[0])||t.includes(g[1].split(/[ ,&]/)[0]))||NW_G[0])[0]};
+  const list=dl.filter(x=>!R.ng||gOf(x)===R.ng).sort((a,b)=>(+b.score||0)-(+a.score||0)),shown=list.slice(0,lim("nw"));
+  return`${rsViewTabs()}<div class="sec-h"><div><h2>② Tin hot → ý tưởng sản phẩm</h2><p>9 nhóm chủ đề làm được POD · cập nhật mỗi sáng 7:17 · mỗi tin trả lời: <b>làm được gì – ai mua – vì sao bán được ở Mỹ</b>, kèm câu lệnh AI và điều cần tránh.</p></div></div>
+  <details class="panel" style="margin-bottom:10px" ${S.rd.gHide?"":"open"}><summary style="cursor:pointer" data-act="nwGuide"><b>📋 HƯỚNG DẪN CHO SELLER – đọc trước khi làm mẫu từ Tin hot</b> <span class="small muted">(bấm để thu gọn/mở)</span></summary><div class="small" style="margin-top:8px;line-height:1.6">
+   <b>TAB NÀY LÀ GÌ?</b> Mỗi sáng hệ thống tự tìm tin ở Mỹ có thể biến thành sản phẩm in (cốc, dép, thảm, áo). Mỗi tin đã ghi sẵn: làm sản phẩm gì, ai mua, vì sao bán được, câu lệnh AI để vẽ, hạn đăng và điều cần tránh.<br><br>
+   <b>CÁCH LÀM 1 MẪU TỪ 1 TIN (5 bước):</b><br>
+   1️⃣ Chọn ngày (mặc định hôm nay) → bấm nút nhóm bên dưới để lọc nhóm mình phụ trách (VD: 🐾 Thú cưng).<br>
+   2️⃣ Ưu tiên tin có nhiều ★ và nhãn <b>AN TOÀN</b>. Tin ghi <b>CHỈ LÀM chủ đề chung</b> = chỉ lấy không khí, màu sắc, biểu tượng chung, không lấy tên/nhân vật. Tin ghi <b>KHÔNG LÀM</b> = bỏ qua.<br>
+   3️⃣ Đọc 3 dòng đầu của tin: <b>🛍️ Làm được</b> (sản phẩm nào), <b>🎯 Ai mua</b> (khách nào), <b>💡 Vì sao bán được</b>. Nếu mình không thấy hợp với shop mình → bỏ, chọn tin khác.<br>
+   4️⃣ Copy dòng <b>🤖 Câu lệnh AI</b> → dán vào công cụ vẽ AI → chỉnh màu/câu chữ cho hợp sản phẩm. Đặt tên sản phẩm bằng dòng <b>🔑 Từ khoá</b>.<br>
+   5️⃣ Đăng trước ngày ghi ở <b>⏰ Hạn đăng</b>. Dịp lễ phải đăng sớm 3–4 tuần thì mới kịp ra đơn.<br><br>
+   <b>9 NHÓM CHỦ ĐỀ:</b><br>
+   <u>Nhóm "lướt sóng"</u> – theo tin, lên nhanh hết nhanh, phải làm nhanh:<br>${NW_G.filter(g=>g[3]).map(g=>`&nbsp;&nbsp;${g[0]} <b>${g[1]}</b>: ${g[2]}. <i>Ví dụ: ${g[4]}</i>`).join("<br>")}<br>
+   <u>Nhóm "quanh năm"</u> – bán đều cả năm, ít rủi ro, nên làm nhiều mẫu:<br>${NW_G.filter(g=>!g[3]).map(g=>`&nbsp;&nbsp;${g[0]} <b>${g[1]}</b>: ${g[2]}. <i>Ví dụ: ${g[4]}</i>`).join("<br>")}<br><br>
+   <b>⚠️ TUYỆT ĐỐI KHÔNG IN LÊN SẢN PHẨM</b> (dễ bị TikTok khoá sản phẩm/shop):<br>
+   &nbsp;&nbsp;• Tên hoặc logo: đội thể thao (NFL, NBA…), ban nhạc, ca sĩ, phim, game, thương hiệu (Stanley, Disney…).<br>
+   &nbsp;&nbsp;• Nhân vật hoạt hình/phim/game, ảnh người thật, ảnh lấy trong tin (ảnh tin chỉ để xem chủ đề).<br>
+   &nbsp;&nbsp;• Lời bài hát, câu thoại phim; câu chữ copy y nguyên của shop khác → luôn tự viết câu.<br>
+   &nbsp;&nbsp;• Chủ đề chính trị (ứng viên, đảng phái, khẩu hiệu tranh cử). "Super Bowl" là tên đã đăng ký → dùng "Big Game".<br><br>
+   <b>📊 TỶ LỆ NÊN LÀM:</b> khoảng 7 mẫu nhóm quanh năm : 3 mẫu theo tin hot. Không chắc tin nào an toàn → hỏi trưởng nhóm trước khi đăng.</div></details>
   ${!F?`<div class="panel"><p class="small muted">Đang tải…</p></div>`:`<div class="rd-days">${days.slice(0,7).map(d=>`<button class="btn sm ${d===R.nday?"pri":"ghost"}" data-act="nwDay" data-id="${d}">${rdDayLabel(d)} <span class="small">(${items.filter(x=>x.day===d).length})</span></button>`).join("")}</div>
+  <div class="rd-days" style="margin-top:6px"><button class="btn sm ${!R.ng?"pri":"ghost"}" data-act="nwG" data-id="">Tất cả (${dl.length})</button> ${NW_G.map(g=>{const n=dl.filter(x=>gOf(x)===g[0]).length;return`<button class="btn sm ${R.ng===g[0]?"pri":"ghost"}" data-act="nwG" data-id="${g[0]}">${g[0]} ${esc(g[1])} (${n})</button>`}).join(" ")}</div>
   <div class="panel">${list.length?`<div class="rd-grid rd-news">${shown.map(x=>rdCard(x,false)).join("")}</div>${moreBtn("nw",shown.length,list.length)}`:'<p class="small muted">Chưa có tin hot ngày này.</p>'}</div>`}`}
-Object.assign(ACT,{nwDay:d=>{S.rd.nday=d;S.lim={};render()}});
+Object.assign(ACT,{nwDay:d=>{S.rd.nday=d;S.lim={};render()},nwG:g=>{S.rd.ng=g||"";S.lim={};render()},nwGuide:()=>{S.rd.gHide=!S.rd.gHide}});
+/* 9 nhóm tin hot (giám đốc 31/12): [biểu tượng, tên, gợi ý, lướt sóng?] – tên nhóm trong feed.json ghi ở đầu tên tin "[🐾 Thú cưng] …" */
+const NW_G=[["⭐","Dịp lễ & sự kiện","Valentine, Big Game, St. Patrick, Ngày của Mẹ/Cha, 4/7, Halloween, Giáng sinh, tốt nghiệp, trend TikTok",1,"cốc Valentine 'Galentine squad', áo nhóm bạn đi xem Big Game"],["🎬","Phim & hoạt hình","phim rạp, hoạt hình, series Netflix – chỉ chủ đề chung",1,"phim về rồng sắp chiếu → cốc hoạ tiết rồng tự vẽ, không vẽ nhân vật trong phim"],["🎮","Game","game sắp ra/đang hot – chỉ chủ đề chung",1,"game nông trại hot → dép in rau củ, gà, chuồng trại phong cách dễ thương"],["🎤","Ca sĩ, idol, ban nhạc","tour, Grammy, K-pop, lễ hội nhạc – làm 'không khí fan', không in tên",1,"mùa tour nhạc country → áo 'Concert Season', cốc 'Road trip to the show'"],
+ ["🐾","Thú cưng","chó theo giống, mèo, dog mom/cat dad, tưởng nhớ thú cưng – rất hợp dép in, thảm, cốc",0,"dép in chú Corgi toàn thân, cốc 'Dog Mom' kèm tên chó do khách nhập"],["🎣","Sở thích","câu cá, săn bắn, cắm trại, leo núi, làm vườn, may vá, đọc sách, cà phê, rượu vang, xe cổ, mô tô, golf, yoga",0,"cốc 'Reel Cool Grandpa' cho người mê câu cá, thảm hoa cho người làm vườn"],["🇺🇸","Vùng miền & niềm tự hào","bang, miền Nam, cao bồi/western, quê nhà, cờ Mỹ chung (không chính trị), cựu chiến binh",0,"thảm 'Texas Home', cốc cao bồi western, áo cựu chiến binh (không gắn đảng phái)"],["🏈","Thể thao chung","Baseball Mom, bóng rổ, bóng bầu dục, cổ vũ, thể thao trường – KHÔNG tên đội",0,"cốc 'Baseball Mom' (không tên đội), áo 'Cheer Mom'"],["✝️","Đức tin & cảm hứng","đức tin, 'blessed', câu truyền động lực – câu chữ tự viết",0,"cốc 'Blessed Mama' tự viết câu, thảm câu truyền cảm hứng"]];
 Object.assign(ACT,{huOnly:v=>{S.hu.only=v;S.lim={};render()},rsMore:()=>{S.rsMore=!S.rsMore;render()}});
 document.addEventListener("change",e=>{const t=e.target;if(t.id==="huSort"){S.hu.sort=t.value;render()}if(t.id==="huSrc"){S.hu.src=t.value;S.lim={};render()}if(t.id==="huQ"){S.hu.q=t.value.trim();S.lim={};render()}});
 /* 🎨 BIẾN THỂ (giám đốc 26/12: "từ chủ đề đó phát triển tự tìm ra những hình ảnh tương tự cùng sp đấy – cùng chủ đề hay nhân vật
