@@ -358,7 +358,7 @@ details>summary{outline:none}
 window.APP_CONFIG = {
   supabaseUrl: "https://hcubziuqxgnfgxxixnam.supabase.co",
   supabaseAnonKey: "sb_publishable_-96LA7syIP-8numUZEApVA_22Vv81bi",
-  version: "2026.12.31j", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
+  version: "2027.01.02a", feedUrl: "https://raw.githubusercontent.com/hoangnam18668-star/san-sp-goi-y/main/feed.json"
 };
 
 </script>
@@ -4610,7 +4610,7 @@ const etFix=x=>x&&x.id?{...x,tlink:"https://shop.tiktok.com/us/pdp/"+x.id,link:"
 /* 30/12 (giám đốc: "mới chỉ có 7 ngày, không có mẫu new mới ra đơn"): mẫu MỚI RA ĐƠN = nhãn New của EchoTik, hoặc ≥80% tổng số bán nằm trong 7 ngày qua (tức là mới bắt đầu bán trong tuần), bán 7 ngày ≥10. */
 /* 30/12 (giám đốc: "tìm cốc và dép tương tự những sp đang bán trên sim, đừng tìm cốc linh tinh không liên quan"):
    chủ đề mình đang bán (rút từ SimpleHub 30 ngày): tumbler 40oz in 3D theo chủ đề + clog in toàn thân. Mẫu cốc/dép không khớp chủ đề → ẩn vào nút "cốc/dép khác". */
-const ET_THEME=/anniversary|mason|masonic|\btrucks?\b|trucker|off.?road|4x4|jeep|kenworth|peterbilt|horror|scary|halloween|spooky|ghost|slasher|gothic|\bgoth\b|monster|godzilla|kong|dragon|gaming|gamer|video game|energy drink|\bsoda\b|\bbeer\b|whiskey|bourbon|hunting|hunter|\bdeer\b|\bduck|camo|fishing|fisherman|\bbass\b|football|game day|christmas|xmas|grinch|santa|snowman|western|cowboy|cowgirl|rodeo|\bhorse|bigfoot|sasquatch|highland cow|cow print|rock|metal|\bband\b|faux 3d|\b3d\b|biker|motorcycle|military|veteran|patriot|american flag|\bfarm|tractor|outdoor|camping|wildlife|skull|viking|fantasy|movie|retro|vintage|tribute|anime|wrestling|nurse|teacher|mom|dad|dog|\bcat\b|faith|bible/i;
+const ET_THEME=/anniversary|mardi gras|jester|motorcycle|biker|leprechaun|irish|shamrock|st\.? ?patrick|bulldog|mason|masonic|\btrucks?\b|trucker|off.?road|4x4|jeep|kenworth|peterbilt|horror|scary|halloween|spooky|ghost|slasher|gothic|\bgoth\b|monster|godzilla|kong|dragon|gaming|gamer|video game|energy drink|\bsoda\b|\bbeer\b|whiskey|bourbon|hunting|hunter|\bdeer\b|\bduck|camo|fishing|fisherman|\bbass\b|football|game day|christmas|xmas|grinch|santa|snowman|western|cowboy|cowgirl|rodeo|\bhorse|bigfoot|sasquatch|highland cow|cow print|rock|metal|\bband\b|faux 3d|\b3d\b|biker|motorcycle|military|veteran|patriot|american flag|\bfarm|tractor|outdoor|camping|wildlife|skull|viking|fantasy|movie|retro|vintage|tribute|anime|wrestling|nurse|teacher|mom|dad|dog|\bcat\b|faith|bible/i;
 const etRel=x=>!/^(Cốc \/ tumbler|Dép)$/.test(x.kind||"")||x.sim||ET_THEME.test(x.name||"");
 const ET_PRI=/^(Cốc \/ tumbler|Dép|Thời trang nữ|Nhà cửa|Nhà bếp|Đồ ngủ)$/;/* hàng ưu tiên (giám đốc 30/12): mẫu mới chỉ cần ≥3 đơn/7 ngày */
 const etNew=x=>!!(x&&(x.nw||(x.total>0&&x.s7>=(ET_PRI.test(x.kind||"")?3:10)&&x.s7/x.total>=0.8)));
